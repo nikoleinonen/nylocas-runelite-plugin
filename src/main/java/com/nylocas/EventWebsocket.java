@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
 import java.io.IOException;
 import java.time.Instant;
+import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Supplier;
 import java.util.concurrent.ScheduledFuture;
@@ -467,6 +468,13 @@ final class EventWebsocket
 		String item;
 		int approved;
 		int pending;
+
+		@SerializedName("approved_by")
+		List<String> approvedBy;
+
+		@SerializedName("pending_by")
+		List<String> pendingBy;
+
 		Boolean complete;
 		boolean approval;
 		String action;

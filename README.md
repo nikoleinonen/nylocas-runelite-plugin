@@ -18,7 +18,7 @@ Your in-game name has to be on the team for you to connect successfully. Everyon
 
 The top of the panel shows your team name. Under that, your place sits on the left and your team's points over the board maximum sit on the right.
 
-Tiles your team have finished are green. Tiles that are partially completed are yellow. Click the tiles to see the items, how many are approved, and where they are allowed from (hover on the items). A yellow **pending** count is a proof the organizer has not reviewed yet.
+Tiles your team have finished are green. Tiles that are partially completed are yellow. Click the tiles to see the items, how many are approved, and where they are allowed from (hover on the items). The hover also lists who got each approved drop, in green, and who submitted each pending drop, in yellow. A yellow **pending** count is a proof the organizer has not reviewed yet.
 
 ## Settings
 

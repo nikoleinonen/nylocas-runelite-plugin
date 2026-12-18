@@ -49,7 +49,7 @@ final class WebsocketFrames
 			EventPanel current = panel.get();
 			if (current != null)
 			{
-				current.applyProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete);
+				current.applyProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
 				if (frame.points != null)
 				{
 					current.showScore(frame.points);
@@ -62,7 +62,7 @@ final class WebsocketFrames
 			EventBoardClient stored = board.get();
 			if (stored != null)
 			{
-				stored.noteProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete);
+				stored.noteProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
 			}
 			return;
 		}

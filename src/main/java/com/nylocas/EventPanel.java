@@ -1047,7 +1047,7 @@ final class EventPanel extends PluginPanel
 
 	private JPanel itemCard(EventTile tile, EventItem item)
 	{
-		String tip = sourceTip(item);
+		String tip = itemTip(item);
 		JPanel card = new FitWidth(new BorderLayout(6, 0));
 		card.setBackground(INCOMPLETE_COLOR);
 		card.setBorder(ITEM_BORDER);
@@ -1107,14 +1107,62 @@ final class EventPanel extends PluginPanel
 		return column;
 	}
 
-	private static String sourceTip(EventItem item)
+	private static String itemTip(EventItem item)
 	{
 		String sources = TileText.sourcesText(item);
-		if (sources.isEmpty())
+		List<String> approved = dropNames(item == null ? null : item.approvedBy);
+		List<String> pending = dropNames(item == null ? null : item.pendingBy);
+		if (sources.isEmpty() && approved.isEmpty() && pending.isEmpty())
 		{
 			return "";
 		}
-		return "Allowed from " + sources;
+		if (approved.isEmpty() && pending.isEmpty())
+		{
+			return "Allowed from " + sources;
+		}
+		StringBuilder tip = new StringBuilder("<html>");
+		if (!sources.isEmpty())
+		{
+			tip.append("Allowed from ").append(escape(sources)).append("<br><br>");
+		}
+		boolean first = true;
+		for (String name : approved)
+		{
+			if (!first)
+			{
+				tip.append("<br>");
+			}
+			first = false;
+			tip.append("<font color='").append(hex(PROGRESS_TEXT)).append("'>").append(escape(name)).append("</font>");
+		}
+		for (String name : pending)
+		{
+			if (!first)
+			{
+				tip.append("<br>");
+			}
+			first = false;
+			tip.append("<font color='").append(hex(PENDING_TEXT)).append("'>").append(escape(name)).append("</font>");
+		}
+		tip.append("</html>");
+		return tip.toString();
+	}
+
+	private static List<String> dropNames(List<String> names)
+	{
+		if (names == null || names.isEmpty())
+		{
+			return List.of();
+		}
+		List<String> out = new ArrayList<>();
+		for (String name : names)
+		{
+			if (name != null && !name.isBlank())
+			{
+				out.add(name);
+			}
+		}
+		return out;
 	}
 
 	private static void hover(JComponent component, String tip)
@@ -1466,6 +1514,11 @@ final class EventPanel extends PluginPanel
 
 	void applyProgress(long tileId, String itemKey, int approved, int pending, boolean complete)
 	{
+		applyProgress(tileId, itemKey, approved, pending, complete, null, null);
+	}
+
+	void applyProgress(long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)
+	{
 		if (stopped)
 		{
 			return;
@@ -1485,6 +1538,14 @@ final class EventPanel extends PluginPanel
 					{
 						item.approved = approved;
 						item.pending = pending;
+						if (approvedBy != null)
+						{
+							item.approvedBy = approvedBy;
+						}
+						if (pendingBy != null)
+						{
+							item.pendingBy = pendingBy;
+						}
 					}
 				}
 			}

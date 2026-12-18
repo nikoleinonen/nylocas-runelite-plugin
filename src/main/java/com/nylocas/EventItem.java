@@ -11,6 +11,12 @@ final class EventItem
 	int count;
 	int approved;
 	int pending;
+
+	@SerializedName("approved_by")
+	List<String> approvedBy;
+
+	@SerializedName("pending_by")
+	List<String> pendingBy;
 	// Proofs reserved on this client, on top of the server's approved and pending.
 	transient int reserved;
 	transient int acked;

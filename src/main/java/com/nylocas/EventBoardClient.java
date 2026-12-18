@@ -74,6 +74,11 @@ final class EventBoardClient
 
 	void noteProgress(long tileId, String itemKey, int approved, int pending, boolean complete)
 	{
+		noteProgress(tileId, itemKey, approved, pending, complete, null, null);
+	}
+
+	void noteProgress(long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)
+	{
 		int ticket = generation.get();
 		clientThread.invoke(() ->
 		{
@@ -81,7 +86,7 @@ final class EventBoardClient
 			{
 				return;
 			}
-			applyServerProgress(tiles, tileId, itemKey, approved, pending, complete);
+			applyServerProgress(tiles, tileId, itemKey, approved, pending, complete, approvedBy, pendingBy);
 		});
 	}
 
@@ -110,6 +115,11 @@ final class EventBoardClient
 
 	static void applyServerProgress(List<EventTile> tiles, long tileId, String itemKey, int approved, int pending, boolean complete)
 	{
+		applyServerProgress(tiles, tileId, itemKey, approved, pending, complete, null, null);
+	}
+
+	static void applyServerProgress(List<EventTile> tiles, long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)
+	{
 		for (EventTile tile : tiles)
 		{
 			if (tile == null || tile.id != tileId)
@@ -125,6 +135,14 @@ final class EventBoardClient
 						retireAcked(item, approved + pending);
 						item.approved = approved;
 						item.pending = pending;
+						if (approvedBy != null)
+						{
+							item.approvedBy = approvedBy;
+						}
+						if (pendingBy != null)
+						{
+							item.pendingBy = pendingBy;
+						}
 					}
 				}
 			}
@@ -940,6 +958,8 @@ final class EventBoardClient
 		copy.count = item.count;
 		copy.approved = item.approved;
 		copy.pending = item.pending;
+		copy.approvedBy = item.approvedBy == null ? null : new ArrayList<>(item.approvedBy);
+		copy.pendingBy = item.pendingBy == null ? null : new ArrayList<>(item.pendingBy);
 		copy.runeliteIds = item.runeliteIds == null ? null : new ArrayList<>(item.runeliteIds);
 		copy.sources = item.sources == null ? null : new ArrayList<>(item.sources);
 		return copy;
