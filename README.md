@@ -16,7 +16,7 @@ Your in-game name has to be on the team for you to connect successfully. Everyon
 
 ![The side panel, with the board and a tile selected](https://i.imgur.com/A0NXRDS.png)
 
-The top of the panel shows your team name and your place in the event.
+The top of the panel shows your team name. Under that, your place sits on the left and your team's points over the board maximum sit on the right.
 
 Tiles your team have finished are green. Tiles that are partially completed are yellow. Click the tiles to see the items, how many are approved, and where they are allowed from (hover on the items). A yellow **pending** count is a proof the organizer has not reviewed yet.
 

@@ -42,6 +42,11 @@ final class EventBoard
 
 	String rank;
 
+	Double points;
+
+	@SerializedName("max_points")
+	Double maxPoints;
+
 	@SerializedName("open_row")
 	int openRow;
 

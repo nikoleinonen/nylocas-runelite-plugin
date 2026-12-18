@@ -19,6 +19,15 @@ public class EventPanelRankTest
 	}
 
 	@Test
+	public void pointsLabel()
+	{
+		assertEquals("70/1000", EventPanel.pointsLabel(70.4, 1000.0));
+		assertEquals("71/1000", EventPanel.pointsLabel(70.5, 1000.0));
+		assertEquals("", EventPanel.pointsLabel(null, 1000.0));
+		assertEquals("", EventPanel.pointsLabel(70.0, null));
+	}
+
+	@Test
 	public void fetchStatus()
 	{
 		assertEquals("The event has ended", EventPanel.fetchStatus("event has ended"));

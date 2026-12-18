@@ -81,8 +81,11 @@ final class EventPanel extends PluginPanel
 	private final JPanel noticePanel = new JPanel(new GridBagLayout());
 	private boolean noticeShown;
 	private String noticeMessage = "";
+	private final JLabel points = new JLabel();
 	private final JLabel rank = new JLabel();
-	private final JPanel statusRow = new ShrinkWidth(new BorderLayout(8, 0));
+	private final JPanel place = new JPanel(new BorderLayout(8, 0));
+	private final JPanel statusRow = new ShrinkWidth(new BorderLayout(8, 2));
+	private Double maxPoints;
 	private final JPanel gridHost = new JPanel();
 	private final JPanel detail = new JPanel();
 	private final Map<JPanel, EventTile> cells = new HashMap<>();
@@ -144,18 +147,25 @@ final class EventPanel extends PluginPanel
 		titleRow.add(buttons, BorderLayout.CENTER);
 
 		status.setForeground(ColorScheme.TEXT_COLOR);
+		points.setForeground(ColorScheme.TEXT_COLOR);
+		points.setHorizontalAlignment(JLabel.RIGHT);
+		points.setVisible(false);
 		rank.setForeground(ColorScheme.TEXT_COLOR);
-		rank.setHorizontalAlignment(JLabel.RIGHT);
+		rank.setHorizontalAlignment(JLabel.LEFT);
 		rank.setVisible(false);
+		place.setOpaque(false);
+		place.add(rank, BorderLayout.WEST);
+		place.add(points, BorderLayout.EAST);
+		place.setVisible(false);
 		statusRow.setOpaque(false);
 		statusRow.setBorder(new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
-		statusRow.add(status, BorderLayout.CENTER);
-		statusRow.add(rank, BorderLayout.EAST);
+		statusRow.add(status, BorderLayout.NORTH);
+		statusRow.add(place, BorderLayout.SOUTH);
 		add(statusRow);
 
 		gridHost.setLayout(new BoxLayout(gridHost, BoxLayout.Y_AXIS));
 		gridHost.setBackground(ColorScheme.DARK_GRAY_COLOR);
-		gridHost.setBorder(new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
+		gridHost.setBorder(new EmptyBorder(5, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
 		gridHost.addComponentListener(new ComponentAdapter()
 		{
 			@Override
@@ -309,6 +319,7 @@ final class EventPanel extends PluginPanel
 		updateSessionButton();
 		showMessage("Fetching...");
 		clearRank();
+		clearPoints();
 		clearBoard();
 		if (!plugin.fetchEvent(key, this))
 		{
@@ -346,6 +357,7 @@ final class EventPanel extends PluginPanel
 		if (!refresh)
 		{
 			clearRank();
+			clearPoints();
 			clearBoard();
 		}
 		if (!plugin.fetchEvent(key, this))
@@ -413,6 +425,7 @@ final class EventPanel extends PluginPanel
 		announce = Announce.NONE;
 		plugin.endSession();
 		clearRank();
+		clearPoints();
 		clearBoard();
 		showMessage(currentKey().isEmpty() ? KEY_HINT : " ");
 		updateSessionButton();
@@ -488,6 +501,7 @@ final class EventPanel extends PluginPanel
 		connected = false;
 		acceptBoard = false;
 		clearRank();
+		clearPoints();
 		clearBoard();
 		showMessage(message);
 		updateSessionButton();
@@ -575,6 +589,7 @@ final class EventPanel extends PluginPanel
 		refreshingRow = false;
 		status.setText(teamLabel(board));
 		showRank(board);
+		showPoints(board);
 		itemNames = names == null ? Map.of() : names;
 		itemImages = images == null ? Map.of() : images;
 		this.tileImages = tileImages == null ? Map.of() : tileImages;
@@ -589,6 +604,7 @@ final class EventPanel extends PluginPanel
 			paintGrid();
 			status.setText(teamLabel(board));
 			showRank(board);
+			showPoints(board);
 			updateSessionButton();
 			if (reopenSocket)
 			{
@@ -920,12 +936,58 @@ final class EventPanel extends PluginPanel
 		rank.setForeground(color);
 		rank.setText("<html><nobr><b><span style='color: " + hex + "'>" + escape(place) + "</span></b></nobr></html>");
 		rank.setVisible(true);
+		syncPlaceRow();
+	}
+
+	private void showPoints(EventBoard board)
+	{
+		if (board != null && board.maxPoints != null)
+		{
+			maxPoints = board.maxPoints;
+		}
+		showScore(board == null ? null : board.points);
+	}
+
+	void showScore(Double current)
+	{
+		String label = pointsLabel(current, maxPoints);
+		if (label.isEmpty())
+		{
+			clearPoints();
+			return;
+		}
+		points.setText("<html><nobr><b>" + escape(label) + "</b></nobr></html>");
+		points.setVisible(true);
+		syncPlaceRow();
 	}
 
 	private void clearRank()
 	{
 		rank.setText("");
 		rank.setVisible(false);
+		syncPlaceRow();
+	}
+
+	private void clearPoints()
+	{
+		maxPoints = null;
+		points.setText("");
+		points.setVisible(false);
+		syncPlaceRow();
+	}
+
+	private void syncPlaceRow()
+	{
+		place.setVisible(rank.isVisible() || points.isVisible());
+	}
+
+	static String pointsLabel(Double current, Double max)
+	{
+		if (current == null || max == null)
+		{
+			return "";
+		}
+		return Math.round(current) + "/" + Math.round(max);
 	}
 
 	static Color rankColor(String place)

@@ -477,6 +477,8 @@ final class EventWebsocket
 		@SerializedName("open_row")
 		Integer openRow;
 
+		Double points;
+
 		String leader;
 		Boolean winner;
 		String place;

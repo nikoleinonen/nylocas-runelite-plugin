@@ -50,6 +50,10 @@ final class WebsocketFrames
 			if (current != null)
 			{
 				current.applyProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete);
+				if (frame.points != null)
+				{
+					current.showScore(frame.points);
+				}
 				if (frame.openRow != null)
 				{
 					current.noteOpenRow(frame.openRow);
