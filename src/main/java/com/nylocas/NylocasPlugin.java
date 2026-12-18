@@ -101,6 +101,7 @@ public class NylocasPlugin extends Plugin
 	private String raidChatName;
 	private long raidChatAt;
 	private final Map<String, CompletionSeen> completionCounts = new HashMap<>();
+	private final Map<String, Long> submittedCapes = new HashMap<>();
 	private boolean loggingIn;
 	private boolean awaitLogin;
 	private volatile boolean loginScreen;
@@ -179,6 +180,7 @@ public class NylocasPlugin extends Plugin
 			proofs.stop();
 		}
 		raidChatName = null;
+		submittedCapes.clear();
 		EventPanel current = panel;
 		panel = null;
 		if (current != null)
@@ -478,6 +480,7 @@ public class NylocasPlugin extends Plugin
 		{
 			boardClient.clearSession();
 		}
+		submittedCapes.clear();
 	}
 
 	void noteSession(EventBoard event)
@@ -748,13 +751,17 @@ public class NylocasPlugin extends Plugin
 		{
 			completionCounts.put(count.name.toLowerCase(Locale.ROOT), new CompletionSeen(count.count, System.currentTimeMillis()));
 		}
-		String sourceName = RaidLoot.fromKillCount(message);
-		if (sourceName == null)
+		String raidSource = RaidLoot.fromKillCount(message);
+		if (raidSource != null)
 		{
-			return;
+			raidChatName = raidSource;
+			raidChatAt = System.currentTimeMillis();
 		}
-		raidChatName = sourceName;
-		raidChatAt = System.currentTimeMillis();
+		String capeSource = WaveCape.fromKillCount(message);
+		if (capeSource != null)
+		{
+			submitWaveCape(capeSource);
+		}
 	}
 
 	@Subscribe
@@ -770,11 +777,37 @@ public class NylocasPlugin extends Plugin
 		{
 			return;
 		}
-		LootMatch matched = matchLoot(tiles, sourceName, lootReceived.getItems());
+		LootMatch matched = matchLoot(tiles, sourceName, lootItems(sourceName, lootReceived.getItems()));
 		if (matched.drops.isEmpty())
 		{
 			return;
 		}
+		submitMatchedLoot(tiles, sourceName, matched);
+	}
+
+	private void submitWaveCape(String sourceName)
+	{
+		Integer capeId = WaveCape.capeId(sourceName);
+		if (capeId == null || capeAlreadySubmitted(sourceName) || boardClient == null)
+		{
+			return;
+		}
+		List<EventTile> tiles = boardClient.tiles();
+		if (!TileMatch.allowsSource(tiles, sourceName))
+		{
+			return;
+		}
+		LootMatch matched = matchLoot(tiles, sourceName, List.of(new ItemStack(capeId, 1)));
+		if (matched.drops.isEmpty())
+		{
+			return;
+		}
+		submitMatchedLoot(tiles, sourceName, matched);
+	}
+
+	private void submitMatchedLoot(List<EventTile> tiles, String sourceName, LootMatch matched)
+	{
+		markCapeIfMatched(sourceName, matched);
 		boolean live = liveEvent();
 		String proofKey = live ? teamKey() : "";
 		long proofPlayerId = live ? EventPlayer.playerId(boardClient.players(), localPlayerName()) : 0;
@@ -796,6 +829,47 @@ public class NylocasPlugin extends Plugin
 		}
 		announceDrops(reported, live, proofPlayerId, proofKey);
 		captureProofs(matched.labels, sourceName, uploadProofs, reserved, reported, proofPlayerId, proofKey);
+	}
+
+	private Collection<ItemStack> lootItems(String sourceName, Collection<ItemStack> stacks)
+	{
+		Integer capeId = WaveCape.capeId(sourceName);
+		if (capeId == null || stacks == null || !capeAlreadySubmitted(sourceName))
+		{
+			return stacks;
+		}
+		List<ItemStack> kept = new ArrayList<>();
+		for (ItemStack stack : stacks)
+		{
+			if (stack.getId() != capeId)
+			{
+				kept.add(stack);
+			}
+		}
+		return kept;
+	}
+
+	private void markCapeIfMatched(String sourceName, LootMatch matched)
+	{
+		Integer capeId = WaveCape.capeId(sourceName);
+		if (capeId == null)
+		{
+			return;
+		}
+		for (LootDrop drop : matched.drops)
+		{
+			if (drop.itemId == capeId)
+			{
+				submittedCapes.put(sourceName, System.currentTimeMillis());
+				return;
+			}
+		}
+	}
+
+	private boolean capeAlreadySubmitted(String sourceName)
+	{
+		Long seenAt = submittedCapes.get(sourceName);
+		return seenAt != null && WaveCape.isRecent(seenAt);
 	}
 
 	private LootMatch matchLoot(List<EventTile> tiles, String sourceName, Collection<ItemStack> stacks)

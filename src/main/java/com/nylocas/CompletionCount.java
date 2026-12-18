@@ -26,12 +26,17 @@ final class CompletionCount
 
 	static CompletionCount parse(String message)
 	{
-		CompletionCount kill = match(KILL, message);
+		CompletionCount kill = parseKill(message);
 		if (kill != null)
 		{
 			return kill;
 		}
 		return parseCompleted(message);
+	}
+
+	static CompletionCount parseKill(String message)
+	{
+		return match(KILL, message);
 	}
 
 	static CompletionCount parseCompleted(String message)
