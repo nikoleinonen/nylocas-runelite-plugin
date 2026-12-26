@@ -941,6 +941,10 @@ public class NylocasPlugin extends Plugin
 
 	private void captureProofs(List<String> labels, String sourceName, boolean uploadProofs, List<TileMatch.ProofTarget> targets, List<TileMatch.ProofTarget> discordTargets, long playerId, String proofKey)
 	{
+		if (!liveEvent())
+		{
+			return;
+		}
 		boolean saveLocally = config.saveProofs();
 		ProofCapture.DiscordNotice discord = discordNotice();
 		if (!saveLocally && !uploadProofs && discord == null)

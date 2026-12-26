@@ -114,7 +114,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "saveProofs",
 		name = "Save locally",
-		description = "Store a screenshot locally when you get a drop for an event tile.",
+		description = "Store a screenshot locally when you get a drop for an event tile while the event is running.",
 		position = 1,
 		section = submissionsSection
 	)
@@ -126,7 +126,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "sendDiscord",
 		name = "Send drop to Discord",
-		description = "Send a screenshot to the event's Discord webhook. Nothing is sent if the organizer has not set a Discord webhook.",
+		description = "Send a screenshot to the event's Discord webhook while the event is running. Nothing is sent if the organizer has not set a Discord webhook.",
 		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers. The screenshot is sent to Discord.",
 		position = 2,
 		section = submissionsSection
