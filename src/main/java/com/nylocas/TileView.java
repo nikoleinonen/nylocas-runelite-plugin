@@ -61,7 +61,7 @@ final class TileView extends JComponent
 		Graphics2D g = (Graphics2D) graphics.create();
 		try
 		{
-			g.setClip(0, 0, width, height);
+			g.clipRect(0, 0, width, height);
 			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, sharp
 				? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR
 				: RenderingHints.VALUE_INTERPOLATION_BILINEAR);
@@ -90,7 +90,7 @@ final class TileView extends JComponent
 		int inset = 2;
 		int innerWidth = Math.max(1, width - inset * 2);
 		int innerHeight = Math.max(1, height - inset * 2);
-		g.setClip(inset, inset, innerWidth, innerHeight);
+		g.clipRect(inset, inset, innerWidth, innerHeight);
 		double scale = Math.max((double) innerWidth / imageWidth, (double) innerHeight / imageHeight);
 		int drawnWidth = Math.max(1, (int) Math.round(imageWidth * scale));
 		int drawnHeight = Math.max(1, (int) Math.round(imageHeight * scale));
