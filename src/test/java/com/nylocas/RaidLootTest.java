@@ -22,6 +22,12 @@ public class RaidLootTest
 	public void ignoresOtherKillCounts()
 	{
 		assertNull(RaidLoot.fromKillCount("Your Zulrah kill count is: 50."));
+		assertNull(RaidLoot.fromKillCount("Your Lunar Chest count is: 7."));
+		assertNull(RaidLoot.fromKillCount("Your Barrows chest count is: 4."));
+		assertNull(RaidLoot.fromKillCount("Your Gauntlet completion count is: 12."));
+		assertNull(RaidLoot.fromKillCount("Your Corrupted Gauntlet completion count is: 8."));
+		assertNull(RaidLoot.fromKillCount("Your Yama success count is: 227."));
+		assertNull(RaidLoot.fromKillCount("Deep delves completed: 12."));
 		assertNull(RaidLoot.fromKillCount("Completed allowed source: General Graardor, item: Rune platebody"));
 		assertNull(RaidLoot.fromKillCount("The Fractured Archive: Total completion time: 19:02.40. Personal best: 18:16.20"));
 		assertNull(RaidLoot.fromKillCount(null));

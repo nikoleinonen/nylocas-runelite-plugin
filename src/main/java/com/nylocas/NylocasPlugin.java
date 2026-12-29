@@ -1043,6 +1043,14 @@ public class NylocasPlugin extends Plugin
 			return null;
 		}
 		CompletionSeen seen = completionCounts.get(sourceName.toLowerCase(Locale.ROOT));
+		if (seen == null)
+		{
+			String chatName = CompletionCount.chatNameForLoot(sourceName);
+			if (chatName != null && !chatName.equalsIgnoreCase(sourceName))
+			{
+				seen = completionCounts.get(chatName.toLowerCase(Locale.ROOT));
+			}
+		}
 		if (seen == null || !CompletionCount.isRecent(seen.at))
 		{
 			return null;
