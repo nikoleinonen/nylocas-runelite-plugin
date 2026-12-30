@@ -31,8 +31,8 @@ public class EventPanelRankTest
 	public void fetchStatus()
 	{
 		assertEquals("The event has ended", EventPanel.fetchStatus("event has ended"));
-		assertEquals("Invalid team key", EventPanel.fetchStatus("unauthorized"));
-		assertEquals("Invalid team key", EventPanel.fetchStatus("not found"));
+		assertEquals("Invalid plugin key", EventPanel.fetchStatus("unauthorized"));
+		assertEquals("Invalid plugin key", EventPanel.fetchStatus("not found"));
 		assertEquals("Could not fetch event", EventPanel.fetchStatus("Could not fetch event"));
 	}
 }

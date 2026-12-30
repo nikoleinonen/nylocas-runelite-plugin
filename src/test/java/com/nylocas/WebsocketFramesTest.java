@@ -71,9 +71,54 @@ public class WebsocketFramesTest
 		frame.teamName = "Red";
 		frame.item = "bandos_hilt";
 		frame.title = "Bandos";
-		frames(config, lines, id -> false).onFrame(frame);
+		frames(new NylocasConfig()
+		{
+			@Override
+			public boolean enemyEventDrop()
+			{
+				return true;
+			}
+		}, lines, id -> false).onFrame(frame);
 		assertEquals(
 			List.of(NotificationText.drop(NotificationText.TEAM_DROP, "Red", "Bandos hilt", "Bandos", config.enemyTeamColor(), config.dropColor(), config.tileColor())),
+			lines);
+	}
+
+	@Test
+	public void enemyApprovalStaysQuietWhenDisabled()
+	{
+		List<String> lines = new ArrayList<>();
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "progress";
+		frame.approval = true;
+		frame.teamName = "Red";
+		frame.tileId = 4;
+		frames(new NylocasConfig()
+		{
+		}, lines, id -> false).onFrame(frame);
+		assertEquals(List.of(), lines);
+	}
+
+	@Test
+	public void enemyApprovalChatsWhenEnabled()
+	{
+		List<String> lines = new ArrayList<>();
+		NylocasConfig config = new NylocasConfig()
+		{
+			@Override
+			public boolean enemyTeamApprovals()
+			{
+				return true;
+			}
+		};
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "progress";
+		frame.approval = true;
+		frame.teamName = "Red";
+		frame.tileId = 4;
+		frames(config, lines, id -> false).onFrame(frame);
+		assertEquals(
+			List.of(NotificationText.approved(NotificationText.APPROVED, "Red", "", config.enemyTeamColor(), config.tileColor())),
 			lines);
 	}
 

@@ -48,9 +48,12 @@ final class EventBoardClient
 	private volatile boolean running;
 	private String sessionKey = "";
 	private volatile List<EventTile> tiles = List.of();
+	private volatile List<EventTeam> teams = List.of();
 	private volatile List<EventPlayer> players = List.of();
 	private volatile String eventName = "";
 	private volatile String teamName = "";
+	private volatile long ownTeamId;
+	private volatile int revealedRow;
 	private volatile String eventCode = "";
 	private volatile String discordWebhookUrl = "";
 	private volatile boolean eventLoaded;
@@ -324,9 +327,12 @@ final class EventBoardClient
 		}
 		cancelImages();
 		tiles = List.of();
+		teams = List.of();
 		players = List.of();
 		eventName = "";
 		teamName = "";
+		ownTeamId = 0;
+		revealedRow = 0;
 		eventCode = "";
 		discordWebhookUrl = "";
 		eventLoaded = false;
@@ -348,9 +354,12 @@ final class EventBoardClient
 		cancelImages();
 		imageCache.clear();
 		tiles = List.of();
+		teams = List.of();
 		players = List.of();
 		eventName = "";
 		teamName = "";
+		ownTeamId = 0;
+		revealedRow = 0;
 		eventCode = "";
 		discordWebhookUrl = "";
 		eventLoaded = false;
@@ -405,7 +414,8 @@ final class EventBoardClient
 						SwingUtilities.invokeLater(panel::rowRefreshFailed);
 						return;
 					}
-					deliver(panel, gson.fromJson(body, EventBoard.class), ticket, false, rowTicket);
+					EventBoard board = gson.fromJson(body, EventBoard.class);
+					clientThread.invoke(() -> acceptFetched(panel, board, ticket, true, rowTicket));
 				}
 			}
 		});
@@ -431,8 +441,15 @@ final class EventBoardClient
 		// The panel keeps the fetched tiles. Proof holds are copied onto the matcher list on the client thread.
 		clientThread.invoke(() -> installTiles(next, ticket));
 		players = copyPlayers(board);
+		teams = copyTeams(board);
 		eventName = board == null || board.eventName == null ? "" : board.eventName;
 		teamName = board == null || board.teamName == null ? "" : board.teamName;
+		ownTeamId = EventPlayer.teamId(players, loggedInName.get());
+		if (ownTeamId == 0)
+		{
+			ownTeamId = ownTeamIdOf(teams, teamName);
+		}
+		revealedRow = board == null ? 0 : board.revealedRow;
 		eventCode = codeOf(board);
 		discordWebhookUrl = webhookOf(board);
 		eventStarted = board != null && board.eventStarted;
@@ -460,6 +477,104 @@ final class EventBoardClient
 	List<EventTile> tiles()
 	{
 		return tiles;
+	}
+
+	List<EventTeam> teams()
+	{
+		return teams;
+	}
+
+	boolean isOwnTeam(long teamId, String name)
+	{
+		if (teamId != 0 && ownTeamId != 0)
+		{
+			return teamId == ownTeamId;
+		}
+		return name != null && !name.isEmpty() && name.equals(teamName);
+	}
+
+	String ownPlace()
+	{
+		EventTeam team = ownTeam();
+		return team == null || team.rank == null ? "" : team.rank;
+	}
+
+	Double ownPoints()
+	{
+		EventTeam team = ownTeam();
+		return team == null ? null : team.points;
+	}
+
+	String tileTitle(long teamId, long tileId)
+	{
+		EventTile tile = teamTile(teamId, tileId);
+		if (tile == null)
+		{
+			tile = tileById(tiles, tileId);
+		}
+		return tile == null ? "" : TileText.tileTitle(tile);
+	}
+
+	boolean noteTeamProgress(long teamId, long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy, Integer openRow, Double points)
+	{
+		EventTeam team = teamById(teamId);
+		if (team == null)
+		{
+			return false;
+		}
+		if (openRow != null)
+		{
+			team.openRow = openRow;
+		}
+		if (points != null)
+		{
+			team.points = points;
+		}
+		if (team.tiles == null)
+		{
+			return false;
+		}
+		EventTile tile = tileById(team.tiles, tileId);
+		if (tile == null)
+		{
+			return false;
+		}
+		applyServerProgress(team.tiles, tileId, itemKey, approved, pending, complete, approvedBy, pendingBy);
+		return true;
+	}
+
+	void noteStandings(List<EventWebsocket.Place> places, List<EventWebsocket.Score> scores)
+	{
+		if (places != null)
+		{
+			for (EventWebsocket.Place place : places)
+			{
+				if (place == null)
+				{
+					continue;
+				}
+				EventTeam team = teamById(place.teamId);
+				if (team != null && place.place != null)
+				{
+					team.rank = place.place;
+				}
+			}
+		}
+		if (scores != null)
+		{
+			for (EventWebsocket.Score score : scores)
+			{
+				if (score == null)
+				{
+					continue;
+				}
+				EventTeam team = teamById(score.teamId);
+				if (team != null)
+				{
+					team.points = score.points;
+				}
+			}
+		}
 	}
 
 	List<EventPlayer> players()
@@ -535,6 +650,16 @@ final class EventBoardClient
 
 	boolean fetch(String key, EventPanel panel, boolean connect)
 	{
+		return fetch(key, panel, connect, false);
+	}
+
+	boolean fetchAfterDrop(String key, EventPanel panel, boolean connect)
+	{
+		return fetch(key, panel, connect, true);
+	}
+
+	private boolean fetch(String key, EventPanel panel, boolean connect, boolean keepSession)
+	{
 		if (!connect)
 		{
 			panel.showStatus("Enable 'Connect to nylocas.com'");
@@ -562,7 +687,7 @@ final class EventBoardClient
 					return;
 				}
 				log.debug("Fetch event failed", error);
-				SwingUtilities.invokeLater(() -> panel.showStatus("Could not fetch event"));
+				SwingUtilities.invokeLater(() -> fetchFailed(panel, keepSession, "Could not fetch event"));
 			}
 
 			@Override
@@ -582,35 +707,57 @@ final class EventBoardClient
 					if (!response.isSuccessful())
 					{
 						String message = errorMessage(body);
-						SwingUtilities.invokeLater(() -> panel.showStatus(message));
+						boolean retry = keepSession && response.code() != 401 && response.code() != 400;
+						SwingUtilities.invokeLater(() -> fetchFailed(panel, retry, message));
 						return;
 					}
 					EventBoard board = gson.fromJson(body, EventBoard.class);
-					clientThread.invoke(() -> acceptFetched(panel, board, ticket));
+					clientThread.invoke(() -> acceptFetched(panel, board, ticket, keepSession));
 				}
 			}
 		});
 		return true;
 	}
 
-	private void acceptFetched(EventPanel panel, EventBoard board, int ticket)
+	private static void fetchFailed(EventPanel panel, boolean keepSession, String message)
+	{
+		if (keepSession)
+		{
+			panel.dropRefetchFailed();
+			return;
+		}
+		panel.showStatus(message);
+	}
+
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession)
+	{
+		acceptFetched(panel, board, ticket, keepSession, 0);
+	}
+
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession, int rowTicket)
 	{
 		if (!running || ticket != generation.get())
 		{
 			return;
 		}
-		if (EventPlayer.playerId(board == null ? null : board.players, loggedInName.get()) == 0)
+		if (board == null || !board.bindOwnTeam(loggedInName.get()))
 		{
 			SwingUtilities.invokeLater(() ->
 			{
-				if (running && ticket == generation.get())
+				if (!running || ticket != generation.get())
 				{
-					panel.notOnTeam();
+					return;
 				}
+				if (keepSession && rowTicket != 0)
+				{
+					panel.rowRefreshFailed();
+					return;
+				}
+				panel.notOnTeam();
 			});
 			return;
 		}
-		deliver(panel, board, ticket, true, 0);
+		deliver(panel, board, ticket, !keepSession || rowTicket == 0, rowTicket);
 	}
 
 	private void loadTileImages(List<EventTile> boardTiles, int ticket, Consumer<Map<String, BufferedImage>> done)
@@ -963,6 +1110,94 @@ final class EventBoardClient
 		copy.runeliteIds = item.runeliteIds == null ? null : new ArrayList<>(item.runeliteIds);
 		copy.sources = item.sources == null ? null : new ArrayList<>(item.sources);
 		return copy;
+	}
+
+	private EventTeam ownTeam()
+	{
+		return teamById(ownTeamId);
+	}
+
+	private EventTeam teamById(long teamId)
+	{
+		if (teamId == 0)
+		{
+			return null;
+		}
+		for (EventTeam team : teams)
+		{
+			if (team != null && team.id == teamId)
+			{
+				return team;
+			}
+		}
+		return null;
+	}
+
+	private EventTile teamTile(long teamId, long tileId)
+	{
+		EventTeam team = teamById(teamId);
+		if (team == null)
+		{
+			return null;
+		}
+		return tileById(team.tiles, tileId);
+	}
+
+	private static EventTile tileById(List<EventTile> tiles, long tileId)
+	{
+		if (tiles == null)
+		{
+			return null;
+		}
+		for (EventTile tile : tiles)
+		{
+			if (tile != null && tile.id == tileId)
+			{
+				return tile;
+			}
+		}
+		return null;
+	}
+
+	private static long ownTeamIdOf(List<EventTeam> teams, String teamName)
+	{
+		if (teams == null || teamName == null || teamName.isEmpty())
+		{
+			return 0;
+		}
+		for (EventTeam team : teams)
+		{
+			if (team != null && teamName.equals(team.name))
+			{
+				return team.id;
+			}
+		}
+		return 0;
+	}
+
+	static List<EventTeam> copyTeams(EventBoard board)
+	{
+		if (board == null || board.teams == null)
+		{
+			return List.of();
+		}
+		List<EventTeam> copy = new ArrayList<>();
+		for (EventTeam team : board.teams)
+		{
+			if (team == null)
+			{
+				continue;
+			}
+			EventTeam next = new EventTeam();
+			next.id = team.id;
+			next.name = team.name;
+			next.rank = team.rank;
+			next.points = team.points;
+			next.openRow = team.openRow;
+			next.tiles = team.tiles == null ? List.of() : copyTiles(team.tiles);
+			copy.add(next);
+		}
+		return List.copyOf(copy);
 	}
 
 	private static List<EventPlayer> copyPlayers(EventBoard board)

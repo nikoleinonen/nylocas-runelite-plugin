@@ -2,7 +2,7 @@
 
 Nylocas Clan Events is a RuneLite plugin for [nylocas.com](https://nylocas.com) clan events. It shows your team's board in a side panel, can take a screenshot when you get a drop that counts, and can tell you in chat what is happening in the event.
 
-Your in-game name has to be on the team for you to connect successfully. Everyone on the team uses the same team key. The organizer copies that key from the team list on the website (it is labeled **RuneLite team key**) and shares it with the team. If the organizer resets the key, the old one stops working.
+Your in-game name has to be on a team for you to connect successfully. Everyone on the event uses the same plugin key. The organizer copies that key from the Teams page on the website (it is labeled **Plugin key**) and shares it with the players. If the organizer resets the key, the old one stops working.
 
 ## What you can do
 
@@ -33,9 +33,8 @@ Settings are grouped into four sections. Everything is off by default.
 | Setting                                 | What it does                                                                                                                                                                                                                                                                                                               |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Connect to nylocas.com**              | Lets the plugin load the event from the nylocas.com backend. RuneLite warns that this sends your IP address to a third-party server. Any request on the internet does that. The backend temporarily retains your IP address in memory for rate-limiting purposes only. IP addresses are not logged or stored persistently. |
-| **Enable real-time updates**            | Keeps the board and the event code up to date. Teammate drops, approvals, rejections, enemy notices, and first-place changes also need this. Your own drop is announced without it.                                                                                                                                       |
-| **Auto-connect/fetch event upon login** | Connects or fetches automatically when you log in. Real-time updates decide whether you stay connected or only load the board once.                                                                                                                                                                                        |
-| **Team key**                            | The key for your team. Acts as the "Authentication" for the event you are in.                                                                                                                                                                                                                                              |
+| **Auto-connect upon login**             | Connects automatically when you log in.                                                                                                                                                                                                                                                                                   |
+| **Plugin key**                          | The event plugin key. Acts as the "Authentication" for the event you are in.                                                                                                                                                                                                                                               |
 
 ### Submissions
 
@@ -73,7 +72,7 @@ The overlay sits at the top of the game. Before you connect, it shows the UTC ti
 
 These are game-chat messages. Team names, the drop, the tile, and a rejection reason use the colors at the bottom of this section. The rest of the line stays the normal chat color.
 
-Your own drop is announced once the event has started and the board is loaded. With **Auto submit** off, that line appears as soon as you receive the drop. With **Auto submit** on, it waits for the server. An accepted proof says `You got: …, auto submitted`. A failed one is the plain `You got: …` line, then a red failure line. The other notices need **Enable real-time updates**.
+Your own drop is announced once the event has started and the board is loaded. With **Auto submit** off, that line appears as soon as you receive the drop. With **Auto submit** on, it waits for the server. An accepted proof says `You got: …, auto submitted`. A failed one is the plain `You got: …` line, then a red failure line. The other notices arrive while the session is connected. The checkboxes only decide whether those lines are written in chat.
 
 ![Notification settings](https://i.imgur.com/z2WZO4g.png)
 

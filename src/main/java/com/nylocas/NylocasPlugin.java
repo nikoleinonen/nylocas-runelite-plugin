@@ -92,12 +92,9 @@ public class NylocasPlugin extends Plugin
 	private final AtomicInteger sessionGeneration = new AtomicInteger();
 	private volatile boolean proofsStopped;
 	private volatile ScheduledFuture<?> eventEndTask;
-	private volatile ScheduledFuture<?> realtimeTask;
-	private final AtomicInteger realtimeGeneration = new AtomicInteger();
 	private volatile ScheduledFuture<?> revealTask;
 	private final AtomicInteger revealGeneration = new AtomicInteger();
 	private boolean revealRetried;
-	private static final long REALTIME_QUIET_MS = 1000;
 	private String raidChatName;
 	private long raidChatAt;
 	private final Map<String, CompletionSeen> completionCounts = new HashMap<>();
@@ -123,7 +120,7 @@ public class NylocasPlugin extends Plugin
 			drops = new DropAnnouncer(okHttpClient, gson);
 		}
 		WebsocketFrames frames = new WebsocketFrames(config, () -> running, () -> panel, () -> boardClient, this::chat, drops::consume);
-		websocket = new EventWebsocket(okHttpClient, gson, executor, this, frames, this::enemyFilters);
+		websocket = new EventWebsocket(okHttpClient, gson, executor, this, frames);
 		proofs = new ProofCapture(client, clientThread, drawManager, executor, okHttpClient, gson, this::sessionId, this::eventAfterEnd, this::onProofEventEnded, (target, submitted) -> chatOwnDrops(List.of(target), submitted), new ProofCapture.Holds()
 		{
 			@Override
@@ -161,7 +158,6 @@ public class NylocasPlugin extends Plugin
 		loggingIn = false;
 		awaitLogin = false;
 		cancelEventEnd();
-		cancelRealtime();
 		if (overlay != null)
 		{
 			overlayManager.remove(overlay);
@@ -195,9 +191,9 @@ public class NylocasPlugin extends Plugin
 		log.debug("Nylocas stopped");
 	}
 
-	String teamKey()
+	String pluginKey()
 	{
-		String key = config.teamKey();
+		String key = config.pluginKey();
 		return key == null ? "" : key.trim();
 	}
 
@@ -286,7 +282,7 @@ public class NylocasPlugin extends Plugin
 		{
 			return;
 		}
-		if (NylocasConfig.TEAM_KEY.equals(event.getKey()))
+		if (NylocasConfig.PLUGIN_KEY.equals(event.getKey()))
 		{
 			SwingUtilities.invokeLater(() ->
 			{
@@ -307,18 +303,6 @@ public class NylocasPlugin extends Plugin
 			});
 			return;
 		}
-		if (NylocasConfig.CONNECT_WEBSOCKET.equals(event.getKey()))
-		{
-			SwingUtilities.invokeLater(this::refreshSessionButton);
-			scheduleRealtime();
-			return;
-		}
-		if (NylocasConfig.RECEIVE_ENEMY.equals(event.getKey())
-			|| NylocasConfig.RECEIVE_ENEMY_REJECTIONS.equals(event.getKey())
-			|| NylocasConfig.ENEMY_EVENT_DROP.equals(event.getKey()))
-		{
-			SwingUtilities.invokeLater(this::pushEnemyFilters);
-		}
 	}
 
 	private void refreshPanelKey()
@@ -326,13 +310,13 @@ public class NylocasPlugin extends Plugin
 		EventPanel current = panel;
 		if (running && current != null)
 		{
-			current.onTeamKeyChanged();
+			current.onPluginKeyChanged();
 		}
 	}
 
 	private boolean sidebarVisible()
 	{
-		return config.connect() && !teamKey().isEmpty();
+		return config.connect() && !pluginKey().isEmpty();
 	}
 
 	private void syncSidebar()
@@ -373,9 +357,27 @@ public class NylocasPlugin extends Plugin
 		return boardClient.fetch(key, panel, config.connect());
 	}
 
-	boolean websocketEnabled()
+	boolean fetchAfterDrop(String key, EventPanel panel)
 	{
-		return config.connectWebsocket();
+		return boardClient.fetchAfterDrop(key, panel, config.connect());
+	}
+
+	void refetchAfterDrop()
+	{
+		EventPanel current = panel;
+		if (!running || current == null)
+		{
+			return;
+		}
+		current.refetchAfterDrop();
+	}
+
+	void socketRefetchFailed()
+	{
+		if (websocket != null)
+		{
+			websocket.retryReconnect();
+		}
 	}
 
 	boolean atLoginScreen()
@@ -462,7 +464,6 @@ public class NylocasPlugin extends Plugin
 	{
 		sessionGeneration.incrementAndGet();
 		cancelEventEnd();
-		cancelRealtime();
 		cancelBoardReveal();
 		if (proofs != null)
 		{
@@ -509,100 +510,13 @@ public class NylocasPlugin extends Plugin
 		}
 	}
 
-	private EventWebsocket.EnemyFilter enemyFilters()
-	{
-		return new EventWebsocket.EnemyFilter(config.enemyTeamApprovals(), config.receiveEnemyRejections(), config.enemyEventDrop());
-	}
-
-	private void pushEnemyFilters()
-	{
-		if (!running || websocket == null)
-		{
-			return;
-		}
-		websocket.pushEnemyFilters(enemyFilters());
-	}
-
-	private void scheduleRealtime()
-	{
-		int ticket = realtimeGeneration.incrementAndGet();
-		ScheduledFuture<?> previous = realtimeTask;
-		realtimeTask = executor.schedule(() ->
-		{
-			if (ticket != realtimeGeneration.get())
-			{
-				return;
-			}
-			SwingUtilities.invokeLater(() -> applyRealtime(ticket));
-		}, REALTIME_QUIET_MS, TimeUnit.MILLISECONDS);
-		if (previous != null)
-		{
-			previous.cancel(false);
-		}
-	}
-
-	private void cancelRealtime()
-	{
-		realtimeGeneration.incrementAndGet();
-		ScheduledFuture<?> task = realtimeTask;
-		realtimeTask = null;
-		if (task != null)
-		{
-			task.cancel(false);
-		}
-	}
-
-	private void applyRealtime(int ticket)
-	{
-		if (!running || ticket != realtimeGeneration.get() || websocket == null || boardClient == null)
-		{
-			return;
-		}
-		EventPanel current = panel;
-		if (current == null || !current.sessionUp())
-		{
-			return;
-		}
-		if (!config.connectWebsocket())
-		{
-			if (websocket.isLive())
-			{
-				websocket.stop();
-			}
-			return;
-		}
-		if (websocket.isLive() || boardClient.afterEnd())
-		{
-			return;
-		}
-		Instant starts = boardClient.startsAt();
-		Instant ends = boardClient.endsAt();
-		if (starts == null || ends == null)
-		{
-			return;
-		}
-		EventBoard timing = new EventBoard();
-		timing.startsAt = starts.toString();
-		timing.endsAt = ends.toString();
-		openWebsocket(timing);
-	}
-
 	void openWebsocket(EventBoard event)
 	{
-		if (websocket == null)
+		if (websocket == null || event == null)
 		{
 			return;
 		}
-		if (!config.connectWebsocket())
-		{
-			websocket.stop();
-			return;
-		}
-		if (event == null)
-		{
-			return;
-		}
-		websocket.open(teamKey(), event.startsAt, event.endsAt);
+		websocket.open(pluginKey(), event.startsAt, event.endsAt);
 	}
 
 	private void onLocalEventEnd(int ticket)
@@ -633,7 +547,7 @@ public class NylocasPlugin extends Plugin
 		endEventSession(ProofErrors.EVENT_ENDED);
 	}
 
-	void teamKeyRejected()
+	void pluginKeyRejected()
 	{
 		if (!running)
 		{
@@ -701,7 +615,7 @@ public class NylocasPlugin extends Plugin
 		}
 		if (!config.autoConnect())
 		{
-			chat(LoginText.reminder(config.connectWebsocket()));
+			chat(LoginText.reminder());
 			return;
 		}
 		EventPanel current = panel;
@@ -721,12 +635,7 @@ public class NylocasPlugin extends Plugin
 			chat(LoginText.reconnected(eventName, teamName));
 			return;
 		}
-		if (config.connectWebsocket())
-		{
-			chat(LoginText.connected(eventName, teamName));
-			return;
-		}
-		chat(LoginText.fetched(eventName, teamName));
+		chat(LoginText.connected(eventName, teamName));
 	}
 
 	private void chat(String line)
@@ -809,7 +718,7 @@ public class NylocasPlugin extends Plugin
 	{
 		markCapeIfMatched(sourceName, matched);
 		boolean live = liveEvent();
-		String proofKey = live ? teamKey() : "";
+		String proofKey = live ? pluginKey() : "";
 		long proofPlayerId = live ? EventPlayer.playerId(boardClient.players(), localPlayerName()) : 0;
 		boolean uploadProofs = config.submitProofs() && live;
 		List<TileMatch.ProofTarget> reserved = List.of();

@@ -68,9 +68,9 @@ final class EventPanel extends PluginPanel
 	private static final int COOLDOWN_MS = 60_000;
 	private static final int LINK_ICON = 16;
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
-	private static final String KEY_HINT = "Set team key in config";
+	private static final String KEY_HINT = "Set plugin key in config";
 	private static final String EVENT_ENDED = "The event has ended";
-	private static final String INVALID_KEY = "Invalid team key";
+	private static final String INVALID_KEY = "Invalid plugin key";
 
 	private final NylocasPlugin plugin;
 	private final JButton sessionButton = new JButton("Connect");
@@ -223,10 +223,10 @@ final class EventPanel extends PluginPanel
 		wrapped.add(titleRow, BorderLayout.NORTH);
 		wrapped.add(sessionRow, BorderLayout.SOUTH);
 
-		onTeamKeyChanged();
+		onPluginKeyChanged();
 	}
 
-	void onTeamKeyChanged()
+	void onPluginKeyChanged()
 	{
 		if (stopped)
 		{
@@ -260,11 +260,6 @@ final class EventPanel extends PluginPanel
 		updateSessionButton();
 	}
 
-	boolean sessionUp()
-	{
-		return connected && !stopped;
-	}
-
 	private JPanel linkCell(String resource, String tooltip, Supplier<String> url)
 	{
 		JPanel cell = new JPanel(new GridBagLayout());
@@ -293,7 +288,7 @@ final class EventPanel extends PluginPanel
 
 	private String currentKey()
 	{
-		return plugin.teamKey();
+		return plugin.pluginKey();
 	}
 
 	void connectOnLogin()
@@ -334,11 +329,11 @@ final class EventPanel extends PluginPanel
 	private void session()
 	{
 		announce = Announce.NONE;
-		if (plugin.atLoginScreen() && !(connected && plugin.websocketEnabled()))
+		if (plugin.atLoginScreen() && !connected)
 		{
 			return;
 		}
-		if (connected && plugin.websocketEnabled())
+		if (connected)
 		{
 			disconnect();
 			return;
@@ -348,18 +343,14 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		boolean refresh = connected;
 		fetching = true;
-		refreshingBoard = refresh;
+		refreshingBoard = false;
 		acceptBoard = true;
 		updateSessionButton();
 		showMessage("Fetching...");
-		if (!refresh)
-		{
-			clearRank();
-			clearPoints();
-			clearBoard();
-		}
+		clearRank();
+		clearPoints();
+		clearBoard();
 		if (!plugin.fetchEvent(key, this))
 		{
 			fetching = false;
@@ -367,16 +358,13 @@ final class EventPanel extends PluginPanel
 			updateSessionButton();
 			return;
 		}
-		if (!refresh)
-		{
-			announce = Announce.OPEN;
-		}
+		announce = Announce.OPEN;
 		startCooldown();
 	}
 
 	private void reconnect()
 	{
-		if (plugin.atLoginScreen() || !connected || !plugin.websocketEnabled() || fetching || coolingDown())
+		if (plugin.atLoginScreen() || !connected || fetching || coolingDown())
 		{
 			return;
 		}
@@ -400,6 +388,57 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		startCooldown();
+	}
+
+	void refetchAfterDrop()
+	{
+		if (stopped || !connected)
+		{
+			return;
+		}
+		if (fetching)
+		{
+			plugin.socketRefetchFailed();
+			return;
+		}
+		String key = currentKey();
+		if (key.isEmpty())
+		{
+			return;
+		}
+		announce = Announce.NONE;
+		fetching = true;
+		refreshingBoard = true;
+		acceptBoard = true;
+		updateSessionButton();
+		if (!plugin.fetchAfterDrop(key, this))
+		{
+			fetching = false;
+			refreshingBoard = false;
+			updateSessionButton();
+			plugin.socketRefetchFailed();
+		}
+	}
+
+	void dropRefetchFailed()
+	{
+		if (stopped)
+		{
+			return;
+		}
+		fetching = false;
+		refreshingBoard = false;
+		updateSessionButton();
+		plugin.socketRefetchFailed();
+	}
+
+	void refetchMissingTile()
+	{
+		if (stopped || !connected)
+		{
+			return;
+		}
+		plugin.refreshEvent((int) (System.currentTimeMillis() / 1000L), rowTicket);
 	}
 
 	void loggedOut()
@@ -472,7 +511,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		disconnect();
-		showMessage("You are not on this team");
+		showMessage("You are not on a team");
 	}
 
 	static String fetchStatus(String error)
@@ -1604,16 +1643,8 @@ final class EventPanel extends PluginPanel
 
 	private void updateSessionButton()
 	{
-		boolean socket = plugin.websocketEnabled();
-		if (socket)
-		{
-			sessionButton.setText(connected ? "Disconnect" : "Connect");
-		}
-		else
-		{
-			sessionButton.setText(connected ? "Refresh" : "Fetch event");
-		}
-		boolean showReconnect = connected && socket;
+		sessionButton.setText(connected ? "Disconnect" : "Connect");
+		boolean showReconnect = connected;
 		if (showReconnect != (reconnectButton.getParent() != null))
 		{
 			if (showReconnect)

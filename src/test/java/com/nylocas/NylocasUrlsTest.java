@@ -24,11 +24,8 @@ public class NylocasUrlsTest
 	public void websocketUrl()
 	{
 		assertEquals(
-			NylocasUrls.WEBSOCKET + "/plugin/websocket/abc?rank=1&own=0&enemy=1&enemy_reject=0&enemy_drop=0",
-			NylocasUrls.websocket("abc", true, false, true, false, false));
-		assertEquals(
-			NylocasUrls.WEBSOCKET + "/plugin/websocket/abc?rank=0&own=1&enemy=0&enemy_reject=1&enemy_drop=1",
-			NylocasUrls.websocket("abc", false, true, false, true, true));
+			NylocasUrls.WEBSOCKET + "/plugin/websocket/abc",
+			NylocasUrls.websocket("abc"));
 	}
 
 	@Test

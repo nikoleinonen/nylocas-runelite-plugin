@@ -11,17 +11,6 @@ public class OutboundJsonTest
 	private final Gson gson = new Gson();
 
 	@Test
-	public void filterFrameUsesZeroAndOne()
-	{
-		JsonObject frame = gson.fromJson(EventWebsocket.filterText(gson, true, false, true), JsonObject.class);
-
-		assertEquals("filter", frame.get("type").getAsString());
-		assertEquals(1, frame.get("enemy").getAsInt());
-		assertEquals(0, frame.get("enemy_reject").getAsInt());
-		assertEquals(1, frame.get("enemy_drop").getAsInt());
-	}
-
-	@Test
 	public void discordPayloadKeepsTheMessageAndDisablesMentions()
 	{
 		JsonObject payload = gson.fromJson(ProofCapture.discordPayload(gson, "Blue \"team\"\n**drop**"), JsonObject.class);

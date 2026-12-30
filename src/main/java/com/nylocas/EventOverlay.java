@@ -18,7 +18,7 @@ import static net.runelite.client.ui.overlay.OverlayManager.OPTION_CONFIGURE;
 final class EventOverlay extends OverlayPanel
 {
 	private static final String STARTS_IN = "The event starts in: ";
-	private static final String REFRESH = "Refresh the event to get the code";
+	private static final String WAITING = "Waiting for the event code";
 	private static final DateTimeFormatter UTC_TIME = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.ENGLISH).withZone(ZoneOffset.UTC);
 
 	private final NylocasConfig config;
@@ -108,7 +108,7 @@ final class EventOverlay extends OverlayPanel
 		}
 		if (!now.isBefore(startsAt))
 		{
-			return REFRESH;
+			return WAITING;
 		}
 		return STARTS_IN + countdown(Duration.between(now, startsAt).getSeconds());
 	}

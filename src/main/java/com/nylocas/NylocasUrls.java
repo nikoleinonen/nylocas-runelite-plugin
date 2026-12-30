@@ -65,14 +65,9 @@ final class NylocasUrls
 		return ITEM_ICONS + key + ".png";
 	}
 
-	static String websocket(String keyHash, boolean rank, boolean own, boolean enemy, boolean enemyReject, boolean enemyDrop)
+	static String websocket(String keyHash)
 	{
-		return WEBSOCKET + "/plugin/websocket/" + keyHash
-			+ "?rank=" + (rank ? "1" : "0")
-			+ "&own=" + (own ? "1" : "0")
-			+ "&enemy=" + (enemy ? "1" : "0")
-			+ "&enemy_reject=" + (enemyReject ? "1" : "0")
-			+ "&enemy_drop=" + (enemyDrop ? "1" : "0");
+		return WEBSOCKET + "/plugin/websocket/" + keyHash;
 	}
 
 	static String event(String type, long eventId)

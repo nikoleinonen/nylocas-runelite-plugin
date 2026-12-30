@@ -37,7 +37,7 @@ public class EventOverlayTest
 		assertEquals("The event starts in: 3h 5s", EventOverlay.label(true, false, "", start, start.minusSeconds(3 * 3_600 + 5)));
 		assertEquals("The event starts in: 1m 30s", EventOverlay.label(true, false, "", start, start.minusSeconds(90)));
 		assertEquals("The event starts in: 45s", EventOverlay.label(true, false, "", start, start.minusSeconds(45)));
-		assertEquals("Refresh the event to get the code", EventOverlay.label(true, false, "", start, start));
-		assertEquals("Refresh the event to get the code", EventOverlay.label(true, false, "Banana5", start, start.plusSeconds(5)));
+		assertEquals("Waiting for the event code", EventOverlay.label(true, false, "", start, start));
+		assertEquals("Waiting for the event code", EventOverlay.label(true, false, "Banana5", start, start.plusSeconds(5)));
 	}
 }

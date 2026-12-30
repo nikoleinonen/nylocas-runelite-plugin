@@ -12,15 +12,14 @@ public interface NylocasConfig extends Config
 {
 	String GROUP = "nylocas-clan-events";
 	String CONNECT = "connect";
-	String TEAM_KEY = "teamKey";
-	String CONNECT_WEBSOCKET = "connectWebsocket";
+	String PLUGIN_KEY = "pluginKey";
 	String RECEIVE_ENEMY = "receiveEnemy";
 	String RECEIVE_ENEMY_REJECTIONS = "receiveEnemyRejections";
 	String ENEMY_EVENT_DROP = "enemyEventDrop";
 
 	@ConfigSection(
 		name = "Event",
-		description = "Backend connection and your team key",
+		description = "Backend connection and the event plugin key",
 		position = 0
 	)
 	String eventSection = "event";
@@ -61,23 +60,10 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = CONNECT_WEBSOCKET,
-		name = "Enable real-time updates",
-		description = "Keep your team's board up to date while the session is connected. Teammate drops, approvals, rejections, enemy notices, and first-place changes need this. Your own drop is announced without it.",
-		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers. This allows a WebSocket connection to wss://ws.nylocas.com.",
-		position = 1,
-		section = eventSection
-	)
-	default boolean connectWebsocket()
-	{
-		return false;
-	}
-
-	@ConfigItem(
 		keyName = "autoConnect",
-		name = "Auto-connect/fetch event upon login",
-		description = "Upon logging in, connect or fetch the event automatically. 'Enable real-time updates' determines whether you stay connected or only fetch it once.",
-		position = 2,
+		name = "Auto-connect upon login",
+		description = "Upon logging in, connect to the event automatically.",
+		position = 1,
 		section = eventSection
 	)
 	default boolean autoConnect()
@@ -86,14 +72,14 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = TEAM_KEY,
-		name = "Team key",
-		description = "Your team's event key.",
+		keyName = PLUGIN_KEY,
+		name = "Plugin key",
+		description = "The event plugin key from the organizer.",
 		secret = true,
-		position = 3,
+		position = 2,
 		section = eventSection
 	)
-	default String teamKey()
+	default String pluginKey()
 	{
 		return "";
 	}

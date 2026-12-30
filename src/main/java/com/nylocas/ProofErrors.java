@@ -7,7 +7,7 @@ final class ProofErrors
 	static final String TOO_LARGE = "NCE - Failed to submit proof automatically, the screenshot is too large.";
 	static final String RATE_LIMITED = "NCE - Rate limited, if you think this appeared with normal use, report it on github or discord.";
 	static final String EVENT_ENDED = "NCE - The event has ended.";
-	static final String KEY_REJECTED = "NCE - The team key was rejected.";
+	static final String KEY_REJECTED = "NCE - The plugin key was rejected.";
 
 	private ProofErrors()
 	{

@@ -15,6 +15,7 @@ final class WebsocketFrames
 	private final Supplier<EventBoardClient> board;
 	private final Consumer<String> chat;
 	private final LongPredicate announced;
+	private boolean missingTileRetried;
 
 	WebsocketFrames(NylocasConfig config, BooleanSupplier running, Supplier<EventPanel> panel, Supplier<EventBoardClient> board, Consumer<String> chat, LongPredicate announced)
 	{
@@ -34,43 +35,7 @@ final class WebsocketFrames
 		}
 		if ("progress".equals(frame.type))
 		{
-			boolean complete = Boolean.TRUE.equals(frame.complete);
-			if (frame.approval && config.ownTeamApprovals())
-			{
-				chat.accept(NotificationText.approved(approvalTemplate(complete), teamName(), tileTitle(frame.tileId), accentColor(true), config.tileColor()));
-			}
-			else if ("reject".equals(frame.action) || "delete".equals(frame.action))
-			{
-				if (config.receiveOwnRejections())
-				{
-					chatReview(frame, true);
-				}
-			}
-			EventPanel current = panel.get();
-			if (current != null)
-			{
-				current.applyProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
-				if (frame.points != null)
-				{
-					current.showScore(frame.points);
-				}
-				if (frame.openRow != null)
-				{
-					current.noteOpenRow(frame.openRow);
-				}
-			}
-			EventBoardClient stored = board.get();
-			if (stored != null)
-			{
-				stored.noteProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
-			}
-			return;
-		}
-		if ("approved".equals(frame.type))
-		{
-			String team = frame.teamName == null ? "" : frame.teamName;
-			boolean complete = Boolean.TRUE.equals(frame.complete);
-			chat.accept(NotificationText.approved(approvalTemplate(complete), team, enemyTileTitle(frame), accentColor(false), config.tileColor()));
+			applyProgress(frame);
 			return;
 		}
 		if ("dropped".equals(frame.type))
@@ -80,17 +45,16 @@ final class WebsocketFrames
 				return;
 			}
 			String team = frame.teamName == null ? "" : frame.teamName;
-			boolean own = !team.isEmpty() && team.equals(teamName());
+			boolean own = ownTeam(frame.teamId, team);
 			if (own && !config.eventDrop())
 			{
 				return;
 			}
-			chat.accept(NotificationText.drop(NotificationText.TEAM_DROP, team, itemLabel(frame), enemyTileTitle(frame), accentColor(own), config.dropColor(), config.tileColor()));
-			return;
-		}
-		if ("rejected".equals(frame.type) || "deleted".equals(frame.type))
-		{
-			chatReview(frame, false);
+			if (!own && !config.enemyEventDrop())
+			{
+				return;
+			}
+			chat.accept(NotificationText.drop(NotificationText.TEAM_DROP, team, itemLabel(frame), tileTitle(frame), accentColor(own), config.dropColor(), config.tileColor()));
 			return;
 		}
 		if ("code".equals(frame.type))
@@ -104,7 +68,13 @@ final class WebsocketFrames
 		}
 		if ("rank".equals(frame.type))
 		{
-			if (config.firstPlaceChanges())
+			EventBoardClient stored = board.get();
+			if (stored != null)
+			{
+				stored.noteStandings(frame.places, frame.scores);
+			}
+			boolean announcedRank = frame.places != null || frame.leader != null || frame.winner != null;
+			if (announcedRank && config.firstPlaceChanges())
 			{
 				boolean winner = Boolean.TRUE.equals(frame.winner);
 				chat.accept(NotificationText.rank(rankTemplate(frame.leader, winner), frame.leader, accentColor(ownLeader(frame.leader))));
@@ -112,22 +82,97 @@ final class WebsocketFrames
 			EventPanel current = panel.get();
 			if (current != null)
 			{
-				current.showPlace(frame.place);
+				String place = frame.place;
+				if ((place == null || place.isBlank()) && stored != null)
+				{
+					place = stored.ownPlace();
+				}
+				current.showPlace(place);
+				if (stored != null && stored.ownPoints() != null)
+				{
+					current.showScore(stored.ownPoints());
+				}
 			}
+		}
+	}
+
+	private void applyProgress(EventWebsocket.Frame frame)
+	{
+		boolean complete = Boolean.TRUE.equals(frame.complete);
+		boolean own = ownTeam(frame.teamId, frame.teamName);
+		if (frame.approval)
+		{
+			if (own && config.ownTeamApprovals() || !own && config.enemyTeamApprovals())
+			{
+				String team = own ? teamName() : (frame.teamName == null ? "" : frame.teamName);
+				chat.accept(NotificationText.approved(approvalTemplate(complete), team, tileTitle(frame), accentColor(own), config.tileColor()));
+			}
+		}
+		else if ("reject".equals(frame.action) || "delete".equals(frame.action))
+		{
+			if (own && config.receiveOwnRejections() || !own && config.receiveEnemyRejections())
+			{
+				chatReview(frame, own);
+			}
+		}
+		EventBoardClient stored = board.get();
+		boolean found = stored == null || stored.noteTeamProgress(frame.teamId, frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy, frame.openRow, frame.points);
+		if (!found)
+		{
+			refetchMissingTile();
+		}
+		else
+		{
+			missingTileRetried = false;
+		}
+		if (!own)
+		{
+			return;
+		}
+		EventPanel current = panel.get();
+		if (current != null)
+		{
+			current.applyProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
+			if (frame.points != null)
+			{
+				current.showScore(frame.points);
+			}
+			if (frame.openRow != null)
+			{
+				current.noteOpenRow(frame.openRow);
+			}
+		}
+		if (stored != null)
+		{
+			stored.noteProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
+		}
+	}
+
+	private void refetchMissingTile()
+	{
+		if (missingTileRetried)
+		{
+			return;
+		}
+		missingTileRetried = true;
+		EventPanel current = panel.get();
+		if (current != null)
+		{
+			current.refetchMissingTile();
 		}
 	}
 
 	private void chatReview(EventWebsocket.Frame frame, boolean own)
 	{
-		String tile = own ? tileTitle(frame.tileId) : enemyTileTitle(frame);
+		String tile = tileTitle(frame);
 		String team = own ? teamName() : (frame.teamName == null ? "" : frame.teamName);
 		Color teamColor = accentColor(own);
-		if (own ? "reject".equals(frame.action) : "rejected".equals(frame.type))
+		if ("reject".equals(frame.action))
 		{
 			chat.accept(NotificationText.rejected(rejectionTemplate(frame.rejectionReason), team, tile, frame.rejectionReason, teamColor, config.tileColor(), config.rejectionColor()));
 			return;
 		}
-		if (own ? "delete".equals(frame.action) : "deleted".equals(frame.type))
+		if ("delete".equals(frame.action))
 		{
 			chat.accept(NotificationText.deleted(NotificationText.DELETED, team, tile, teamColor, config.tileColor()));
 		}
@@ -160,28 +205,31 @@ final class WebsocketFrames
 		return NotificationText.REJECTED_REASON;
 	}
 
-	private String enemyTileTitle(EventWebsocket.Frame frame)
+	private String tileTitle(EventWebsocket.Frame frame)
 	{
-		String local = tileTitle(frame.tileId);
-		if (!local.isEmpty())
+		EventBoardClient stored = board.get();
+		if (stored != null)
 		{
-			return local;
+			String storedTitle = stored.tileTitle(frame.teamId, frame.tileId);
+			if (!storedTitle.isEmpty())
+			{
+				return storedTitle;
+			}
+		}
+		EventPanel current = panel.get();
+		if (current != null)
+		{
+			String local = current.tileTitle(frame.tileId);
+			if (!local.isEmpty())
+			{
+				return local;
+			}
 		}
 		if (frame.title != null && !frame.title.isEmpty())
 		{
 			return frame.title;
 		}
 		return "";
-	}
-
-	private String tileTitle(long tileId)
-	{
-		EventPanel current = panel.get();
-		if (current == null)
-		{
-			return "";
-		}
-		return current.tileTitle(tileId);
 	}
 
 	private String itemLabel(EventWebsocket.Frame frame)
@@ -212,6 +260,21 @@ final class WebsocketFrames
 		}
 		String ours = stored.teamName();
 		return ours != null && !ours.isEmpty() && ours.equals(leader);
+	}
+
+	private boolean ownTeam(long teamId, String teamName)
+	{
+		EventBoardClient stored = board.get();
+		if (stored != null)
+		{
+			return stored.isOwnTeam(teamId, teamName);
+		}
+		String ours = teamName();
+		if (teamName != null && !teamName.isEmpty() && !teamName.equals(ours))
+		{
+			return false;
+		}
+		return true;
 	}
 
 	private String teamName()

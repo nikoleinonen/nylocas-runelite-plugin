@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.function.Supplier;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import javax.swing.SwingUtilities;
@@ -22,31 +21,22 @@ final class EventWebsocket
 {
 	private static final int[] BACKOFF_SECONDS = {1, 2, 4, 8, 16, 32, 60};
 
-	// Own-team progress and the current place update the board even when those chat messages are off.
-	private static final boolean RANK = true;
-	private static final boolean OWN = true;
-
 	private final OkHttpClient http;
 	private final Gson gson;
 	private final ScheduledExecutorService executor;
 	private final NylocasPlugin plugin;
 	private final WebsocketFrames frames;
-	private final Supplier<EnemyFilter> enemyFilters;
 
 	private volatile int generation;
 	private volatile boolean stopped = true;
 	private int step;
 	private String key = "";
-	private boolean enemy;
-	private boolean enemyReject;
-	private boolean enemyDrop;
-	private boolean filtersDirty;
 	private Instant startsAt;
 	private Instant endsAt;
 	private ScheduledFuture<?> pending;
 	private WebSocket socket;
 
-	EventWebsocket(OkHttpClient http, Gson gson, ScheduledExecutorService executor, NylocasPlugin plugin, WebsocketFrames frames, Supplier<EnemyFilter> enemyFilters)
+	EventWebsocket(OkHttpClient http, Gson gson, ScheduledExecutorService executor, NylocasPlugin plugin, WebsocketFrames frames)
 	{
 		this.http = http.newBuilder()
 			.pingInterval(60, TimeUnit.SECONDS)
@@ -56,28 +46,18 @@ final class EventWebsocket
 		this.executor = executor;
 		this.plugin = plugin;
 		this.frames = frames;
-		this.enemyFilters = enemyFilters;
 	}
 
-	static String filterText(Gson gson, boolean enemy, boolean enemyReject, boolean enemyDrop)
-	{
-		FilterFrame frame = new FilterFrame();
-		frame.enemy = enemy ? 1 : 0;
-		frame.enemyReject = enemyReject ? 1 : 0;
-		frame.enemyDrop = enemyDrop ? 1 : 0;
-		return gson.toJson(frame);
-	}
-
-	void open(String teamKey, String startsAt, String endsAt)
+	void open(String pluginKey, String startsAt, String endsAt)
 	{
 		stop();
-		if (teamKey == null || teamKey.isEmpty())
+		if (pluginKey == null || pluginKey.isEmpty())
 		{
 			return;
 		}
 		this.stopped = false;
 		this.step = 0;
-		this.key = teamKey;
+		this.key = pluginKey;
 		this.startsAt = EventTime.parse(startsAt);
 		this.endsAt = EventTime.parse(endsAt);
 		if (this.endsAt == null || !Instant.now().isBefore(this.endsAt))
@@ -105,32 +85,9 @@ final class EventWebsocket
 		return !stopped;
 	}
 
-	void pushEnemyFilters(EnemyFilter next)
+	void retryReconnect()
 	{
-		if (next == null)
-		{
-			return;
-		}
-		WebSocket current;
-		synchronized (this)
-		{
-			boolean changed = this.enemy != next.enemy || this.enemyReject != next.enemyReject || this.enemyDrop != next.enemyDrop;
-			this.enemy = next.enemy;
-			this.enemyReject = next.enemyReject;
-			this.enemyDrop = next.enemyDrop;
-			if (!changed || stopped)
-			{
-				return;
-			}
-			current = socket;
-			if (current == null)
-			{
-				filtersDirty = true;
-				return;
-			}
-			filtersDirty = false;
-		}
-		current.send(filterText(gson, next.enemy, next.enemyReject, next.enemyDrop));
+		reconnect(0);
 	}
 
 	void stop()
@@ -140,7 +97,6 @@ final class EventWebsocket
 		{
 			generation++;
 			stopped = true;
-			filtersDirty = false;
 			cancelPending();
 			current = socket;
 			socket = null;
@@ -173,7 +129,17 @@ final class EventWebsocket
 			step++;
 		}
 		long delay = Math.max(backoff, Math.max(0, retryAfterSeconds)) * 1000L;
-		schedule(delay, this::connectNow);
+		schedule(delay, this::refetchThenConnect);
+	}
+
+	private void refetchThenConnect()
+	{
+		if (stopped || endsAt == null || EventTime.afterEnd(endsAt, Instant.now()))
+		{
+			finish(!stopped && EventTime.afterEnd(endsAt, Instant.now()));
+			return;
+		}
+		SwingUtilities.invokeLater(plugin::refetchAfterDrop);
 	}
 
 	private void connectNow()
@@ -187,10 +153,8 @@ final class EventWebsocket
 		String address;
 		synchronized (this)
 		{
-			applyEnemyFilters(enemyFilters.get());
-			filtersDirty = false;
 			ticket = generation;
-			address = NylocasUrls.websocket(NylocasUrls.hashKey(key), RANK, OWN, enemy, enemyReject, enemyDrop);
+			address = NylocasUrls.websocket(NylocasUrls.hashKey(key));
 		}
 		Request request = new Request.Builder().url(address).build();
 		WebSocket opened = http.newWebSocket(request, new WebSocketListener()
@@ -305,9 +269,7 @@ final class EventWebsocket
 		if (ticket != generation)
 		{
 			opened.close(1000, "");
-			return;
 		}
-		sendFiltersIfDirty();
 	}
 
 	private void clearSocket(WebSocket webSocket)
@@ -319,38 +281,6 @@ final class EventWebsocket
 				socket = null;
 			}
 		}
-	}
-
-	private void applyEnemyFilters(EnemyFilter next)
-	{
-		if (next == null)
-		{
-			return;
-		}
-		enemy = next.enemy;
-		enemyReject = next.enemyReject;
-		enemyDrop = next.enemyDrop;
-	}
-
-	private void sendFiltersIfDirty()
-	{
-		WebSocket current;
-		boolean enemy;
-		boolean enemyReject;
-		boolean enemyDrop;
-		synchronized (this)
-		{
-			if (!filtersDirty || socket == null || stopped)
-			{
-				return;
-			}
-			filtersDirty = false;
-			current = socket;
-			enemy = this.enemy;
-			enemyReject = this.enemyReject;
-			enemyDrop = this.enemyDrop;
-		}
-		current.send(filterText(gson, enemy, enemyReject, enemyDrop));
 	}
 
 	private void finish(boolean eventOver)
@@ -372,7 +302,7 @@ final class EventWebsocket
 		}
 		stopped = true;
 		cancelPending();
-		SwingUtilities.invokeLater(plugin::teamKeyRejected);
+		SwingUtilities.invokeLater(plugin::pluginKeyRejected);
 	}
 
 	private void schedule(long delayMillis, Runnable task)
@@ -439,23 +369,12 @@ final class EventWebsocket
 		}
 	}
 
-	static final class EnemyFilter
-	{
-		final boolean enemy;
-		final boolean enemyReject;
-		final boolean enemyDrop;
-
-		EnemyFilter(boolean enemy, boolean enemyReject, boolean enemyDrop)
-		{
-			this.enemy = enemy;
-			this.enemyReject = enemyReject;
-			this.enemyDrop = enemyDrop;
-		}
-	}
-
 	static final class Frame
 	{
 		String type;
+
+		@SerializedName("team_id")
+		long teamId;
 
 		@SerializedName("team_name")
 		String teamName;
@@ -490,20 +409,26 @@ final class EventWebsocket
 		String leader;
 		Boolean winner;
 		String place;
+		List<Place> places;
+		List<Score> scores;
 
 		@SerializedName("event_code")
 		String eventCode;
 	}
 
-	private static final class FilterFrame
+	static final class Place
 	{
-		String type = "filter";
-		int enemy;
+		@SerializedName("team_id")
+		long teamId;
 
-		@SerializedName("enemy_reject")
-		int enemyReject;
+		String place;
+	}
 
-		@SerializedName("enemy_drop")
-		int enemyDrop;
+	static final class Score
+	{
+		@SerializedName("team_id")
+		long teamId;
+
+		double points;
 	}
 }

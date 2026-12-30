@@ -1,7 +1,10 @@
 package com.nylocas;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 final class EventBoard
 {
@@ -50,7 +53,111 @@ final class EventBoard
 	@SerializedName("open_row")
 	int openRow;
 
+	@SerializedName("revealed_row")
+	int revealedRow;
+
 	List<EventPlayer> players;
 
 	List<EventTile> tiles;
+
+	List<EventTeam> teams;
+
+	boolean bindOwnTeam(String loggedInName)
+	{
+		EventPlayer self = EventPlayer.find(players, loggedInName);
+		if (self == null || self.teamId == 0)
+		{
+			return false;
+		}
+		EventTeam own = teamById(self.teamId);
+		if (own == null)
+		{
+			return false;
+		}
+		teamName = own.name;
+		rank = own.rank;
+		points = own.points;
+		openRow = own.openRow;
+		tiles = ownTiles(tiles, own.tiles, own.openRow);
+		return true;
+	}
+
+	private EventTeam teamById(long teamId)
+	{
+		if (teams == null)
+		{
+			return null;
+		}
+		for (EventTeam team : teams)
+		{
+			if (team != null && team.id == teamId)
+			{
+				return team;
+			}
+		}
+		return null;
+	}
+
+	private static List<EventTile> ownTiles(List<EventTile> catalog, List<EventTile> progress, int openRow)
+	{
+		if (progress == null)
+		{
+			return List.of();
+		}
+		Map<Long, EventTile> byId = new HashMap<>();
+		if (catalog != null)
+		{
+			for (EventTile tile : catalog)
+			{
+				if (tile != null)
+				{
+					byId.put(tile.id, tile);
+				}
+			}
+		}
+		List<EventTile> own = new ArrayList<>();
+		for (EventTile tile : progress)
+		{
+			if (tile == null || tile.row < openRow)
+			{
+				continue;
+			}
+			own.add(mergeTile(tile, byId.get(tile.id)));
+		}
+		return own;
+	}
+
+	private static EventTile mergeTile(EventTile progress, EventTile catalog)
+	{
+		if (catalog == null || progress.items == null)
+		{
+			return progress;
+		}
+		Map<String, EventItem> catalogItems = new HashMap<>();
+		if (catalog.items != null)
+		{
+			for (EventItem item : catalog.items)
+			{
+				if (item != null && item.key != null)
+				{
+					catalogItems.put(item.key, item);
+				}
+			}
+		}
+		for (EventItem item : progress.items)
+		{
+			if (item == null || item.key == null)
+			{
+				continue;
+			}
+			EventItem source = catalogItems.get(item.key);
+			if (source == null)
+			{
+				continue;
+			}
+			item.runeliteIds = source.runeliteIds;
+			item.sources = source.sources;
+		}
+		return progress;
+	}
 }
