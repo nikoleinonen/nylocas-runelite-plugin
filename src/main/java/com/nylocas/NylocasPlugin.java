@@ -398,6 +398,26 @@ public class NylocasPlugin extends Plugin
 		return boardClient == null || boardClient.teamName() == null ? "" : boardClient.teamName();
 	}
 
+	List<EventTeam> teams()
+	{
+		return boardClient == null ? List.of() : boardClient.teams();
+	}
+
+	long ownTeamId()
+	{
+		return boardClient == null ? 0 : boardClient.ownTeamId();
+	}
+
+	EventTeam team(long teamId)
+	{
+		return boardClient == null ? null : boardClient.team(teamId);
+	}
+
+	List<EventTile> viewTiles(long teamId)
+	{
+		return boardClient == null ? List.of() : boardClient.viewTiles(teamId);
+	}
+
 	void scheduleBoardReveal(EventBoard board)
 	{
 		int ticket = revealGeneration.incrementAndGet();

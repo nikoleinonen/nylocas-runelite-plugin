@@ -6,7 +6,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 ## What you can do
 
-- See your team's board, your team's place, and what each tile still needs.
+- See a team's board, that team's place, and what each tile still needs. The team name at the top of the panel is a dropdown, so you can switch boards.
 - Get a screenshot when a drop matches an open tile, save it on your computer, and send it in as proof.
 - Post that same screenshot to the event's Discord channel, if the organizer set one up.
 - Show the event code and the current UTC time on the game screen, so a proof image has both in it.
@@ -16,7 +16,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 ![The side panel, with the board and a tile selected](https://i.imgur.com/A0NXRDS.png)
 
-The top of the panel shows your team name. Under that, your place sits on the left and your team's points over the board maximum sit on the right.
+The top of the panel shows a team dropdown. It starts on your team. Under that, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
 
 Tiles your team have finished are green. Tiles that are partially completed are yellow. Click the tiles to see the items, how many are approved, and where they are allowed from (hover on the items). The hover also lists who got each approved drop, in green, and who submitted each pending drop, in yellow. A yellow **pending** count is a proof the organizer has not reviewed yet.
 

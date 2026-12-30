@@ -22,6 +22,21 @@ public class EventBoardBindTest
 		assertEquals(2, board.tiles.get(0).id);
 		assertEquals(List.of(4151), board.tiles.get(0).items.get(0).runeliteIds);
 		assertEquals("abyssal_demon", board.tiles.get(0).items.get(0).sources.get(0).id);
+		assertEquals(1, board.catalog.size());
+	}
+
+	@Test
+	public void viewsAnotherTeamBoard()
+	{
+		EventBoard board = board();
+		assertTrue(board.bindOwnTeam("Leiksa"));
+		assertTrue(board.bindTeam(5));
+		assertEquals("Blue", board.teamName);
+		assertEquals("2nd", board.rank);
+		assertEquals(Double.valueOf(40), board.points);
+		assertEquals(0, board.openRow);
+		assertEquals(2, board.tiles.size());
+		assertEquals(List.of(4151), board.tiles.get(1).items.get(0).runeliteIds);
 	}
 
 	@Test
@@ -69,9 +84,31 @@ public class EventBoardBindTest
 		team.openRow = 1;
 		team.tiles = List.of(locked, open);
 
+		EventItem blueItem = new EventItem();
+		blueItem.key = "abyssal_whip";
+		blueItem.approved = 0;
+		EventTile blueLocked = new EventTile();
+		blueLocked.id = 1;
+		blueLocked.row = 0;
+		blueLocked.items = List.of(blueItem);
+		EventTile blueOpen = new EventTile();
+		blueOpen.id = 2;
+		blueOpen.row = 1;
+		EventItem blueOpenItem = new EventItem();
+		blueOpenItem.key = "abyssal_whip";
+		blueOpen.items = List.of(blueOpenItem);
+
+		EventTeam blue = new EventTeam();
+		blue.id = 5;
+		blue.name = "Blue";
+		blue.rank = "2nd";
+		blue.points = 40.0;
+		blue.openRow = 0;
+		blue.tiles = List.of(blueLocked, blueOpen);
+
 		EventBoard board = new EventBoard();
 		board.players = List.of(player);
-		board.teams = List.of(team);
+		board.teams = List.of(team, blue);
 		board.tiles = List.of(catalog);
 		return board;
 	}

@@ -82,16 +82,7 @@ final class WebsocketFrames
 			EventPanel current = panel.get();
 			if (current != null)
 			{
-				String place = frame.place;
-				if ((place == null || place.isBlank()) && stored != null)
-				{
-					place = stored.ownPlace();
-				}
-				current.showPlace(place);
-				if (stored != null && stored.ownPoints() != null)
-				{
-					current.showScore(stored.ownPoints());
-				}
+				current.showViewedStandings();
 			}
 		}
 	}
@@ -125,12 +116,9 @@ final class WebsocketFrames
 		{
 			missingTileRetried = false;
 		}
-		if (!own)
-		{
-			return;
-		}
 		EventPanel current = panel.get();
-		if (current != null)
+		boolean viewing = current != null && frame.teamId != 0 && frame.teamId == current.viewedTeamId();
+		if (viewing)
 		{
 			current.applyProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
 			if (frame.points != null)
@@ -142,9 +130,13 @@ final class WebsocketFrames
 				current.noteOpenRow(frame.openRow);
 			}
 		}
-		if (stored != null)
+		if (own && stored != null)
 		{
 			stored.noteProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
+		}
+		if (own && current != null && frame.openRow != null && !viewing)
+		{
+			current.noteOwnOpenRow(frame.openRow);
 		}
 	}
 

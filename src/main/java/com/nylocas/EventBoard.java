@@ -62,6 +62,8 @@ final class EventBoard
 
 	List<EventTeam> teams;
 
+	List<EventTile> catalog;
+
 	boolean bindOwnTeam(String loggedInName)
 	{
 		EventPlayer self = EventPlayer.find(players, loggedInName);
@@ -69,20 +71,29 @@ final class EventBoard
 		{
 			return false;
 		}
-		EventTeam own = teamById(self.teamId);
-		if (own == null)
+		if (catalog == null)
+		{
+			catalog = tiles;
+		}
+		return bindTeam(self.teamId);
+	}
+
+	boolean bindTeam(long teamId)
+	{
+		EventTeam team = teamById(teamId);
+		if (team == null)
 		{
 			return false;
 		}
-		teamName = own.name;
-		rank = own.rank;
-		points = own.points;
-		openRow = own.openRow;
-		tiles = ownTiles(tiles, own.tiles, own.openRow);
+		teamName = team.name;
+		rank = team.rank;
+		points = team.points;
+		openRow = team.openRow;
+		tiles = viewTiles(catalog, team.tiles, team.openRow);
 		return true;
 	}
 
-	private EventTeam teamById(long teamId)
+	EventTeam teamById(long teamId)
 	{
 		if (teams == null)
 		{
@@ -98,7 +109,7 @@ final class EventBoard
 		return null;
 	}
 
-	private static List<EventTile> ownTiles(List<EventTile> catalog, List<EventTile> progress, int openRow)
+	static List<EventTile> viewTiles(List<EventTile> catalog, List<EventTile> progress, int openRow)
 	{
 		if (progress == null)
 		{

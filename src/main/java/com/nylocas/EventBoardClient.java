@@ -48,6 +48,7 @@ final class EventBoardClient
 	private volatile boolean running;
 	private String sessionKey = "";
 	private volatile List<EventTile> tiles = List.of();
+	private volatile List<EventTile> catalog = List.of();
 	private volatile List<EventTeam> teams = List.of();
 	private volatile List<EventPlayer> players = List.of();
 	private volatile String eventName = "";
@@ -327,6 +328,7 @@ final class EventBoardClient
 		}
 		cancelImages();
 		tiles = List.of();
+		catalog = List.of();
 		teams = List.of();
 		players = List.of();
 		eventName = "";
@@ -354,6 +356,7 @@ final class EventBoardClient
 		cancelImages();
 		imageCache.clear();
 		tiles = List.of();
+		catalog = List.of();
 		teams = List.of();
 		players = List.of();
 		eventName = "";
@@ -442,6 +445,7 @@ final class EventBoardClient
 		clientThread.invoke(() -> installTiles(next, ticket));
 		players = copyPlayers(board);
 		teams = copyTeams(board);
+		catalog = board == null || board.catalog == null ? List.of() : copyTiles(board.catalog);
 		eventName = board == null || board.eventName == null ? "" : board.eventName;
 		teamName = board == null || board.teamName == null ? "" : board.teamName;
 		ownTeamId = EventPlayer.teamId(players, loggedInName.get());
@@ -460,7 +464,8 @@ final class EventBoardClient
 		{
 			return;
 		}
-		loadTileImages(next, ticket, imagesByUrl -> showLoaded(panel, board, next, imagesByUrl, ticket, reopen, rowTicket));
+		List<EventTile> pictures = catalog.isEmpty() ? next : catalog;
+		loadTileImages(pictures, ticket, imagesByUrl -> showLoaded(panel, board, pictures, imagesByUrl, ticket, reopen, rowTicket));
 	}
 
 	private void installTiles(List<EventTile> fetched, int ticket)
@@ -479,9 +484,34 @@ final class EventBoardClient
 		return tiles;
 	}
 
+	List<EventTile> catalog()
+	{
+		return catalog;
+	}
+
 	List<EventTeam> teams()
 	{
 		return teams;
+	}
+
+	long ownTeamId()
+	{
+		return ownTeamId;
+	}
+
+	EventTeam team(long teamId)
+	{
+		return teamById(teamId);
+	}
+
+	List<EventTile> viewTiles(long teamId)
+	{
+		EventTeam team = teamById(teamId);
+		if (team == null)
+		{
+			return List.of();
+		}
+		return EventBoard.viewTiles(catalog, copyTiles(team.tiles == null ? List.of() : team.tiles), team.openRow);
 	}
 
 	boolean isOwnTeam(long teamId, String name)

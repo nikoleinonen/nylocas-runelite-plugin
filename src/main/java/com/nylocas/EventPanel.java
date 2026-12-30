@@ -1,6 +1,7 @@
 package com.nylocas;
 
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -26,6 +27,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -77,6 +79,13 @@ final class EventPanel extends PluginPanel
 	private final JButton reconnectButton = new JButton("Reconnect");
 	private final JPanel sessionButtons = new JPanel(new GridLayout(1, 1));
 	private final JLabel status = new ShrinkLabel(" ");
+	private final JComboBox<TeamChoice> teamSelect = new JComboBox<>();
+	private final JPanel teamHeader = new ShrinkWidth(new CardLayout());
+	private static final String TEAM_STATUS = "status";
+	private static final String TEAM_SELECT = "select";
+	private boolean fillingTeams;
+	private long viewedTeamId;
+	private int ownOpenRow;
 	private final JLabel notice = new JLabel();
 	private final JPanel noticePanel = new JPanel(new GridBagLayout());
 	private boolean noticeShown;
@@ -84,7 +93,7 @@ final class EventPanel extends PluginPanel
 	private final JLabel points = new JLabel();
 	private final JLabel rank = new JLabel();
 	private final JPanel place = new JPanel(new BorderLayout(8, 0));
-	private final JPanel statusRow = new ShrinkWidth(new BorderLayout(8, 2));
+	private final JPanel statusRow = new ShrinkWidth(new BorderLayout(8, 4));
 	private Double maxPoints;
 	private final JPanel gridHost = new JPanel();
 	private final JPanel detail = new JPanel();
@@ -147,6 +156,14 @@ final class EventPanel extends PluginPanel
 		titleRow.add(buttons, BorderLayout.CENTER);
 
 		status.setForeground(ColorScheme.TEXT_COLOR);
+		teamSelect.setFocusable(false);
+		teamSelect.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		teamSelect.setForeground(ColorScheme.TEXT_COLOR);
+		teamSelect.setFont(teamSelect.getFont().deriveFont(Font.BOLD));
+		teamSelect.addActionListener(event -> selectViewedTeam());
+		teamHeader.setOpaque(false);
+		teamHeader.add(status, TEAM_STATUS);
+		teamHeader.add(teamSelect, TEAM_SELECT);
 		points.setForeground(ColorScheme.TEXT_COLOR);
 		points.setHorizontalAlignment(JLabel.RIGHT);
 		points.setVisible(false);
@@ -159,7 +176,7 @@ final class EventPanel extends PluginPanel
 		place.setVisible(false);
 		statusRow.setOpaque(false);
 		statusRow.setBorder(new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
-		statusRow.add(status, BorderLayout.NORTH);
+		statusRow.add(teamHeader, BorderLayout.NORTH);
 		statusRow.add(place, BorderLayout.SOUTH);
 		add(statusRow);
 
@@ -466,6 +483,9 @@ final class EventPanel extends PluginPanel
 		clearRank();
 		clearPoints();
 		clearBoard();
+		viewedTeamId = 0;
+		ownOpenRow = 0;
+		hideTeamSelect();
 		showMessage(currentKey().isEmpty() ? KEY_HINT : " ");
 		updateSessionButton();
 	}
@@ -542,6 +562,9 @@ final class EventPanel extends PluginPanel
 		clearRank();
 		clearPoints();
 		clearBoard();
+		viewedTeamId = 0;
+		ownOpenRow = 0;
+		hideTeamSelect();
 		showMessage(message);
 		updateSessionButton();
 	}
@@ -562,6 +585,7 @@ final class EventPanel extends PluginPanel
 		noticeShown = true;
 		noticeMessage = message;
 		notice.setText("<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + escape(message) + "</body></html>");
+		hideTeamSelect();
 		status.setText(" ");
 		statusRow.setPreferredSize(new Dimension(0, 0));
 		gridHost.setPreferredSize(new Dimension(0, 0));
@@ -626,9 +650,9 @@ final class EventPanel extends PluginPanel
 		websiteUrl = NylocasUrls.event(board == null ? "" : board.type, board == null ? 0 : board.eventId);
 		connected = true;
 		refreshingRow = false;
-		status.setText(teamLabel(board));
-		showRank(board);
-		showPoints(board);
+		ownOpenRow = board == null ? 0 : board.openRow;
+		fillTeamSelect(board);
+		showViewedTeam(board);
 		itemNames = names == null ? Map.of() : names;
 		itemImages = images == null ? Map.of() : images;
 		this.tileImages = tileImages == null ? Map.of() : tileImages;
@@ -637,13 +661,11 @@ final class EventPanel extends PluginPanel
 		{
 			boardRows = board.rows;
 			boardCols = board.cols;
-			openRow = board.openRow;
+			openRow = viewedOpenRow(board);
 			boardConcealed = true;
 			selectedCell = null;
 			paintGrid();
-			status.setText(teamLabel(board));
-			showRank(board);
-			showPoints(board);
+			showViewedTeam(board);
 			updateSessionButton();
 			if (reopenSocket)
 			{
@@ -661,19 +683,10 @@ final class EventPanel extends PluginPanel
 		}
 		boardConcealed = false;
 		plugin.scheduleBoardReveal(null);
-		if (board != null && board.tiles != null)
-		{
-			for (EventTile tile : board.tiles)
-			{
-				if (tile != null)
-				{
-					knownTiles.add(tile);
-				}
-			}
-		}
+		fillKnownTiles(viewedTeamId);
 		boardRows = board == null ? 0 : board.rows;
 		boardCols = board == null ? 0 : board.cols;
-		openRow = board == null ? 0 : board.openRow;
+		openRow = viewedOpenRow(board);
 		selectedCell = null;
 		paintGrid();
 		updateSessionButton();
@@ -706,6 +719,7 @@ final class EventPanel extends PluginPanel
 			rowTicket++;
 			refreshingRow = false;
 			openRow = next;
+			fillKnownTiles(viewedTeamId);
 			long selectedId = selectedTileId();
 			paintGrid();
 			reselect(selectedId);
@@ -717,6 +731,30 @@ final class EventPanel extends PluginPanel
 		}
 		refreshingRow = true;
 		plugin.refreshEvent(next, rowTicket);
+	}
+
+	void noteOwnOpenRow(int next)
+	{
+		if (stopped || !connected || next == ownOpenRow)
+		{
+			return;
+		}
+		if (next > ownOpenRow)
+		{
+			ownOpenRow = next;
+			return;
+		}
+		if (refreshingRow)
+		{
+			return;
+		}
+		refreshingRow = true;
+		plugin.refreshEvent(next, rowTicket);
+	}
+
+	long viewedTeamId()
+	{
+		return viewedTeamId;
 	}
 
 	private void paintGrid()
@@ -953,6 +991,147 @@ final class EventPanel extends PluginPanel
 		detail.repaint();
 	}
 
+	private void fillTeamSelect(EventBoard board)
+	{
+		fillingTeams = true;
+		teamSelect.removeAllItems();
+		List<EventTeam> teams = plugin.teams();
+		if (teams.isEmpty() && board != null && board.teams != null)
+		{
+			teams = board.teams;
+		}
+		long own = plugin.ownTeamId();
+		boolean keep = false;
+		TeamChoice selected = null;
+		TeamChoice ownChoice = null;
+		for (EventTeam team : teams)
+		{
+			if (team == null || team.name == null || team.name.isEmpty())
+			{
+				continue;
+			}
+			TeamChoice choice = new TeamChoice(team.id, team.name);
+			teamSelect.addItem(choice);
+			if (team.id == viewedTeamId)
+			{
+				keep = true;
+				selected = choice;
+			}
+			if (team.id == own)
+			{
+				ownChoice = choice;
+			}
+		}
+		if (!keep)
+		{
+			viewedTeamId = ownChoice == null ? 0 : ownChoice.id;
+			selected = ownChoice;
+		}
+		if (selected != null)
+		{
+			teamSelect.setSelectedItem(selected);
+		}
+		fillingTeams = false;
+		boolean show = teamSelect.getItemCount() > 0;
+		showTeamHeader(show);
+		if (!show)
+		{
+			status.setText(teamLabel(board));
+		}
+	}
+
+	private void selectViewedTeam()
+	{
+		if (fillingTeams || stopped || !connected)
+		{
+			return;
+		}
+		TeamChoice choice = (TeamChoice) teamSelect.getSelectedItem();
+		if (choice == null || choice.id == viewedTeamId)
+		{
+			return;
+		}
+		viewedTeamId = choice.id;
+		showViewedTeam(null);
+		if (boardConcealed)
+		{
+			openRow = viewedOpenRow(null);
+			paintGrid();
+			return;
+		}
+		long selectedId = selectedTileId();
+		fillKnownTiles(viewedTeamId);
+		openRow = viewedOpenRow(null);
+		paintGrid();
+		reselect(selectedId);
+	}
+
+	private void showViewedTeam(EventBoard board)
+	{
+		EventTeam team = plugin.team(viewedTeamId);
+		if (team == null && board != null)
+		{
+			team = board.teamById(viewedTeamId);
+		}
+		if (team == null)
+		{
+			showRank(board);
+			showPoints(board);
+			return;
+		}
+		EventBoard view = new EventBoard();
+		view.rank = team.rank;
+		view.points = team.points;
+		view.maxPoints = board == null ? maxPoints : board.maxPoints;
+		showRank(view);
+		showPoints(view);
+	}
+
+	private void fillKnownTiles(long teamId)
+	{
+		knownTiles.clear();
+		List<EventTile> tiles = plugin.viewTiles(teamId);
+		if (tiles == null)
+		{
+			return;
+		}
+		for (EventTile tile : tiles)
+		{
+			if (tile != null)
+			{
+				knownTiles.add(tile);
+			}
+		}
+	}
+
+	private int viewedOpenRow(EventBoard board)
+	{
+		EventTeam team = plugin.team(viewedTeamId);
+		if (team == null && board != null)
+		{
+			team = board.teamById(viewedTeamId);
+		}
+		if (team != null)
+		{
+			return team.openRow;
+		}
+		return board == null ? 0 : board.openRow;
+	}
+
+	private void hideTeamSelect()
+	{
+		fillingTeams = true;
+		teamSelect.removeAllItems();
+		fillingTeams = false;
+		showTeamHeader(false);
+	}
+
+	private void showTeamHeader(boolean select)
+	{
+		CardLayout layout = (CardLayout) teamHeader.getLayout();
+		layout.show(teamHeader, select ? TEAM_SELECT : TEAM_STATUS);
+	}
+
 	private static String teamLabel(EventBoard board)
 	{
 		if (board == null || board.teamName == null || board.teamName.isEmpty())
@@ -960,6 +1139,24 @@ final class EventPanel extends PluginPanel
 			return " ";
 		}
 		return "<html><nobr><b>" + escape(board.teamName) + "</b></nobr></html>";
+	}
+
+	private static final class TeamChoice
+	{
+		private final long id;
+		private final String name;
+
+		private TeamChoice(long id, String name)
+		{
+			this.id = id;
+			this.name = name;
+		}
+
+		@Override
+		public String toString()
+		{
+			return name;
+		}
 	}
 
 	private void showRank(EventBoard board)
@@ -1527,6 +1724,15 @@ final class EventPanel extends PluginPanel
 		EventBoard board = new EventBoard();
 		board.rank = place;
 		showRank(board);
+	}
+
+	void showViewedStandings()
+	{
+		if (stopped || !connected)
+		{
+			return;
+		}
+		showViewedTeam(null);
 	}
 
 	String tileTitle(long tileId)
