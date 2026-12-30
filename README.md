@@ -57,9 +57,7 @@ The screenshot can show your username, the chat, and other players who are on sc
 
 ### Overlay
 
-The overlay sits at the top of the game. Before you connect, it shows the code you typed and the UTC time. After the event is loaded and before it starts, it counts down and hides the UTC time. Once the event is running it shows the event code and the time in UTC, in the form `5 Jan 2026 03:04 UTC`.
-
-If the organizer set a code, that code is used. The code you type here is the fallback.
+The overlay sits at the top of the game. Before you connect, it shows the UTC time. After the event is loaded and before it starts, it counts down and hides the UTC time. Once the event is running it shows the event code and the time in UTC, in the form `5 Jan 2026 03:04 UTC`.
 
 ![The event code and UTC time on the game screen](https://i.imgur.com/UODboex.png)
 
@@ -68,7 +66,6 @@ If the organizer set a code, that code is used. The code you type here is the fa
 | Setting             | What it does                                              |
 | ------------------- | --------------------------------------------------------- |
 | **Display overlay** | Shows the overlay.                                        |
-| **Event code**      | Your own code, used when the event has none.              |
 | **Code color**      | Color of the code, and of the countdown before the start. |
 | **Time color**      | Color of the UTC time.                                    |
 

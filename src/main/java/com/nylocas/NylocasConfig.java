@@ -34,7 +34,7 @@ public interface NylocasConfig extends Config
 
 	@ConfigSection(
 		name = "Overlay",
-		description = "Event code and UTC time on the game screen. A code from the event replaces the one set here, if the organizer set one.",
+		description = "Event code and UTC time overlay.",
 		position = 2
 	)
 	String overlaySection = "overlay";
@@ -317,22 +317,10 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "eventCode",
-		name = "Event code",
-		description = "Used when the loaded event has no code. A code from the event replaces this. For this to update in real time if the organizer changes it mid-event, 'Enable real-time updates' must be enabled.",
-		position = 1,
-		section = overlaySection
-	)
-	default String eventCode()
-	{
-		return "";
-	}
-
-	@ConfigItem(
 		keyName = "codeColor",
 		name = "Code color",
 		description = "Color of the event code, and of the countdown before the start.",
-		position = 2,
+		position = 1,
 		section = overlaySection
 	)
 	default Color codeColor()
@@ -344,7 +332,7 @@ public interface NylocasConfig extends Config
 		keyName = "timeColor",
 		name = "Time color",
 		description = "Color of the UTC time",
-		position = 3,
+		position = 2,
 		section = overlaySection
 	)
 	default Color timeColor()

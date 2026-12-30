@@ -40,7 +40,7 @@ final class EventOverlay extends OverlayPanel
 			return null;
 		}
 		boolean countdown = plugin.eventLoaded() && !plugin.eventStarted();
-		String label = label(plugin.eventLoaded(), plugin.eventStarted(), plugin.eventCode(), config.eventCode(), plugin.eventStartsAt(), Instant.now());
+		String label = label(plugin.eventLoaded(), plugin.eventStarted(), plugin.eventCode(), plugin.eventStartsAt(), Instant.now());
 		String time = utcTime(Instant.now());
 		if (countdown && label.isEmpty())
 		{
@@ -91,18 +91,13 @@ final class EventOverlay extends OverlayPanel
 		return UTC_TIME.format(instant) + " UTC";
 	}
 
-	static String label(boolean loaded, boolean started, String fetched, String manual, Instant startsAt, Instant now)
+	static String label(boolean loaded, boolean started, String fetched, Instant startsAt, Instant now)
 	{
 		if (loaded && !started)
 		{
 			return startsIn(startsAt, now);
 		}
-		String fromEvent = text(fetched);
-		if (!fromEvent.isEmpty())
-		{
-			return fromEvent;
-		}
-		return text(manual);
+		return text(fetched);
 	}
 
 	static String startsIn(Instant startsAt, Instant now)
