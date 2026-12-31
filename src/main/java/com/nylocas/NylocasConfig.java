@@ -57,7 +57,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = HIDE_SIDEBAR,
 		name = "Hide sidebar button",
-		description = "Hide the sidebar button. The plugin can still connect, show chat messages, and submit proofs.",
+		description = "Hide the sidebar button. The plugin can still connect, show chat messages, and submit proof screenshots.",
 		position = 0,
 		section = sidebarSection
 	)
