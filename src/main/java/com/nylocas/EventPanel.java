@@ -1715,17 +1715,6 @@ final class EventPanel extends PluginPanel
 		updateSessionButton();
 	}
 
-	void showPlace(String place)
-	{
-		if (stopped || place == null || place.isBlank())
-		{
-			return;
-		}
-		EventBoard board = new EventBoard();
-		board.rank = place;
-		showRank(board);
-	}
-
 	void showViewedStandings()
 	{
 		if (stopped || !connected)
@@ -1755,11 +1744,6 @@ final class EventPanel extends PluginPanel
 			}
 		}
 		return TileText.catalogName(itemKey);
-	}
-
-	void applyProgress(long tileId, String itemKey, int approved, int pending, boolean complete)
-	{
-		applyProgress(tileId, itemKey, approved, pending, complete, null, null);
 	}
 
 	void applyProgress(long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)

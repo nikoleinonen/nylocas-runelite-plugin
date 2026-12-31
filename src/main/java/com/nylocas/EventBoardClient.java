@@ -54,7 +54,6 @@ final class EventBoardClient
 	private volatile String eventName = "";
 	private volatile String teamName = "";
 	private volatile long ownTeamId;
-	private volatile int revealedRow;
 	private volatile String eventCode = "";
 	private volatile String discordWebhookUrl = "";
 	private volatile boolean eventLoaded;
@@ -74,11 +73,6 @@ final class EventBoardClient
 	void start()
 	{
 		running = true;
-	}
-
-	void noteProgress(long tileId, String itemKey, int approved, int pending, boolean complete)
-	{
-		noteProgress(tileId, itemKey, approved, pending, complete, null, null);
 	}
 
 	void noteProgress(long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)
@@ -115,11 +109,6 @@ final class EventBoardClient
 			item.holdBase = item.approved + item.pending;
 		}
 		item.reserved++;
-	}
-
-	static void applyServerProgress(List<EventTile> tiles, long tileId, String itemKey, int approved, int pending, boolean complete)
-	{
-		applyServerProgress(tiles, tileId, itemKey, approved, pending, complete, null, null);
 	}
 
 	static void applyServerProgress(List<EventTile> tiles, long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)
@@ -334,7 +323,6 @@ final class EventBoardClient
 		eventName = "";
 		teamName = "";
 		ownTeamId = 0;
-		revealedRow = 0;
 		eventCode = "";
 		discordWebhookUrl = "";
 		eventLoaded = false;
@@ -362,7 +350,6 @@ final class EventBoardClient
 		eventName = "";
 		teamName = "";
 		ownTeamId = 0;
-		revealedRow = 0;
 		eventCode = "";
 		discordWebhookUrl = "";
 		eventLoaded = false;
@@ -453,7 +440,6 @@ final class EventBoardClient
 		{
 			ownTeamId = ownTeamIdOf(teams, teamName);
 		}
-		revealedRow = board == null ? 0 : board.revealedRow;
 		eventCode = codeOf(board);
 		discordWebhookUrl = webhookOf(board);
 		eventStarted = board != null && board.eventStarted;
@@ -482,11 +468,6 @@ final class EventBoardClient
 	List<EventTile> tiles()
 	{
 		return tiles;
-	}
-
-	List<EventTile> catalog()
-	{
-		return catalog;
 	}
 
 	List<EventTeam> teams()
@@ -521,18 +502,6 @@ final class EventBoardClient
 			return teamId == ownTeamId;
 		}
 		return name != null && !name.isEmpty() && name.equals(teamName);
-	}
-
-	String ownPlace()
-	{
-		EventTeam team = ownTeam();
-		return team == null || team.rank == null ? "" : team.rank;
-	}
-
-	Double ownPoints()
-	{
-		EventTeam team = ownTeam();
-		return team == null ? null : team.points;
 	}
 
 	String tileTitle(long teamId, long tileId)
@@ -1140,11 +1109,6 @@ final class EventBoardClient
 		copy.runeliteIds = item.runeliteIds == null ? null : new ArrayList<>(item.runeliteIds);
 		copy.sources = item.sources == null ? null : new ArrayList<>(item.sources);
 		return copy;
-	}
-
-	private EventTeam ownTeam()
-	{
-		return teamById(ownTeamId);
 	}
 
 	private EventTeam teamById(long teamId)

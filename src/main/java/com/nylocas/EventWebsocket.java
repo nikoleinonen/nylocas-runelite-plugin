@@ -413,7 +413,6 @@ final class EventWebsocket
 
 		String leader;
 		Boolean winner;
-		String place;
 		List<Place> places;
 		List<Score> scores;
 

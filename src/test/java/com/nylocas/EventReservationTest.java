@@ -15,7 +15,7 @@ public class EventReservationTest
 		EventBoardClient.hold(item);
 		List<EventTile> tiles = List.of(tile(item));
 
-		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false);
+		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false, null, null);
 
 		assertEquals(1, item.reserved);
 		assertEquals(0, item.acked);
@@ -33,10 +33,10 @@ public class EventReservationTest
 		assertEquals(1, item.reserved);
 		assertEquals(1, item.acked);
 
-		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 0, false);
+		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 0, false, null, null);
 		assertEquals(1, item.reserved);
 
-		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false);
+		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false, null, null);
 		assertEquals(0, item.reserved);
 		assertEquals(0, item.acked);
 		assertEquals(1, item.pending);
@@ -48,7 +48,7 @@ public class EventReservationTest
 		EventItem item = item();
 		EventBoardClient.hold(item);
 		List<EventTile> tiles = List.of(tile(item));
-		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false);
+		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false, null, null);
 		EventBoardClient.acknowledgeHold(tiles, 4, "crystal_weapon_seed");
 
 		assertEquals(0, item.reserved);
@@ -66,7 +66,7 @@ public class EventReservationTest
 
 		assertEquals(1, item.reserved);
 
-		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 2, false);
+		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 2, false, null, null);
 		assertEquals(0, item.reserved);
 		assertEquals(2, item.pending);
 	}

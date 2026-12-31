@@ -53,9 +53,6 @@ final class EventBoard
 	@SerializedName("open_row")
 	int openRow;
 
-	@SerializedName("revealed_row")
-	int revealedRow;
-
 	List<EventPlayer> players;
 
 	List<EventTile> tiles;
