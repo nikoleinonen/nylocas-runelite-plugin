@@ -408,6 +408,11 @@ public class NylocasPlugin extends Plugin
 		return boardClient == null ? 0 : boardClient.ownTeamId();
 	}
 
+	boolean isOwnTeam(long teamId, String name)
+	{
+		return boardClient != null && boardClient.isOwnTeam(teamId, name);
+	}
+
 	EventTeam team(long teamId)
 	{
 		return boardClient == null ? null : boardClient.team(teamId);

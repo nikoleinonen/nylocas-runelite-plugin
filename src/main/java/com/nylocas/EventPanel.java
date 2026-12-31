@@ -25,16 +25,22 @@ import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.Timer;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.PopupMenuEvent;
+import javax.swing.event.PopupMenuListener;
+import javax.swing.plaf.basic.BasicComboPopup;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.util.AsyncBufferedImage;
@@ -67,6 +73,8 @@ final class EventPanel extends PluginPanel
 	private static final Color INCOMPLETE_TEXT = new Color(0xa0a0a0);
 	private static final Color HEADER_COLOR = new Color(0x1e1e1e);
 	private static final Color HEADER_LINE = new Color(0x171717);
+	private static final Color OWN_TEAM_COLOR = new Color(0x25845C);
+	private static final Color OTHER_TEAM_COLOR = new Color(0xD83D58);
 	private static final int COOLDOWN_MS = 60_000;
 	private static final int LINK_ICON = 16;
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
@@ -156,10 +164,7 @@ final class EventPanel extends PluginPanel
 		titleRow.add(buttons, BorderLayout.CENTER);
 
 		status.setForeground(ColorScheme.TEXT_COLOR);
-		teamSelect.setFocusable(false);
-		teamSelect.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		teamSelect.setForeground(ColorScheme.TEXT_COLOR);
-		teamSelect.setFont(teamSelect.getFont().deriveFont(Font.BOLD));
+		styleTeamSelect();
 		teamSelect.addActionListener(event -> selectViewedTeam());
 		teamHeader.setOpaque(false);
 		teamHeader.add(status, TEAM_STATUS);
@@ -1032,6 +1037,7 @@ final class EventPanel extends PluginPanel
 			teamSelect.setSelectedItem(selected);
 		}
 		fillingTeams = false;
+		paintTeamSelect();
 		boolean show = teamSelect.getItemCount() > 0;
 		showTeamHeader(show);
 		if (!show)
@@ -1052,6 +1058,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		viewedTeamId = choice.id;
+		paintTeamSelect();
 		showViewedTeam(null);
 		if (boardConcealed)
 		{
@@ -1123,7 +1130,85 @@ final class EventPanel extends PluginPanel
 		fillingTeams = true;
 		teamSelect.removeAllItems();
 		fillingTeams = false;
+		paintTeamSelect();
 		showTeamHeader(false);
+	}
+
+	private void styleTeamSelect()
+	{
+		teamSelect.setFocusable(false);
+		teamSelect.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		teamSelect.setForeground(ColorScheme.TEXT_COLOR);
+		teamSelect.setFont(teamSelect.getFont().deriveFont(Font.BOLD));
+		teamSelect.setRenderer(new TeamRenderer());
+		teamSelect.putClientProperty("Popup.borderCornerRadius", 0);
+		teamSelect.putClientProperty("Popup.dropShadowPainted", Boolean.FALSE);
+		teamSelect.addPopupMenuListener(new PopupMenuListener()
+		{
+			@Override
+			public void popupMenuWillBecomeVisible(PopupMenuEvent event)
+			{
+				styleTeamPopup();
+			}
+
+			@Override
+			public void popupMenuWillBecomeInvisible(PopupMenuEvent event)
+			{
+			}
+
+			@Override
+			public void popupMenuCanceled(PopupMenuEvent event)
+			{
+			}
+		});
+	}
+
+	private void styleTeamPopup()
+	{
+		if (teamSelect.getAccessibleContext() == null)
+		{
+			return;
+		}
+		Object child = teamSelect.getAccessibleContext().getAccessibleChild(0);
+		if (!(child instanceof BasicComboPopup))
+		{
+			return;
+		}
+		BasicComboPopup popup = (BasicComboPopup) child;
+		popup.setBorder(BorderFactory.createLineBorder(HEADER_LINE, 1));
+		popup.setBackground(HEADER_COLOR);
+		JList<?> list = popup.getList();
+		list.setBackground(HEADER_COLOR);
+		list.setSelectionBackground(ColorScheme.DARKER_GRAY_HOVER_COLOR);
+		list.setSelectionForeground(ColorScheme.TEXT_COLOR);
+		list.setBorder(null);
+		if (list.getParent() != null)
+		{
+			list.getParent().setBackground(HEADER_COLOR);
+			if (list.getParent().getParent() instanceof JComponent)
+			{
+				JComponent scroller = (JComponent) list.getParent().getParent();
+				scroller.setBackground(HEADER_COLOR);
+				scroller.setBorder(null);
+			}
+		}
+		if (popup instanceof JPopupMenu)
+		{
+			popup.putClientProperty("Popup.borderCornerRadius", 0);
+			popup.putClientProperty("Popup.dropShadowPainted", Boolean.FALSE);
+		}
+	}
+
+	private void paintTeamSelect()
+	{
+		TeamChoice choice = (TeamChoice) teamSelect.getSelectedItem();
+		boolean own = choice != null && plugin.isOwnTeam(choice.id, choice.name);
+		teamSelect.setForeground(teamColor(own));
+	}
+
+	static Color teamColor(boolean own)
+	{
+		return own ? OWN_TEAM_COLOR : OTHER_TEAM_COLOR;
 	}
 
 	private void showTeamHeader(boolean select)
@@ -1156,6 +1241,33 @@ final class EventPanel extends PluginPanel
 		public String toString()
 		{
 			return name;
+		}
+	}
+
+	private final class TeamRenderer extends DefaultListCellRenderer
+	{
+		@Override
+		public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused)
+		{
+			super.getListCellRendererComponent(list, value, index, selected, focused);
+			TeamChoice choice = value instanceof TeamChoice ? (TeamChoice) value : null;
+			boolean own = choice != null && plugin.isOwnTeam(choice.id, choice.name);
+			setText(choice == null ? "" : choice.name);
+			setFont(teamSelect.getFont());
+			setForeground(teamColor(own));
+			if (index < 0)
+			{
+				setOpaque(false);
+				setBackground(teamSelect.getBackground());
+				setBorder(null);
+			}
+			else
+			{
+				setOpaque(true);
+				setBackground(selected ? ColorScheme.DARKER_GRAY_HOVER_COLOR : HEADER_COLOR);
+				setBorder(new EmptyBorder(3, 6, 3, 6));
+			}
+			return this;
 		}
 	}
 

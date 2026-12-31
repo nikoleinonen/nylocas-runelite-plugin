@@ -28,6 +28,13 @@ public class EventPanelRankTest
 	}
 
 	@Test
+	public void teamColor()
+	{
+		assertEquals(new Color(0x25845C), EventPanel.teamColor(true));
+		assertEquals(new Color(0xD83D58), EventPanel.teamColor(false));
+	}
+
+	@Test
 	public void fetchStatus()
 	{
 		assertEquals("The event has ended", EventPanel.fetchStatus("event has ended"));
