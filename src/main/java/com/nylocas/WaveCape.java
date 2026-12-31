@@ -6,6 +6,7 @@ final class WaveCape
 {
 	static final String JAD = "TzTok-Jad";
 	static final String ZUK = "TzKal-Zuk";
+	// How long a cape submitted from the kill-count line is treated as already submitted.
 	private static final long MAX_AGE_MS = 1 * 60 * 1000L;
 
 	private WaveCape()

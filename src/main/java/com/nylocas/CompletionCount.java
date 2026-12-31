@@ -5,6 +5,7 @@ import java.util.regex.Pattern;
 
 final class CompletionCount
 {
+	// How long a kill or completion count from chat can still be attached to a drop.
 	private static final long MAX_AGE_MS = 3 * 60 * 1000L;
 
 	private static final Pattern KILL = Pattern.compile("Your (.+) kill count is: ([\\d,]+)\\b");

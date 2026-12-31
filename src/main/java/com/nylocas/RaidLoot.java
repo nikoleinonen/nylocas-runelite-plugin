@@ -2,7 +2,8 @@ package com.nylocas;
 
 final class RaidLoot
 {
-	private static final long CHAT_NAME_MAX_AGE_MS = 5 * 60 * 1000L;
+	// How long a raid completion chat line can still name the raid mode for chest loot.
+	private static final long MAX_AGE_MS = 5 * 60 * 1000L;
 
 	private RaidLoot()
 	{
@@ -10,7 +11,7 @@ final class RaidLoot
 
 	static boolean chatNameIsRecent(long seenAt)
 	{
-		return System.currentTimeMillis() - seenAt <= CHAT_NAME_MAX_AGE_MS;
+		return System.currentTimeMillis() - seenAt <= MAX_AGE_MS;
 	}
 
 	static boolean isChest(String lootName)
