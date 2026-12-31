@@ -661,7 +661,7 @@ final class EventBoardClient
 	{
 		if (!connect)
 		{
-			panel.showStatus("Enable 'Connect to nylocas.com'");
+			panel.showStatus(EventPanel.CONNECT_HINT);
 			return false;
 		}
 		sessionKey = key;

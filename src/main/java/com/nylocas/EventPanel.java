@@ -79,6 +79,7 @@ final class EventPanel extends PluginPanel
 	private static final int LINK_ICON = 16;
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
 	private static final String KEY_HINT = "Set key in config";
+	static final String CONNECT_HINT = "Enable 'Connect to nylocas.com'";
 	private static final String EVENT_ENDED = "The event has ended";
 	private static final String INVALID_KEY = "Invalid key";
 
@@ -259,17 +260,7 @@ final class EventPanel extends PluginPanel
 			disconnect();
 			return;
 		}
-		if (currentKey().isEmpty())
-		{
-			if (!noticeShown)
-			{
-				showMessage(KEY_HINT);
-			}
-		}
-		else if (noticeShown && KEY_HINT.equals(noticeMessage))
-		{
-			showMessage(" ");
-		}
+		refreshSetupHint();
 		updateSessionButton();
 	}
 
@@ -311,6 +302,53 @@ final class EventPanel extends PluginPanel
 	private String currentKey()
 	{
 		return plugin.pluginKey();
+	}
+
+	private void refreshSetupHint()
+	{
+		String hint = setupHint();
+		if (!hint.isEmpty())
+		{
+			if (!noticeShown || setupHintShown())
+			{
+				showMessage(hint);
+			}
+			return;
+		}
+		if (noticeShown && setupHintShown())
+		{
+			showMessage(" ");
+		}
+	}
+
+	private String setupHint()
+	{
+		return setupHint(plugin.connectAllowed(), currentKey());
+	}
+
+	static String setupHint(boolean connectAllowed, String key)
+	{
+		boolean keyMissing = key == null || key.isEmpty();
+		if (!connectAllowed && keyMissing)
+		{
+			return CONNECT_HINT + "\n\n" + KEY_HINT;
+		}
+		if (!connectAllowed)
+		{
+			return CONNECT_HINT;
+		}
+		if (keyMissing)
+		{
+			return KEY_HINT;
+		}
+		return "";
+	}
+
+	private boolean setupHintShown()
+	{
+		return KEY_HINT.equals(noticeMessage)
+			|| CONNECT_HINT.equals(noticeMessage)
+			|| (CONNECT_HINT + "\n\n" + KEY_HINT).equals(noticeMessage);
 	}
 
 	void connectOnLogin()
@@ -491,7 +529,7 @@ final class EventPanel extends PluginPanel
 		viewedTeamId = 0;
 		ownOpenRow = 0;
 		hideTeamSelect();
-		showMessage(currentKey().isEmpty() ? KEY_HINT : " ");
+		showMessage(setupHint());
 		updateSessionButton();
 	}
 
@@ -589,7 +627,7 @@ final class EventPanel extends PluginPanel
 	{
 		noticeShown = true;
 		noticeMessage = message;
-		notice.setText("<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + escape(message) + "</body></html>");
+		notice.setText("<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + escape(message).replace("\n", "<br>") + "</body></html>");
 		hideTeamSelect();
 		status.setText(" ");
 		statusRow.setPreferredSize(new Dimension(0, 0));

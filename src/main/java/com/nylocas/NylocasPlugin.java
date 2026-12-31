@@ -197,6 +197,11 @@ public class NylocasPlugin extends Plugin
 		return key == null ? "" : key.trim();
 	}
 
+	boolean connectAllowed()
+	{
+		return config.connect();
+	}
+
 	String eventCode()
 	{
 		EventBoardClient current = boardClient;
@@ -284,39 +289,18 @@ public class NylocasPlugin extends Plugin
 		}
 		if (NylocasConfig.PLUGIN_KEY.equals(event.getKey()))
 		{
-			SwingUtilities.invokeLater(() ->
-			{
-				refreshPanelKey();
-				syncSidebar();
-			});
+			SwingUtilities.invokeLater(this::refreshPanelKey);
 			return;
 		}
 		if (NylocasConfig.CONNECT.equals(event.getKey()))
 		{
-			SwingUtilities.invokeLater(() ->
-			{
-				if (!config.connect())
-				{
-					refreshPanelKey();
-				}
-				syncSidebar();
-			});
+			SwingUtilities.invokeLater(this::refreshPanelKey);
 			return;
 		}
-	}
-
-	private void refreshPanelKey()
-	{
-		EventPanel current = panel;
-		if (running && current != null)
+		if (NylocasConfig.HIDE_SIDEBAR.equals(event.getKey()))
 		{
-			current.onPluginKeyChanged();
+			SwingUtilities.invokeLater(this::syncSidebar);
 		}
-	}
-
-	private boolean sidebarVisible()
-	{
-		return config.connect() && !pluginKey().isEmpty();
 	}
 
 	private void syncSidebar()
@@ -326,12 +310,21 @@ public class NylocasPlugin extends Plugin
 		{
 			return;
 		}
-		if (sidebarVisible())
+		if (config.hideSidebarButton())
 		{
-			clientToolbar.addNavigation(button);
+			clientToolbar.removeNavigation(button);
 			return;
 		}
-		clientToolbar.removeNavigation(button);
+		clientToolbar.addNavigation(button);
+	}
+
+	private void refreshPanelKey()
+	{
+		EventPanel current = panel;
+		if (running && current != null)
+		{
+			current.onPluginKeyChanged();
+		}
 	}
 
 	private void refreshSessionButton()
@@ -634,7 +627,7 @@ public class NylocasPlugin extends Plugin
 
 	private void onLogin()
 	{
-		if (!running || !sidebarVisible())
+		if (!running || !config.connect() || pluginKey().isEmpty())
 		{
 			return;
 		}

@@ -42,4 +42,15 @@ public class EventPanelRankTest
 		assertEquals("Invalid key", EventPanel.fetchStatus("not found"));
 		assertEquals("Could not fetch event", EventPanel.fetchStatus("Could not fetch event"));
 	}
+
+	@Test
+	public void setupHint()
+	{
+		assertEquals(
+			EventPanel.CONNECT_HINT + "\n\nSet key in config",
+			EventPanel.setupHint(false, ""));
+		assertEquals(EventPanel.CONNECT_HINT, EventPanel.setupHint(false, "plugin_key_abc"));
+		assertEquals("Set key in config", EventPanel.setupHint(true, ""));
+		assertEquals("", EventPanel.setupHint(true, "plugin_key_abc"));
+	}
 }
