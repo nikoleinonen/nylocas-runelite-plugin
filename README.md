@@ -2,7 +2,7 @@
 
 Nylocas Clan Events is a RuneLite plugin for [nylocas.com](https://nylocas.com) clan events. It shows your team's board in a side panel, can take a screenshot when you get a drop that counts, and can tell you in chat what is happening in the event.
 
-Your in-game name has to be on a team for you to connect successfully. Everyone on the event uses the same plugin key. The organizer copies that key from the Teams page on the website (it is labeled **Plugin key**) and shares it with the players. If the organizer resets the key, the old one stops working and open plugin sockets close.
+Your in-game name has to be on a team for you to connect successfully. Everyone on the event uses the same key. The organizer copies that key from the Teams page on the website (it is labeled **Plugin key**) and shares it with the players. If the organizer resets the key, the old one stops working and open plugin sockets close.
 
 ## What you can do
 
@@ -34,7 +34,7 @@ Settings are grouped into four sections. Everything is off by default.
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Connect to nylocas.com**              | Lets the plugin load the event from the nylocas.com backend. RuneLite warns that this sends your IP address to a third-party server. Any request on the internet does that. The backend temporarily retains your IP address in memory for rate-limiting purposes only. IP addresses are not logged or stored persistently. |
 | **Auto-connect upon login**             | Connects automatically when you log in.                                                                                                                                                                                                                                                                                   |
-| **Plugin key**                          | The event plugin key. Acts as the "Authentication" for the event you are in.                                                                                                                                                                                                                                               |
+| **Key**                                 | The event key. Acts as the "Authentication" for the event you are in.                                                                                                                                                                                                                                                      |
 
 ### Submissions
 

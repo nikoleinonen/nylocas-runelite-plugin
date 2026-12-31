@@ -78,9 +78,9 @@ final class EventPanel extends PluginPanel
 	private static final int COOLDOWN_MS = 60_000;
 	private static final int LINK_ICON = 16;
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
-	private static final String KEY_HINT = "Set plugin key in config";
+	private static final String KEY_HINT = "Set key in config";
 	private static final String EVENT_ENDED = "The event has ended";
-	private static final String INVALID_KEY = "Invalid plugin key";
+	private static final String INVALID_KEY = "Invalid key";
 
 	private final NylocasPlugin plugin;
 	private final JButton sessionButton = new JButton("Connect");

@@ -15,7 +15,7 @@ public class LoginTextTest
 			ColorUtil.wrapWithColorTag("Connected to Nylocas event Summer Bingo as Blue", Color.RED),
 			LoginText.connected("Summer Bingo</col>", "<col=ffffff>Blue"));
 		assertEquals(
-			ColorUtil.wrapWithColorTag("Connect to the Nylocas event via the side panel. Clear the plugin key to not get this message again.", Color.RED),
+			ColorUtil.wrapWithColorTag("Connect to the Nylocas event via the side panel. Clear the key to not get this message again.", Color.RED),
 			LoginText.reminder());
 	}
 }

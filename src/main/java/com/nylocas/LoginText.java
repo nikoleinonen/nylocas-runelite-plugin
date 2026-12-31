@@ -6,7 +6,7 @@ import net.runelite.client.util.Text;
 
 final class LoginText
 {
-	private static final String CONNECT_REMINDER = "Connect to the Nylocas event via the side panel. Clear the plugin key to not get this message again.";
+	private static final String CONNECT_REMINDER = "Connect to the Nylocas event via the side panel. Clear the key to not get this message again.";
 
 	private LoginText()
 	{

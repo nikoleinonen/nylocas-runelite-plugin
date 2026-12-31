@@ -19,7 +19,7 @@ public interface NylocasConfig extends Config
 
 	@ConfigSection(
 		name = "Event",
-		description = "Backend connection and the event plugin key",
+		description = "Backend connection and the event key",
 		position = 0
 	)
 	String eventSection = "event";
@@ -73,8 +73,8 @@ public interface NylocasConfig extends Config
 
 	@ConfigItem(
 		keyName = PLUGIN_KEY,
-		name = "Plugin key",
-		description = "The event plugin key from the organizer.",
+		name = "Key",
+		description = "The event key from the organizer.",
 		secret = true,
 		position = 2,
 		section = eventSection
