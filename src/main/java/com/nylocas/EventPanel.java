@@ -810,35 +810,28 @@ final class EventPanel extends PluginPanel
 		cells.clear();
 		gridHost.removeAll();
 		detail.removeAll();
-		if (boardRows <= 0 || boardCols <= 0)
+		BoardGrid grid = new BoardGrid(boardRows, boardCols);
+		grid.fit(boardWidth());
+		for (int row = 0; row < boardRows; row++)
 		{
-			detail.add(wrappingLabel("No board on this event", false));
-		}
-		else
-		{
-			BoardGrid grid = new BoardGrid(boardRows, boardCols);
-			grid.fit(boardWidth());
-			for (int row = 0; row < boardRows; row++)
+			for (int col = 0; col < boardCols; col++)
 			{
-				for (int col = 0; col < boardCols; col++)
+				EventTile tile = tileAt(knownTiles, row, col);
+				if (boardConcealed && row >= openRow)
 				{
-					EventTile tile = tileAt(knownTiles, row, col);
-					if (boardConcealed && row >= openRow)
-					{
-						grid.add(questionCell());
-						continue;
-					}
-					if (row < openRow || tile == null)
-					{
-						grid.add(lockedCell(tile == null && row >= openRow));
-						continue;
-					}
-					grid.add(tileCell(tile));
+					grid.add(questionCell());
+					continue;
 				}
+				if (row < openRow || tile == null)
+				{
+					grid.add(lockedCell(tile == null && row >= openRow));
+					continue;
+				}
+				grid.add(tileCell(tile));
 			}
-			gridHost.add(grid);
-			detail.add(wrappingLabel("Select a tile", false));
 		}
+		gridHost.add(grid);
+		detail.add(wrappingLabel("Select a tile", false));
 		gridHost.revalidate();
 		gridHost.repaint();
 		detail.revalidate();
