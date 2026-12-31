@@ -20,21 +20,21 @@ public interface NylocasConfig extends Config
 
 	@ConfigSection(
 		name = "Sidebar",
-		description = "Sidebar button visibility.",
+		description = "Sidebar settings.",
 		position = 0
 	)
 	String sidebarSection = "sidebar";
 
 	@ConfigSection(
 		name = "Event",
-		description = "Backend connection and the event key",
+		description = "Backend connection and the event key.",
 		position = 1
 	)
 	String eventSection = "event";
 
 	@ConfigSection(
 		name = "Submissions",
-		description = "Proof images sent to the backend and saved locally.",
+		description = "Proof image screenshots.",
 		position = 2
 	)
 	String submissionsSection = "submissions";
@@ -94,7 +94,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = PLUGIN_KEY,
 		name = "Key",
-		description = "The event key from the organizer.",
+		description = "Event key used to connect to an event.",
 		secret = true,
 		position = 2,
 		section = eventSection
@@ -120,7 +120,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "saveProofs",
 		name = "Save locally",
-		description = "Store a screenshot locally when you get a drop for an event tile while the event is running.",
+		description = "Save proof screenshots to .runelite/plugin-data/nylocas-clan-events",
 		position = 1,
 		section = submissionsSection
 	)
@@ -313,7 +313,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "displayOverlay",
 		name = "Display overlay",
-		description = "Show the overlay on the game screen. Before a loaded event starts, this is a countdown and the UTC time is hidden. Once the event is running, it shows the event code and the UTC time.",
+		description = "Show the event overlay on the game screen.",
 		position = 0,
 		section = overlaySection
 	)
@@ -325,7 +325,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "codeColor",
 		name = "Code color",
-		description = "Color of the event code, and of the countdown before the start.",
+		description = "Color of the event code.",
 		position = 1,
 		section = overlaySection
 	)
@@ -337,7 +337,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "timeColor",
 		name = "Time color",
-		description = "Color of the UTC time",
+		description = "Color of the UTC time.",
 		position = 2,
 		section = overlaySection
 	)
