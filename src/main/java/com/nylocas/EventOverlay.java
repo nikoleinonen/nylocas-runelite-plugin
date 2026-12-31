@@ -35,12 +35,12 @@ final class EventOverlay extends OverlayPanel
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (!config.displayOverlay())
+		if (!visible(config.displayOverlay(), plugin.eventLoaded()))
 		{
 			return null;
 		}
-		boolean countdown = plugin.eventLoaded() && !plugin.eventStarted();
-		String label = label(plugin.eventLoaded(), plugin.eventStarted(), plugin.eventCode(), plugin.eventStartsAt(), Instant.now());
+		boolean countdown = !plugin.eventStarted();
+		String label = label(true, plugin.eventStarted(), plugin.eventCode(), plugin.eventStartsAt(), Instant.now());
 		String time = utcTime(Instant.now());
 		if (countdown && label.isEmpty())
 		{
@@ -84,6 +84,11 @@ final class EventOverlay extends OverlayPanel
 				.build());
 		}
 		return super.render(graphics);
+	}
+
+	static boolean visible(boolean displayOverlay, boolean eventLoaded)
+	{
+		return displayOverlay && eventLoaded;
 	}
 
 	static String utcTime(Instant instant)

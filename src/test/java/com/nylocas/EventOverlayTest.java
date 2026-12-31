@@ -4,9 +4,20 @@ import java.time.Instant;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class EventOverlayTest
 {
+	@Test
+	public void showsOnlyWhenEnabledAndConnected()
+	{
+		assertFalse(EventOverlay.visible(false, false));
+		assertFalse(EventOverlay.visible(false, true));
+		assertFalse(EventOverlay.visible(true, false));
+		assertTrue(EventOverlay.visible(true, true));
+	}
+
 	@Test
 	public void formatsUtcTime()
 	{

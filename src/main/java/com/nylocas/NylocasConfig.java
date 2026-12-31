@@ -313,7 +313,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "displayOverlay",
 		name = "Display overlay",
-		description = "Show the event overlay on the game screen.",
+		description = "Show the event overlay on the game screen while connected to an event.",
 		position = 0,
 		section = overlaySection
 	)
