@@ -1,7 +1,6 @@
 package com.nylocas;
 
 import java.awt.BorderLayout;
-import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -86,11 +85,8 @@ final class EventPanel extends PluginPanel
 	private final JButton sessionButton = new JButton("Connect");
 	private final JButton reconnectButton = new JButton("Reconnect");
 	private final JPanel sessionButtons = new JPanel(new GridLayout(1, 1));
-	private final JLabel status = new ShrinkLabel(" ");
 	private final JComboBox<TeamChoice> teamSelect = new JComboBox<>();
-	private final JPanel teamHeader = new ShrinkWidth(new CardLayout());
-	private static final String TEAM_STATUS = "status";
-	private static final String TEAM_SELECT = "select";
+	private final JPanel teamHeader = new ShrinkWidth(new BorderLayout());
 	private boolean fillingTeams;
 	private long viewedTeamId;
 	private int ownOpenRow;
@@ -163,12 +159,11 @@ final class EventPanel extends PluginPanel
 		titleRow.add(titleWrap, BorderLayout.WEST);
 		titleRow.add(buttons, BorderLayout.CENTER);
 
-		status.setForeground(ColorScheme.TEXT_COLOR);
 		styleTeamSelect();
 		teamSelect.addActionListener(event -> selectViewedTeam());
+		teamSelect.setVisible(false);
 		teamHeader.setOpaque(false);
-		teamHeader.add(status, TEAM_STATUS);
-		teamHeader.add(teamSelect, TEAM_SELECT);
+		teamHeader.add(teamSelect, BorderLayout.CENTER);
 		points.setForeground(ColorScheme.TEXT_COLOR);
 		points.setHorizontalAlignment(JLabel.RIGHT);
 		points.setVisible(false);
@@ -621,7 +616,6 @@ final class EventPanel extends PluginPanel
 		if (message == null || message.isBlank())
 		{
 			clearNotice();
-			status.setText(" ");
 			return;
 		}
 		showNotice(message);
@@ -633,7 +627,6 @@ final class EventPanel extends PluginPanel
 		noticeMessage = message;
 		notice.setText("<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + escape(message).replace("\n", "<br>") + "</body></html>");
 		hideTeamSelect();
-		status.setText(" ");
 		statusRow.setPreferredSize(new Dimension(0, 0));
 		gridHost.setPreferredSize(new Dimension(0, 0));
 		detail.setPreferredSize(new Dimension(0, 0));
@@ -1073,12 +1066,7 @@ final class EventPanel extends PluginPanel
 		}
 		fillingTeams = false;
 		paintTeamSelect();
-		boolean show = teamSelect.getItemCount() > 0;
-		showTeamHeader(show);
-		if (!show)
-		{
-			status.setText(teamLabel(board));
-		}
+		teamSelect.setVisible(teamSelect.getItemCount() > 0);
 	}
 
 	private void selectViewedTeam()
@@ -1166,7 +1154,7 @@ final class EventPanel extends PluginPanel
 		teamSelect.removeAllItems();
 		fillingTeams = false;
 		paintTeamSelect();
-		showTeamHeader(false);
+		teamSelect.setVisible(false);
 	}
 
 	private void styleTeamSelect()
@@ -1244,21 +1232,6 @@ final class EventPanel extends PluginPanel
 	static Color teamColor(boolean own)
 	{
 		return own ? OWN_TEAM_COLOR : OTHER_TEAM_COLOR;
-	}
-
-	private void showTeamHeader(boolean select)
-	{
-		CardLayout layout = (CardLayout) teamHeader.getLayout();
-		layout.show(teamHeader, select ? TEAM_SELECT : TEAM_STATUS);
-	}
-
-	private static String teamLabel(EventBoard board)
-	{
-		if (board == null || board.teamName == null || board.teamName.isEmpty())
-		{
-			return " ";
-		}
-		return "<html><nobr><b>" + escape(board.teamName) + "</b></nobr></html>";
 	}
 
 	private static final class TeamChoice
