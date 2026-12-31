@@ -361,6 +361,16 @@ final class EventBoardClient
 
 	void refresh(EventPanel panel, int openRow, int rowTicket)
 	{
+		refresh(panel, openRow, rowTicket, false);
+	}
+
+	void refreshAtStart(EventPanel panel, int cacheBust, int rowTicket)
+	{
+		refresh(panel, cacheBust, rowTicket, true);
+	}
+
+	private void refresh(EventPanel panel, int openRow, int rowTicket, boolean startRefresh)
+	{
 		String key = sessionKey;
 		if (!running || panel == null || key == null || key.isEmpty())
 		{
@@ -405,7 +415,7 @@ final class EventBoardClient
 						return;
 					}
 					EventBoard board = gson.fromJson(body, EventBoard.class);
-					clientThread.invoke(() -> acceptFetched(panel, board, ticket, true, rowTicket));
+					clientThread.invoke(() -> acceptFetched(panel, board, ticket, true, rowTicket, startRefresh));
 				}
 			}
 		});
@@ -730,10 +740,15 @@ final class EventBoardClient
 
 	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession)
 	{
-		acceptFetched(panel, board, ticket, keepSession, 0);
+		acceptFetched(panel, board, ticket, keepSession, 0, false);
 	}
 
 	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession, int rowTicket)
+	{
+		acceptFetched(panel, board, ticket, keepSession, rowTicket, false);
+	}
+
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession, int rowTicket, boolean startRefresh)
 	{
 		if (!running || ticket != generation.get())
 		{
@@ -747,7 +762,7 @@ final class EventBoardClient
 				{
 					return;
 				}
-				if (keepSession && rowTicket != 0)
+				if (keepSession && rowTicket != 0 && !startRefresh)
 				{
 					panel.rowRefreshFailed();
 					return;
@@ -756,7 +771,8 @@ final class EventBoardClient
 			});
 			return;
 		}
-		deliver(panel, board, ticket, !keepSession || rowTicket == 0, rowTicket);
+		boolean reopen = !startRefresh && (!keepSession || rowTicket == 0);
+		deliver(panel, board, ticket, reopen, rowTicket);
 	}
 
 	private void loadTileImages(List<EventTile> boardTiles, int ticket, Consumer<Map<String, BufferedImage>> done)

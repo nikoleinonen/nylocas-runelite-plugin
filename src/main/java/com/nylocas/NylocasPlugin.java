@@ -103,6 +103,8 @@ public class NylocasPlugin extends Plugin
 	private volatile ScheduledFuture<?> revealTask;
 	private final AtomicInteger revealGeneration = new AtomicInteger();
 	private boolean revealRetried;
+	private volatile ScheduledFuture<?> startRefreshTask;
+	private final AtomicInteger startRefreshGeneration = new AtomicInteger();
 	private String raidChatName;
 	private long raidChatAt;
 	private final Map<String, CompletionSeen> completionCounts = new HashMap<>();
@@ -166,6 +168,7 @@ public class NylocasPlugin extends Plugin
 		loggingIn = false;
 		awaitLogin = false;
 		cancelEventEnd();
+		cancelStartRefresh();
 		if (overlay != null)
 		{
 			overlayManager.remove(overlay);
@@ -440,6 +443,14 @@ public class NylocasPlugin extends Plugin
 		}
 	}
 
+	void refreshEventAtStart(int cacheBust, int rowTicket)
+	{
+		if (boardClient != null)
+		{
+			boardClient.refreshAtStart(panel, cacheBust, rowTicket);
+		}
+	}
+
 	private String teamName()
 	{
 		return boardClient == null || boardClient.teamName() == null ? "" : boardClient.teamName();
@@ -532,11 +543,65 @@ public class NylocasPlugin extends Plugin
 		}
 	}
 
+	void scheduleStartRefresh(EventBoard board)
+	{
+		int ticket = startRefreshGeneration.incrementAndGet();
+		ScheduledFuture<?> previous = startRefreshTask;
+		startRefreshTask = null;
+		if (previous != null)
+		{
+			previous.cancel(false);
+		}
+		if (!running || board == null || !board.needsStartRefresh(Instant.now()))
+		{
+			return;
+		}
+		Instant at = EventTime.parse(board.startsAt);
+		if (at == null)
+		{
+			return;
+		}
+		long delay = Math.max(0L, Duration.between(Instant.now(), at).toMillis());
+		startRefreshTask = executor.schedule(() ->
+		{
+			if (ticket != startRefreshGeneration.get())
+			{
+				return;
+			}
+			SwingUtilities.invokeLater(() ->
+			{
+				EventPanel current = panel;
+				if (!running || ticket != startRefreshGeneration.get() || current == null)
+				{
+					return;
+				}
+				if (boardClient != null && boardClient.beforeStart())
+				{
+					scheduleStartRefresh(board);
+					return;
+				}
+				current.reloadStartBoard();
+			});
+		}, delay, TimeUnit.MILLISECONDS);
+	}
+
+	private void cancelStartRefresh()
+	{
+		startRefreshGeneration.incrementAndGet();
+		ScheduledFuture<?> task = startRefreshTask;
+		startRefreshTask = null;
+		if (task != null)
+		{
+			task.cancel(false);
+		}
+	}
+
 	void endSession()
 	{
 		sessionGeneration.incrementAndGet();
 		cancelEventEnd();
 		cancelBoardReveal();
+		cancelStartRefresh();
 		if (proofs != null)
 		{
 			proofs.cancelUploads();

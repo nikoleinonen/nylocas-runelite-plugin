@@ -1,5 +1,6 @@
 package com.nylocas;
 
+import java.time.Instant;
 import java.util.List;
 import org.junit.Test;
 
@@ -45,6 +46,43 @@ public class EventBoardBindTest
 		EventBoard board = board();
 		assertFalse(board.bindOwnTeam("Other"));
 		assertFalse(board.bindOwnTeam(null));
+	}
+
+	@Test
+	public void startRefreshWhenBoardAlreadyVisible()
+	{
+		EventBoard board = board();
+		board.startsAt = "2026-11-01T12:00:00Z";
+		board.boardVisibleAt = "2026-11-01T11:00:00Z";
+		board.boardHidden = false;
+		Instant before = Instant.parse("2026-11-01T11:30:00Z");
+		assertTrue(board.needsStartRefresh(before));
+		assertFalse(board.revealFetchesAtStart());
+		assertFalse(board.needsStartRefresh(Instant.parse("2026-11-01T12:00:00Z")));
+	}
+
+	@Test
+	public void revealAtStartIsTheStartFetch()
+	{
+		EventBoard board = board();
+		board.startsAt = "2026-11-01T12:00:00Z";
+		board.boardVisibleAt = "2026-11-01T12:00:00Z";
+		board.boardHidden = true;
+		Instant before = Instant.parse("2026-11-01T11:30:00Z");
+		assertTrue(board.revealFetchesAtStart());
+		assertFalse(board.needsStartRefresh(before));
+	}
+
+	@Test
+	public void startRefreshAfterEarlyReveal()
+	{
+		EventBoard board = board();
+		board.startsAt = "2026-11-01T12:00:00Z";
+		board.boardVisibleAt = "2026-11-01T11:00:00Z";
+		board.boardHidden = true;
+		Instant beforeReveal = Instant.parse("2026-11-01T10:30:00Z");
+		assertFalse(board.revealFetchesAtStart());
+		assertTrue(board.needsStartRefresh(beforeReveal));
 	}
 
 	private static EventBoard board()

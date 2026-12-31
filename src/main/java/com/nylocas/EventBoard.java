@@ -1,6 +1,7 @@
 package com.nylocas;
 
 import com.google.gson.annotations.SerializedName;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -73,6 +74,22 @@ final class EventBoard
 			catalog = tiles;
 		}
 		return bindTeam(self.teamId);
+	}
+
+	boolean revealFetchesAtStart()
+	{
+		if (!boardHidden)
+		{
+			return false;
+		}
+		Instant visible = EventTime.parse(boardVisibleAt);
+		Instant start = EventTime.parse(startsAt);
+		return visible != null && start != null && !visible.isBefore(start);
+	}
+
+	boolean needsStartRefresh(Instant now)
+	{
+		return EventTime.beforeStart(EventTime.parse(startsAt), now) && !revealFetchesAtStart();
 	}
 
 	boolean bindTeam(long teamId)

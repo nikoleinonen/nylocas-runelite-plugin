@@ -680,6 +680,15 @@ final class EventPanel extends PluginPanel
 		plugin.refreshEvent((int) (System.currentTimeMillis() / 1000L), rowTicket);
 	}
 
+	void reloadStartBoard()
+	{
+		if (stopped || !connected)
+		{
+			return;
+		}
+		plugin.refreshEventAtStart((int) (System.currentTimeMillis() / 1000L), rowTicket);
+	}
+
 	void showBoard(EventBoard board, Map<Integer, String> names, Map<Integer, AsyncBufferedImage> images, Map<Long, TileImages.Image> tileImages, boolean reopenSocket, int rowTicket)
 	{
 		if (stopped || !acceptBoard || (!reopenSocket && rowTicket != this.rowTicket))
@@ -721,10 +730,12 @@ final class EventPanel extends PluginPanel
 				}
 			}
 			plugin.scheduleBoardReveal(board);
+			plugin.scheduleStartRefresh(board);
 			return;
 		}
 		boardConcealed = false;
 		plugin.scheduleBoardReveal(null);
+		plugin.scheduleStartRefresh(board);
 		fillKnownTiles(viewedTeamId);
 		boardRows = board == null ? 0 : board.rows;
 		boardCols = board == null ? 0 : board.cols;
