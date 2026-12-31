@@ -37,7 +37,7 @@ public class EventPanelRankTest
 	@Test
 	public void fetchStatus()
 	{
-		assertEquals("The event has ended", EventPanel.fetchStatus("event has ended"));
+		assertEquals("event has ended", EventPanel.fetchStatus("event has ended"));
 		assertEquals("Invalid key", EventPanel.fetchStatus("unauthorized"));
 		assertEquals("Invalid key", EventPanel.fetchStatus("not found"));
 		assertEquals("Could not fetch event", EventPanel.fetchStatus("Could not fetch event"));

@@ -80,7 +80,6 @@ final class EventPanel extends PluginPanel
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
 	private static final String KEY_HINT = "Set key in config";
 	static final String CONNECT_HINT = "Enable 'Connect to nylocas.com'";
-	private static final String EVENT_ENDED = "The event has ended";
 	private static final String INVALID_KEY = "Invalid key";
 
 	private final NylocasPlugin plugin;
@@ -574,15 +573,11 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		disconnect();
-		showMessage("You are not on a team");
+		showMessage("You are not authorized \nto access this event");
 	}
 
 	static String fetchStatus(String error)
 	{
-		if ("event has ended".equals(error))
-		{
-			return EVENT_ENDED;
-		}
 		if ("unauthorized".equals(error) || "not found".equals(error))
 		{
 			return INVALID_KEY;
@@ -598,6 +593,7 @@ final class EventPanel extends PluginPanel
 		}
 		fetching = false;
 		announce = Announce.NONE;
+		boolean ended = "event has ended".equals(message);
 		message = fetchStatus(message);
 		refreshingBoard = false;
 		connected = false;
@@ -608,6 +604,14 @@ final class EventPanel extends PluginPanel
 		viewedTeamId = 0;
 		ownOpenRow = 0;
 		hideTeamSelect();
+		if (ended)
+		{
+			plugin.announceEventEnded();
+			plugin.clearPluginKey();
+			showMessage(setupHint());
+			updateSessionButton();
+			return;
+		}
 		showMessage(message);
 		updateSessionButton();
 	}

@@ -2,6 +2,9 @@ package com.nylocas;
 
 import com.google.gson.Gson;
 import com.google.inject.Provides;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.time.Duration;
@@ -17,7 +20,9 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.inject.Inject;
+import javax.swing.JPasswordField;
 import javax.swing.SwingUtilities;
+import javax.swing.text.JTextComponent;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
@@ -77,6 +82,9 @@ public class NylocasPlugin extends Plugin
 
 	@Inject
 	private NylocasConfig config;
+
+	@Inject
+	private ConfigManager configManager;
 
 	@Inject
 	private ScheduledExecutorService executor;
@@ -200,6 +208,52 @@ public class NylocasPlugin extends Plugin
 	boolean connectAllowed()
 	{
 		return config.connect();
+	}
+
+	void clearPluginKey()
+	{
+		String key = pluginKey();
+		if (key.isEmpty())
+		{
+			return;
+		}
+		configManager.unsetConfiguration(NylocasConfig.GROUP, NylocasConfig.PLUGIN_KEY);
+		clearVisibleEndedKey(key);
+	}
+
+	private void clearVisibleEndedKey(String endedKey)
+	{
+		for (Window window : Window.getWindows())
+		{
+			clearVisibleEndedKey(window, endedKey);
+		}
+	}
+
+	private void clearVisibleEndedKey(Component component, String endedKey)
+	{
+		if (component instanceof JPasswordField)
+		{
+			JPasswordField field = (JPasswordField) component;
+			if (endedKey.equals(new String(field.getPassword())))
+			{
+				field.setText("");
+			}
+		}
+		else if (component instanceof JTextComponent)
+		{
+			JTextComponent field = (JTextComponent) component;
+			if (endedKey.equals(field.getText()))
+			{
+				field.setText("");
+			}
+		}
+		if (component instanceof Container)
+		{
+			for (Component child : ((Container) component).getComponents())
+			{
+				clearVisibleEndedKey(child, endedKey);
+			}
+		}
 	}
 
 	String eventCode()
@@ -589,6 +643,10 @@ public class NylocasPlugin extends Plugin
 				return;
 			}
 			chat(line);
+			if (ProofErrors.EVENT_ENDED.equals(line))
+			{
+				clearPluginKey();
+			}
 		});
 	}
 
@@ -654,6 +712,11 @@ public class NylocasPlugin extends Plugin
 			return;
 		}
 		chat(LoginText.connected(eventName, teamName));
+	}
+
+	void announceEventEnded()
+	{
+		chat(ProofErrors.EVENT_ENDED);
 	}
 
 	private void chat(String line)
