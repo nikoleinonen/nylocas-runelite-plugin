@@ -686,7 +686,7 @@ final class EventBoardClient
 					return;
 				}
 				log.debug("Fetch event failed", error);
-				SwingUtilities.invokeLater(() -> fetchFailed(panel, keepSession, "Could not fetch event"));
+				SwingUtilities.invokeLater(() -> fetchFailed(panel, keepSession, EventPanel.CONNECT_FAILED));
 			}
 
 			@Override
@@ -1038,7 +1038,7 @@ final class EventBoardClient
 	private String errorMessage(String body)
 	{
 		String message = ErrorBody.message(gson, body);
-		return message.isEmpty() ? "Could not fetch event" : message;
+		return message.isEmpty() ? EventPanel.CONNECT_FAILED : message;
 	}
 
 	private static String codeOf(EventBoard board)

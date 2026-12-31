@@ -79,6 +79,8 @@ final class EventPanel extends PluginPanel
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
 	private static final String KEY_HINT = "Set key in config";
 	static final String CONNECT_HINT = "Enable 'Connect to nylocas.com'";
+	static final String CONNECT_FAILED = "Could not connect";
+	private static final String CONNECTING = "Connecting...";
 	private static final String INVALID_KEY = "Invalid key";
 
 	private final NylocasPlugin plugin;
@@ -352,7 +354,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		String key = currentKey();
-		if (key.isEmpty())
+		if (key.isEmpty() || !plugin.connectAllowed())
 		{
 			return;
 		}
@@ -366,7 +368,7 @@ final class EventPanel extends PluginPanel
 		refreshingBoard = false;
 		acceptBoard = true;
 		updateSessionButton();
-		showMessage("Fetching...");
+		showMessage(CONNECTING);
 		clearRank();
 		clearPoints();
 		clearBoard();
@@ -393,7 +395,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		String key = currentKey();
-		if (key.isEmpty() || fetching || coolingDown())
+		if (key.isEmpty() || fetching || coolingDown() || !plugin.connectAllowed())
 		{
 			return;
 		}
@@ -401,7 +403,7 @@ final class EventPanel extends PluginPanel
 		refreshingBoard = false;
 		acceptBoard = true;
 		updateSessionButton();
-		showMessage("Fetching...");
+		showMessage(CONNECTING);
 		clearRank();
 		clearPoints();
 		clearBoard();
@@ -423,7 +425,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		String key = currentKey();
-		if (key.isEmpty())
+		if (key.isEmpty() || !plugin.connectAllowed())
 		{
 			return;
 		}
@@ -432,7 +434,7 @@ final class EventPanel extends PluginPanel
 		refreshingBoard = true;
 		acceptBoard = true;
 		updateSessionButton();
-		showMessage("Fetching...");
+		showMessage(CONNECTING);
 		if (!plugin.fetchEvent(key, this))
 		{
 			announce = Announce.NONE;
@@ -1972,13 +1974,14 @@ final class EventPanel extends PluginPanel
 		}
 		boolean busy = stopped || fetching;
 		boolean loggedIn = !plugin.atLoginScreen();
+		boolean canConnect = plugin.connectAllowed();
 		if (showReconnect)
 		{
 			sessionButton.setEnabled(!busy);
-			reconnectButton.setEnabled(loggedIn && !busy && !currentKey().isEmpty() && !coolingDown());
+			reconnectButton.setEnabled(loggedIn && canConnect && !busy && !currentKey().isEmpty() && !coolingDown());
 			return;
 		}
-		sessionButton.setEnabled(loggedIn && !busy && !currentKey().isEmpty() && !coolingDown());
+		sessionButton.setEnabled(loggedIn && canConnect && !busy && !currentKey().isEmpty() && !coolingDown());
 	}
 
 	private enum Announce

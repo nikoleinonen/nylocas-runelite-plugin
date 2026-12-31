@@ -40,7 +40,7 @@ public class EventPanelRankTest
 		assertEquals("event has ended", EventPanel.fetchStatus("event has ended"));
 		assertEquals("Invalid key", EventPanel.fetchStatus("unauthorized"));
 		assertEquals("Invalid key", EventPanel.fetchStatus("not found"));
-		assertEquals("Could not fetch event", EventPanel.fetchStatus("Could not fetch event"));
+		assertEquals("Could not connect", EventPanel.fetchStatus("Could not connect"));
 	}
 
 	@Test
