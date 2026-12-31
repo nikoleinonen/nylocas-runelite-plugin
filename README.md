@@ -2,7 +2,7 @@
 
 Nylocas Clan Events is a RuneLite plugin for [nylocas.com](https://nylocas.com) clan events. It shows your team's board in a side panel, can take a screenshot when you get a drop that counts, and can tell you in chat what is happening in the event.
 
-Your in-game name has to be on a team for you to connect successfully. Everyone on the event uses the same plugin key. The organizer copies that key from the Teams page on the website (it is labeled **Plugin key**) and shares it with the players. If the organizer resets the key, the old one stops working.
+Your in-game name has to be on a team for you to connect successfully. Everyone on the event uses the same plugin key. The organizer copies that key from the Teams page on the website (it is labeled **Plugin key**) and shares it with the players. If the organizer resets the key, the old one stops working and open plugin sockets close.
 
 ## What you can do
 

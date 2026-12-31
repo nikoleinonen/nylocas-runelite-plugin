@@ -251,6 +251,11 @@ final class EventWebsocket
 					reconnect(0);
 					return;
 				}
+				if (status == 400 && "event has ended".equals(message))
+				{
+					finish(true);
+					return;
+				}
 				if (!(error instanceof IOException))
 				{
 					log.debug("Websocket socket {}", status, error);
