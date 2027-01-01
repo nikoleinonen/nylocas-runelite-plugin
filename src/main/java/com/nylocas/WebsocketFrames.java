@@ -42,7 +42,7 @@ final class WebsocketFrames
 		}
 		if ("dropped".equals(frame.type))
 		{
-			if (announced.test(frame.id))
+			if (announced.test(frame.echoId))
 			{
 				return;
 			}

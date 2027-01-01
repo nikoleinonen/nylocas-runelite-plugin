@@ -44,14 +44,14 @@ final class DropAnnouncer
 		{
 			return 0;
 		}
-		long id = ids.getAsLong();
-		remember(id);
+		long echoId = ids.getAsLong();
+		remember(echoId);
 		Body body = new Body();
 		body.tileId = target.tile.id;
 		body.playerId = playerId;
 		body.item = target.item.key;
 		body.source = target.sourceId;
-		body.id = id;
+		body.echoId = echoId;
 		Request call = new Request.Builder()
 			.url(NylocasUrls.pluginDrop())
 			.header("Authorization", "Bearer " + key)
@@ -63,7 +63,7 @@ final class DropAnnouncer
 			public void onFailure(Call ignored, IOException error)
 			{
 				log.debug("Drop announce failed", error);
-				forget(id);
+				forget(echoId);
 			}
 
 			@Override
@@ -76,7 +76,7 @@ final class DropAnnouncer
 						return;
 					}
 					log.debug("Drop announce rejected {}", response.code());
-					forget(id);
+					forget(echoId);
 				}
 				finally
 				{
@@ -84,18 +84,18 @@ final class DropAnnouncer
 				}
 			}
 		});
-		return id;
+		return echoId;
 	}
 
-	boolean consume(long id)
+	boolean consume(long echoId)
 	{
-		if (id <= 0)
+		if (echoId <= 0)
 		{
 			return false;
 		}
 		synchronized (announced)
 		{
-			return announced.remove(id);
+			return announced.remove(echoId);
 		}
 	}
 
@@ -107,11 +107,11 @@ final class DropAnnouncer
 		}
 	}
 
-	private void remember(long id)
+	private void remember(long echoId)
 	{
 		synchronized (announced)
 		{
-			announced.addLast(id);
+			announced.addLast(echoId);
 			while (announced.size() > CAP)
 			{
 				announced.removeFirst();
@@ -119,11 +119,11 @@ final class DropAnnouncer
 		}
 	}
 
-	private void forget(long id)
+	private void forget(long echoId)
 	{
 		synchronized (announced)
 		{
-			announced.remove(id);
+			announced.remove(echoId);
 		}
 	}
 
@@ -137,6 +137,8 @@ final class DropAnnouncer
 
 		String item;
 		String source;
-		long id;
+
+		@SerializedName("echo_id")
+		long echoId;
 	}
 }

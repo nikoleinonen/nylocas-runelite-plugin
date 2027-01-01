@@ -390,7 +390,8 @@ final class EventWebsocket
 		@SerializedName("tile_id")
 		long tileId;
 
-		long id;
+		@SerializedName("echo_id")
+		long echoId;
 		String title;
 		String item;
 		int approved;

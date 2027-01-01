@@ -51,7 +51,7 @@ public class WebsocketFramesTest
 		List<String> lines = new ArrayList<>();
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "dropped";
-		frame.id = 9;
+		frame.echoId = 9;
 		frame.teamName = "Blue";
 		frames(new NylocasConfig()
 		{
@@ -68,7 +68,7 @@ public class WebsocketFramesTest
 		};
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "dropped";
-		frame.id = 3;
+		frame.echoId = 3;
 		frame.teamName = "Red";
 		frame.playerName = "Zezima";
 		frame.item = "bandos_hilt";
