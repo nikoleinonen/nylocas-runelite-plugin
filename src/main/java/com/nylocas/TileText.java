@@ -45,9 +45,19 @@ final class TileText
 
 	static String sourcesText(EventItem item)
 	{
-		if (item == null || item.sources == null || item.sources.isEmpty())
+		List<String> names = sourceNames(item);
+		if (names.isEmpty())
 		{
 			return "";
+		}
+		return String.join(", ", names);
+	}
+
+	static List<String> sourceNames(EventItem item)
+	{
+		if (item == null || item.sources == null || item.sources.isEmpty())
+		{
+			return List.of();
 		}
 		List<String> names = new ArrayList<>();
 		for (EventSource source : item.sources)
@@ -63,9 +73,9 @@ final class TileText
 		}
 		if (names.isEmpty())
 		{
-			return "Unknown source";
+			return List.of("Unknown source");
 		}
-		return String.join(", ", names);
+		return names;
 	}
 
 	static String requirement(EventTile tile)

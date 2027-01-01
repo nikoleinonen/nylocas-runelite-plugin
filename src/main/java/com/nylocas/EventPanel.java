@@ -18,6 +18,7 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -168,6 +169,7 @@ final class EventPanel extends PluginPanel
 		teamHeader.add(teamSelect, BorderLayout.CENTER);
 		points.setForeground(ColorScheme.TEXT_COLOR);
 		points.setHorizontalAlignment(JLabel.RIGHT);
+		points.setToolTipText("Team points / maximum points");
 		points.setVisible(false);
 		rank.setForeground(ColorScheme.TEXT_COLOR);
 		rank.setHorizontalAlignment(JLabel.LEFT);
@@ -1381,6 +1383,7 @@ final class EventPanel extends PluginPanel
 			points.setForeground(ColorScheme.TEXT_COLOR);
 			points.setHorizontalAlignment(JLabel.RIGHT);
 			points.setVerticalAlignment(JLabel.TOP);
+			points.setToolTipText("Tile points");
 			row.add(points, BorderLayout.EAST);
 		}
 		return row;
@@ -1503,45 +1506,81 @@ final class EventPanel extends PluginPanel
 		return column;
 	}
 
-	private static String itemTip(EventItem item)
+	static String itemTip(EventItem item)
 	{
-		String sources = TileText.sourcesText(item);
-		List<String> approved = dropNames(item == null ? null : item.approvedBy);
-		List<String> pending = dropNames(item == null ? null : item.pendingBy);
+		List<String> sources = TileText.sourceNames(item);
+		List<String> approved = groupedNames(dropNames(item == null ? null : item.approvedBy));
+		List<String> pending = groupedNames(dropNames(item == null ? null : item.pendingBy));
 		if (sources.isEmpty() && approved.isEmpty() && pending.isEmpty())
 		{
 			return "";
 		}
-		if (approved.isEmpty() && pending.isEmpty())
-		{
-			return "Allowed from " + sources;
-		}
 		StringBuilder tip = new StringBuilder("<html>");
+		boolean section = false;
 		if (!sources.isEmpty())
 		{
-			tip.append("Allowed from ").append(escape(sources)).append("<br><br>");
-		}
-		boolean first = true;
-		for (String name : approved)
-		{
-			if (!first)
+			tip.append("<b>Allowed from</b>");
+			for (String source : sources)
 			{
-				tip.append("<br>");
+				tip.append("<br>").append(escape(source));
 			}
-			first = false;
-			tip.append("<font color='").append(hex(PROGRESS_TEXT)).append("'>").append(escape(name)).append("</font>");
+			section = true;
 		}
-		for (String name : pending)
+		if (!approved.isEmpty())
 		{
-			if (!first)
+			if (section)
 			{
-				tip.append("<br>");
+				tip.append("<br><br>");
 			}
-			first = false;
-			tip.append("<font color='").append(hex(PENDING_TEXT)).append("'>").append(escape(name)).append("</font>");
+			tip.append("<b>Approved submissions</b>");
+			appendNames(tip, approved, PROGRESS_TEXT);
+			section = true;
+		}
+		if (!pending.isEmpty())
+		{
+			if (section)
+			{
+				tip.append("<br><br>");
+			}
+			tip.append("<b>Pending submissions</b>");
+			appendNames(tip, pending, PENDING_TEXT);
 		}
 		tip.append("</html>");
 		return tip.toString();
+	}
+
+	private static void appendNames(StringBuilder tip, List<String> names, Color color)
+	{
+		for (String name : names)
+		{
+			tip.append("<br><font color='").append(hex(color)).append("'>").append(escape(name)).append("</font>");
+		}
+	}
+
+	private static List<String> groupedNames(List<String> names)
+	{
+		if (names.isEmpty())
+		{
+			return List.of();
+		}
+		Map<String, Integer> counts = new LinkedHashMap<>();
+		for (String name : names)
+		{
+			counts.put(name, counts.getOrDefault(name, 0) + 1);
+		}
+		List<String> out = new ArrayList<>();
+		for (Map.Entry<String, Integer> entry : counts.entrySet())
+		{
+			if (entry.getValue() == 1)
+			{
+				out.add(entry.getKey());
+			}
+			else
+			{
+				out.add(entry.getKey() + " ×" + entry.getValue());
+			}
+		}
+		return out;
 	}
 
 	private static List<String> dropNames(List<String> names)
