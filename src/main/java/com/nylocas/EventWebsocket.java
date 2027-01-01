@@ -80,7 +80,7 @@ final class EventWebsocket
 		connectNow();
 	}
 
-	boolean isLive()
+	boolean isRunning()
 	{
 		return !stopped;
 	}

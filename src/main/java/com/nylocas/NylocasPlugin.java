@@ -509,7 +509,7 @@ public class NylocasPlugin extends Plugin
 		{
 			loggingIn = false;
 			awaitLogin = false;
-			if (websocket != null && websocket.isLive())
+			if (websocket != null && websocket.isRunning())
 			{
 				websocket.stop();
 			}
@@ -901,7 +901,7 @@ public class NylocasPlugin extends Plugin
 			return;
 		}
 		proofsStopped = true;
-		if (websocket != null && websocket.isLive())
+		if (websocket != null && websocket.isRunning())
 		{
 			return;
 		}
@@ -915,7 +915,7 @@ public class NylocasPlugin extends Plugin
 			return;
 		}
 		proofsStopped = true;
-		if (websocket != null && websocket.isLive())
+		if (websocket != null && websocket.isRunning())
 		{
 			return;
 		}
