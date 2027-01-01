@@ -627,19 +627,19 @@ public class NylocasPlugin extends Plugin
 		return boardClient.fetchFresh(key, panel, config.connect());
 	}
 
-	boolean fetchAfterDrop(String key, EventPanel panel)
+	boolean fetchForReconnect(String key, EventPanel panel)
 	{
-		return boardClient.fetchAfterDrop(key, panel, config.connect());
+		return boardClient.fetchForReconnect(key, panel, config.connect());
 	}
 
-	void refetchAfterDrop()
+	void refetchForReconnect()
 	{
 		EventPanel current = panel;
 		if (!running || current == null)
 		{
 			return;
 		}
-		current.refetchAfterDrop();
+		current.refetchForReconnect();
 	}
 
 	void socketRefetchFailed()

@@ -490,7 +490,7 @@ final class EventPanel extends PluginPanel
 		startCooldown();
 	}
 
-	void refetchAfterDrop()
+	void refetchForReconnect()
 	{
 		if (stopped || !connected)
 		{
@@ -511,7 +511,7 @@ final class EventPanel extends PluginPanel
 		refreshingBoard = true;
 		acceptBoard = true;
 		updateSessionButton();
-		if (!plugin.fetchAfterDrop(key, this))
+		if (!plugin.fetchForReconnect(key, this))
 		{
 			fetching = false;
 			refreshingBoard = false;
@@ -520,7 +520,7 @@ final class EventPanel extends PluginPanel
 		}
 	}
 
-	void dropRefetchFailed()
+	void reconnectFetchFailed()
 	{
 		if (stopped)
 		{

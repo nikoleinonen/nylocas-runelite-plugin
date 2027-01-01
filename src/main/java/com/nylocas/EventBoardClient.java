@@ -712,7 +712,7 @@ final class EventBoardClient
 		return fetch(key, panel, connect, false, true);
 	}
 
-	boolean fetchAfterDrop(String key, EventPanel panel, boolean connect)
+	boolean fetchForReconnect(String key, EventPanel panel, boolean connect)
 	{
 		return fetch(key, panel, connect, true, true);
 	}
@@ -785,7 +785,7 @@ final class EventBoardClient
 	{
 		if (keepSession)
 		{
-			panel.dropRefetchFailed();
+			panel.reconnectFetchFailed();
 			return;
 		}
 		panel.showStatus(message);

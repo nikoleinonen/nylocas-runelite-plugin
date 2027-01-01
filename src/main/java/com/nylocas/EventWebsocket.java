@@ -139,7 +139,7 @@ final class EventWebsocket
 			finish(!stopped && EventTime.afterEnd(endsAt, Instant.now()));
 			return;
 		}
-		SwingUtilities.invokeLater(plugin::refetchAfterDrop);
+		SwingUtilities.invokeLater(plugin::refetchForReconnect);
 	}
 
 	private void connectNow()
