@@ -717,7 +717,7 @@ final class EventBoardClient
 		return fetch(key, panel, connect, true, true);
 	}
 
-	private boolean fetch(String key, EventPanel panel, boolean connect, boolean keepSession, boolean fresh)
+	private boolean fetch(String key, EventPanel panel, boolean connect, boolean keepOnFailure, boolean fresh)
 	{
 		if (!connect)
 		{
@@ -749,7 +749,7 @@ final class EventBoardClient
 					return;
 				}
 				log.debug("Fetch event failed", error);
-				SwingUtilities.invokeLater(() -> fetchFailed(panel, keepSession, EventPanel.CONNECT_FAILED));
+				SwingUtilities.invokeLater(() -> fetchFailed(panel, keepOnFailure, EventPanel.CONNECT_FAILED));
 			}
 
 			@Override
@@ -769,21 +769,21 @@ final class EventBoardClient
 					if (!response.isSuccessful())
 					{
 						String message = errorMessage(body);
-						boolean retry = keepSession && response.code() != 401 && response.code() != 400;
+						boolean retry = keepOnFailure && response.code() != 401 && response.code() != 400;
 						SwingUtilities.invokeLater(() -> fetchFailed(panel, retry, message));
 						return;
 					}
 					EventBoard board = gson.fromJson(body, EventBoard.class);
-					clientThread.invoke(() -> acceptFetched(panel, board, ticket, keepSession));
+					clientThread.invoke(() -> acceptFetched(panel, board, ticket, keepOnFailure));
 				}
 			}
 		});
 		return true;
 	}
 
-	private static void fetchFailed(EventPanel panel, boolean keepSession, String message)
+	private static void fetchFailed(EventPanel panel, boolean keepOnFailure, String message)
 	{
-		if (keepSession)
+		if (keepOnFailure)
 		{
 			panel.reconnectFetchFailed();
 			return;
@@ -791,17 +791,17 @@ final class EventBoardClient
 		panel.showStatus(message);
 	}
 
-	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession)
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure)
 	{
-		acceptFetched(panel, board, ticket, keepSession, 0, false);
+		acceptFetched(panel, board, ticket, keepOnFailure, 0, false);
 	}
 
-	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession, int rowTicket)
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int rowTicket)
 	{
-		acceptFetched(panel, board, ticket, keepSession, rowTicket, false);
+		acceptFetched(panel, board, ticket, keepOnFailure, rowTicket, false);
 	}
 
-	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepSession, int rowTicket, boolean startRefresh)
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int rowTicket, boolean startRefresh)
 	{
 		if (!running || ticket != generation.get())
 		{
@@ -815,7 +815,7 @@ final class EventBoardClient
 				{
 					return;
 				}
-				if (keepSession && rowTicket != 0 && !startRefresh)
+				if (keepOnFailure && rowTicket != 0 && !startRefresh)
 				{
 					panel.rowRefreshFailed();
 					return;
@@ -824,7 +824,7 @@ final class EventBoardClient
 			});
 			return;
 		}
-		boolean reopen = !startRefresh && (!keepSession || rowTicket == 0);
+		boolean reopen = !startRefresh && (!keepOnFailure || rowTicket == 0);
 		deliver(panel, board, ticket, reopen, rowTicket);
 	}
 
