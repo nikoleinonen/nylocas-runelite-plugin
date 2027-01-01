@@ -94,7 +94,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = PLUGIN_KEY,
 		name = "Key",
-		description = "Event key used to connect to an event.",
+		description = "Key used to connect to an event.",
 		secret = true,
 		position = 2,
 		section = eventSection
@@ -107,8 +107,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "submitProofs",
 		name = "Auto submit",
-		description = "Automatically send a screenshot when you get a drop for an event tile. Take one yourself as well, in case the automatic one fails or the automatic proof is invalid.",
-		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers. The screenshot is sent to api.nylocas.com.",
+		description = "Automatically send a screenshot of your client whenever you receive a drop for an event tile.",
 		position = 0,
 		section = submissionsSection
 	)
