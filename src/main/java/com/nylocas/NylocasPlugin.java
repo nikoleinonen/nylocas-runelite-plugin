@@ -622,6 +622,11 @@ public class NylocasPlugin extends Plugin
 		return boardClient.fetch(key, panel, config.connect());
 	}
 
+	boolean fetchFreshEvent(String key, EventPanel panel)
+	{
+		return boardClient.fetchFresh(key, panel, config.connect());
+	}
+
 	boolean fetchAfterDrop(String key, EventPanel panel)
 	{
 		return boardClient.fetchAfterDrop(key, panel, config.connect());
@@ -650,19 +655,19 @@ public class NylocasPlugin extends Plugin
 		return loginScreen;
 	}
 
-	void refreshEvent(int openRow, int rowTicket)
+	void refreshEvent(int rowTicket)
 	{
 		if (boardClient != null)
 		{
-			boardClient.refresh(panel, openRow, rowTicket);
+			boardClient.refresh(panel, rowTicket);
 		}
 	}
 
-	void refreshEventAtStart(int cacheBust, int rowTicket)
+	void refreshEventAtStart(int rowTicket)
 	{
 		if (boardClient != null)
 		{
-			boardClient.refreshAtStart(panel, cacheBust, rowTicket);
+			boardClient.refreshAtStart(panel, rowTicket);
 		}
 	}
 

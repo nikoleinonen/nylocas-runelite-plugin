@@ -479,7 +479,7 @@ final class EventPanel extends PluginPanel
 		acceptBoard = true;
 		updateSessionButton();
 		showMessage(CONNECTING);
-		if (!plugin.fetchEvent(key, this))
+		if (!plugin.fetchFreshEvent(key, this))
 		{
 			announce = Announce.NONE;
 			fetching = false;
@@ -538,7 +538,7 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		plugin.refreshEvent((int) (System.currentTimeMillis() / 1000L), rowTicket);
+		plugin.refreshEvent(rowTicket);
 	}
 
 	void loggedOut()
@@ -745,7 +745,7 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		plugin.refreshEvent((int) (System.currentTimeMillis() / 1000L), rowTicket);
+		plugin.refreshEvent(rowTicket);
 	}
 
 	void reloadStartBoard()
@@ -754,7 +754,7 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		plugin.refreshEventAtStart((int) (System.currentTimeMillis() / 1000L), rowTicket);
+		plugin.refreshEventAtStart(rowTicket);
 	}
 
 	void showBoard(EventBoard board, Map<Integer, String> names, Map<Integer, AsyncBufferedImage> images, Map<Long, TileImages.Image> tileImages, boolean reopenSocket, int rowTicket)
@@ -856,7 +856,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		refreshingRow = true;
-		plugin.refreshEvent(next, rowTicket);
+		plugin.refreshEvent(rowTicket);
 	}
 
 	void noteOwnOpenRow(int next)
@@ -875,7 +875,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		refreshingRow = true;
-		plugin.refreshEvent(next, rowTicket);
+		plugin.refreshEvent(rowTicket);
 	}
 
 	long viewedTeamId()

@@ -359,17 +359,17 @@ final class EventBoardClient
 		sessionKey = "";
 	}
 
-	void refresh(EventPanel panel, int openRow, int rowTicket)
+	void refresh(EventPanel panel, int rowTicket)
 	{
-		refresh(panel, openRow, rowTicket, false);
+		refresh(panel, rowTicket, false);
 	}
 
-	void refreshAtStart(EventPanel panel, int cacheBust, int rowTicket)
+	void refreshAtStart(EventPanel panel, int rowTicket)
 	{
-		refresh(panel, cacheBust, rowTicket, true);
+		refresh(panel, rowTicket, true);
 	}
 
-	private void refresh(EventPanel panel, int openRow, int rowTicket, boolean startRefresh)
+	private void refresh(EventPanel panel, int rowTicket, boolean startRefresh)
 	{
 		String key = sessionKey;
 		if (!running || panel == null || key == null || key.isEmpty())
@@ -382,7 +382,7 @@ final class EventBoardClient
 		}
 		int ticket = generation.get();
 		Request request = new Request.Builder()
-			.url(NylocasUrls.pluginEvent(key, openRow))
+			.url(NylocasUrls.pluginEventFresh(key, System.currentTimeMillis()))
 			.header("Accept", "application/json")
 			.build();
 		okHttpClient.newCall(request).enqueue(new Callback()
@@ -659,15 +659,20 @@ final class EventBoardClient
 
 	boolean fetch(String key, EventPanel panel, boolean connect)
 	{
-		return fetch(key, panel, connect, false);
+		return fetch(key, panel, connect, false, false);
+	}
+
+	boolean fetchFresh(String key, EventPanel panel, boolean connect)
+	{
+		return fetch(key, panel, connect, false, true);
 	}
 
 	boolean fetchAfterDrop(String key, EventPanel panel, boolean connect)
 	{
-		return fetch(key, panel, connect, true);
+		return fetch(key, panel, connect, true, true);
 	}
 
-	private boolean fetch(String key, EventPanel panel, boolean connect, boolean keepSession)
+	private boolean fetch(String key, EventPanel panel, boolean connect, boolean keepSession, boolean fresh)
 	{
 		if (!connect)
 		{
@@ -681,8 +686,11 @@ final class EventBoardClient
 		{
 			fetchCall.cancel();
 		}
+		String url = fresh
+			? NylocasUrls.pluginEventFresh(key, System.currentTimeMillis())
+			: NylocasUrls.pluginEvent(key);
 		Request request = new Request.Builder()
-			.url(NylocasUrls.pluginEvent(key))
+			.url(url)
 			.header("Accept", "application/json")
 			.build();
 		fetchCall = okHttpClient.newCall(request);

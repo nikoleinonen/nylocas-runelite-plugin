@@ -17,7 +17,7 @@ public class NylocasUrlsTest
 	{
 		String hash = NylocasUrls.hashKey("abc");
 		assertEquals(NylocasUrls.API + "/plugin/event/" + hash, NylocasUrls.pluginEvent("abc"));
-		assertEquals(NylocasUrls.API + "/plugin/event/" + hash + "?open_row=2", NylocasUrls.pluginEvent("abc", 2));
+		assertEquals(NylocasUrls.API + "/plugin/event/" + hash + "?cache_bust=2", NylocasUrls.pluginEventFresh("abc", 2));
 	}
 
 	@Test

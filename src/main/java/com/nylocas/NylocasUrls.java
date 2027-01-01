@@ -45,9 +45,9 @@ final class NylocasUrls
 		return API + "/plugin/event/" + hashKey(key);
 	}
 
-	static String pluginEvent(String key, int openRow)
+	static String pluginEventFresh(String key, long cacheBust)
 	{
-		return pluginEvent(key) + "?open_row=" + openRow;
+		return pluginEvent(key) + "?cache_bust=" + cacheBust;
 	}
 
 	static String pluginDrop()
