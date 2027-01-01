@@ -169,7 +169,7 @@ final class EventPanel extends PluginPanel
 		teamHeader.add(teamSelect, BorderLayout.CENTER);
 		points.setForeground(ColorScheme.TEXT_COLOR);
 		points.setHorizontalAlignment(JLabel.RIGHT);
-		points.setToolTipText("Team points / maximum points");
+		points.setToolTipText("Team points / Maximum points");
 		points.setVisible(false);
 		rank.setForeground(ColorScheme.TEXT_COLOR);
 		rank.setHorizontalAlignment(JLabel.LEFT);
