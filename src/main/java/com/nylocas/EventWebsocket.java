@@ -154,7 +154,7 @@ final class EventWebsocket
 		synchronized (this)
 		{
 			ticket = generation;
-			address = NylocasUrls.websocket(NylocasUrls.hashKey(key));
+			address = NylocasUrls.websocket(key);
 		}
 		Request request = new Request.Builder().url(address).build();
 		WebSocket opened = http.newWebSocket(request, new WebSocketListener()

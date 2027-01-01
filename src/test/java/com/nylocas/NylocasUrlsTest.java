@@ -23,8 +23,9 @@ public class NylocasUrlsTest
 	@Test
 	public void websocketUrl()
 	{
+		String hash = NylocasUrls.hashKey("abc");
 		assertEquals(
-			NylocasUrls.WEBSOCKET + "/plugin/websocket/abc",
+			NylocasUrls.WEBSOCKET + "/plugin/websocket/" + hash,
 			NylocasUrls.websocket("abc"));
 	}
 
