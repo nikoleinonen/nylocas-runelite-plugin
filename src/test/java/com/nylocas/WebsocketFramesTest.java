@@ -123,6 +123,46 @@ public class WebsocketFramesTest
 	}
 
 	@Test
+	public void scoreOnlyRankStaysQuiet()
+	{
+		List<String> lines = new ArrayList<>();
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "rank";
+		frame.winner = false;
+		frame.scores = List.of();
+		frames(rankConfig(), lines, id -> false).onFrame(frame);
+		assertEquals(List.of(), lines);
+	}
+
+	@Test
+	public void tiedLeadChatsWhenPlacesArrive()
+	{
+		List<String> lines = new ArrayList<>();
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "rank";
+		frame.winner = false;
+		frame.places = List.of();
+		frames(rankConfig(), lines, id -> false).onFrame(frame);
+		assertEquals(List.of(NotificationText.RANK_TIE), lines);
+	}
+
+	@Test
+	public void newLeaderChatsWhenPlacesArrive()
+	{
+		List<String> lines = new ArrayList<>();
+		NylocasConfig config = rankConfig();
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "rank";
+		frame.leader = "Blue";
+		frame.winner = false;
+		frame.places = List.of();
+		frames(config, lines, id -> false).onFrame(frame);
+		assertEquals(
+			List.of(NotificationText.rank(NotificationText.RANK_LEAD, "Blue", config.enemyTeamColor())),
+			lines);
+	}
+
+	@Test
 	public void ignoresFramesWhileStopped()
 	{
 		List<String> lines = new ArrayList<>();
@@ -144,5 +184,17 @@ public class WebsocketFramesTest
 	private static WebsocketFrames frames(NylocasConfig config, List<String> lines, LongPredicate announced)
 	{
 		return new WebsocketFrames(config, () -> true, () -> null, () -> null, lines::add, announced);
+	}
+
+	private static NylocasConfig rankConfig()
+	{
+		return new NylocasConfig()
+		{
+			@Override
+			public boolean firstPlaceChanges()
+			{
+				return true;
+			}
+		};
 	}
 }

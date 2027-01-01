@@ -1473,6 +1473,7 @@ final class EventPanel extends PluginPanel
 		view.rank = team.rank;
 		view.points = team.points;
 		view.maxPoints = board == null ? maxPoints : board.maxPoints;
+		view.teams = standingTeams(board);
 		showRank(view);
 		showPoints(view);
 	}
@@ -1703,9 +1704,11 @@ final class EventPanel extends PluginPanel
 			String teamName = choice == null || choice.name == null ? "" : choice.name;
 			Font font = teamSelect.getFont();
 			EventTeam team = choice == null ? null : plugin.team(choice.id);
-			String rankText = team == null || team.rank == null ? "" : team.rank.trim();
+			List<EventTeam> teams = standingTeams(null);
+			String rankText = placeLabel(team == null ? null : team.rank, teams);
 			String pointsText = pointsLabel(team == null ? null : team.points, maxPoints);
-			int rowWidth = dropdownRowWidth(teamSelect.getFontMetrics(font), rankText, teamName, pointsText);
+			int rankSlot = rankText.isEmpty() ? 0 : rankSlotWidth(teamSelect.getFontMetrics(font), teams);
+			int rowWidth = dropdownRowWidth(teamSelect.getFontMetrics(font), rankSlot, teamName, pointsText);
 			if (index < 0)
 			{
 				closed.setPreferredSize(null);
@@ -1730,8 +1733,7 @@ final class EventPanel extends PluginPanel
 			}
 			else
 			{
-				int slot = teamSelect.getFontMetrics(font).stringWidth("WINNER");
-				place.setPreferredSize(new Dimension(slot, place.getPreferredSize().height));
+				place.setPreferredSize(new Dimension(rankSlot, place.getPreferredSize().height));
 			}
 			name.setForeground(teamColor(own));
 			score.setText(pointsText);
@@ -1747,16 +1749,16 @@ final class EventPanel extends PluginPanel
 		}
 	}
 
-	static int dropdownRowWidth(FontMetrics metrics, String rankText, String teamName, String pointsText)
+	static int dropdownRowWidth(FontMetrics metrics, int rankSlot, String teamName, String pointsText)
 	{
 		if (metrics == null)
 		{
 			return 0;
 		}
 		int width = 12;
-		if (rankText != null && !rankText.isEmpty())
+		if (rankSlot > 0)
 		{
-			width += metrics.stringWidth("WINNER") + 6;
+			width += rankSlot + 6;
 		}
 		if (teamName != null && !teamName.isEmpty())
 		{
@@ -1769,9 +1771,59 @@ final class EventPanel extends PluginPanel
 		return width;
 	}
 
+	private List<EventTeam> standingTeams(EventBoard board)
+	{
+		List<EventTeam> teams = plugin.teams();
+		if ((teams == null || teams.isEmpty()) && board != null && board.teams != null)
+		{
+			return board.teams;
+		}
+		return teams == null ? List.of() : teams;
+	}
+
+	static String placeLabel(String rank, List<EventTeam> teams)
+	{
+		String place = rank == null ? "" : rank.trim();
+		if (place.isEmpty() || "WINNER".equals(place) || teams == null)
+		{
+			return place;
+		}
+		int count = 0;
+		for (EventTeam team : teams)
+		{
+			if (team != null && team.rank != null && place.equals(team.rank.trim()))
+			{
+				count++;
+			}
+		}
+		return count > 1 ? "Tied " + place : place;
+	}
+
+	static int rankSlotWidth(FontMetrics metrics, List<EventTeam> teams)
+	{
+		if (metrics == null)
+		{
+			return 0;
+		}
+		int width = metrics.stringWidth("WINNER");
+		if (teams == null)
+		{
+			return width;
+		}
+		for (EventTeam team : teams)
+		{
+			String label = placeLabel(team == null ? null : team.rank, teams);
+			if (!label.isEmpty())
+			{
+				width = Math.max(width, metrics.stringWidth(label));
+			}
+		}
+		return width;
+	}
+
 	private void showRank(EventBoard board)
 	{
-		String place = board == null || board.rank == null ? "" : board.rank.trim();
+		String place = placeLabel(board == null ? null : board.rank, standingTeams(board));
 		if (place.isEmpty())
 		{
 			clearRank();
@@ -1869,15 +1921,20 @@ final class EventPanel extends PluginPanel
 
 	static Color rankColor(String place)
 	{
-		if ("WINNER".equals(place) || "1st".equals(place))
+		String rank = place == null ? "" : place.trim();
+		if (rank.startsWith("Tied "))
+		{
+			rank = rank.substring(5);
+		}
+		if ("WINNER".equals(rank) || "1st".equals(rank))
 		{
 			return PanelColors.TEAM_RANK_FIRST;
 		}
-		if ("2nd".equals(place))
+		if ("2nd".equals(rank))
 		{
 			return PanelColors.TEAM_RANK_SECOND;
 		}
-		if ("3rd".equals(place))
+		if ("3rd".equals(rank))
 		{
 			return PanelColors.TEAM_RANK_THIRD;
 		}

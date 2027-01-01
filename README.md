@@ -16,7 +16,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 ![The side panel, with the board and a tile selected](https://i.imgur.com/A0NXRDS.png)
 
-The top of the panel shows a team dropdown. It starts on your team. The closed dropdown shows that team name. Open the list to see each team's place on the left and that team's points over the board maximum on the right. The open list grows wider than the panel when a team name needs the extra space. Your team stays at the top of the list, and the other teams keep event order. Under the dropdown, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
+The top of the panel shows a team dropdown. It starts on your team. The closed dropdown shows that team name. Open the list to see each team's place on the left and that team's points over the board maximum on the right. Tied teams show that place as `Tied 1st`, `Tied 2nd`, and so on. The open list grows wider than the panel when a team name needs the extra space. Your team stays at the top of the list, and the other teams keep event order. Under the dropdown, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
 
 Before the event starts, the panel counts down above the session buttons, in the form `Starts in: 10d 10h 18m 22s`. During the event, that same spot counts down with `Ends in: 10d 10h 18m 22s`.
 

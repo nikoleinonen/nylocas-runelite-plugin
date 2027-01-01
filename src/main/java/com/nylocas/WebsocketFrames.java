@@ -73,8 +73,7 @@ final class WebsocketFrames
 			{
 				stored.noteStandings(frame.places, frame.scores);
 			}
-			boolean announcedRank = frame.places != null || frame.leader != null || frame.winner != null;
-			if (announcedRank && config.firstPlaceChanges())
+			if (rankChanged(frame) && config.firstPlaceChanges())
 			{
 				boolean winner = Boolean.TRUE.equals(frame.winner);
 				chat.accept(NotificationText.rank(rankTemplate(frame.leader, winner), frame.leader, accentColor(ownLeader(frame.leader))));
@@ -190,6 +189,23 @@ final class WebsocketFrames
 			return NotificationText.RANK_WIN;
 		}
 		return NotificationText.RANK_LEAD;
+	}
+
+	static boolean rankChanged(EventWebsocket.Frame frame)
+	{
+		if (frame == null)
+		{
+			return false;
+		}
+		if (frame.places != null)
+		{
+			return true;
+		}
+		if (frame.leader != null && !frame.leader.isEmpty())
+		{
+			return true;
+		}
+		return Boolean.TRUE.equals(frame.winner);
 	}
 
 	private String rejectionTemplate(String reason)

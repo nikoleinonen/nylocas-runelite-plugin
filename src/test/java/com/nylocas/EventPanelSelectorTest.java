@@ -60,8 +60,8 @@ public class EventPanelSelectorTest
 	public void dropdownRowIsWiderThanTheNameAlone()
 	{
 		FontMetrics metrics = metrics();
-		int nameOnly = EventPanel.dropdownRowWidth(metrics, "", "Burger enjoyers 67", "");
-		int fullRow = EventPanel.dropdownRowWidth(metrics, "1st", "Burger enjoyers 67", "149/980");
+		int nameOnly = EventPanel.dropdownRowWidth(metrics, 0, "Burger enjoyers 67", "");
+		int fullRow = EventPanel.dropdownRowWidth(metrics, metrics.stringWidth("Tied 1st"), "Burger enjoyers 67", "149/980");
 		assertTrue(fullRow > nameOnly);
 		assertTrue(fullRow > metrics.stringWidth("Burger enjoyers 67"));
 	}
