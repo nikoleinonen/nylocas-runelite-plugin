@@ -78,6 +78,9 @@ final class EventPanel extends PluginPanel
 	private final JButton sessionButton = new JButton("Connect");
 	private final JButton reconnectButton = new JButton("Reconnect");
 	private final JPanel sessionButtons = new JPanel(new GridLayout(1, 1));
+	private final JPanel startCountdown = new JPanel();
+	private final JLabel startCountdownTime = centeredLabel("", false, PanelColors.START_COUNTDOWN_TIME);
+	private Timer startCountdownTimer;
 	private final JComboBox<TeamChoice> teamSelect = new JComboBox<>();
 	private final JPanel teamHeader = new ShrinkWidth(new BorderLayout());
 	private boolean fillingTeams;
@@ -243,12 +246,19 @@ final class EventPanel extends PluginPanel
 		reconnectButton.addActionListener(event -> reconnect());
 		sessionButtons.setOpaque(false);
 		sessionButtons.add(sessionButton);
+		startCountdown.setLayout(new BoxLayout(startCountdown, BoxLayout.Y_AXIS));
+		startCountdown.setOpaque(false);
+		startCountdown.setBorder(new EmptyBorder(0, 0, 8, 0));
+		startCountdown.setVisible(false);
+		startCountdown.add(centeredLabel("The event starts in", true, PanelColors.START_COUNTDOWN_LABEL));
+		startCountdown.add(startCountdownTime);
 		JPanel sessionRow = new JPanel(new BorderLayout());
 		sessionRow.setBackground(PanelColors.SESSION_ROW_BACKGROUND);
 		sessionRow.setBorder(BorderFactory.createCompoundBorder(
 			BorderFactory.createMatteBorder(1, 1, 1, 1, PanelColors.SESSION_ROW_BORDER),
 			new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 8, PluginPanel.BORDER_OFFSET)
 		));
+		sessionRow.add(startCountdown, BorderLayout.NORTH);
 		sessionRow.add(sessionButtons, BorderLayout.CENTER);
 		JPanel wrapped = getWrappedPanel();
 		wrapped.setBackground(PanelColors.BACKGROUND_COLOR);
@@ -575,6 +585,7 @@ final class EventPanel extends PluginPanel
 			cooldownTimer.stop();
 		}
 		stopRevealTimer();
+		stopStartCountdownTimer();
 	}
 
 	private void startCooldown()
@@ -790,6 +801,7 @@ final class EventPanel extends PluginPanel
 			}
 			plugin.scheduleBoardReveal(board);
 			plugin.scheduleStartRefresh(board);
+			syncStartCountdown();
 			return;
 		}
 		boardConcealed = false;
@@ -804,6 +816,7 @@ final class EventPanel extends PluginPanel
 		selectedCell = null;
 		paintGrid();
 		updateSessionButton();
+		syncStartCountdown();
 		if (reopenSocket)
 		{
 			plugin.openWebsocket(board);
@@ -1128,6 +1141,90 @@ final class EventPanel extends PluginPanel
 		return EventOverlay.countdown(seconds);
 	}
 
+	static boolean showStartCountdown(boolean connected, Instant startsAt, Instant now)
+	{
+		return connected && EventTime.beforeStart(startsAt, now);
+	}
+
+	static String eventStartCountdown(Instant startsAt, Instant now)
+	{
+		if (startsAt == null || now == null)
+		{
+			return "";
+		}
+		long seconds = Math.max(0, Duration.between(now, startsAt).getSeconds());
+		return EventOverlay.countdown(seconds);
+	}
+
+	private void syncStartCountdown()
+	{
+		if (stopped || !showStartCountdown(connected, plugin.eventStartsAt(), Instant.now()))
+		{
+			hideStartCountdown();
+			return;
+		}
+		startCountdown.setVisible(true);
+		updateStartCountdownText();
+		startStartCountdownTimer();
+		startCountdown.revalidate();
+		startCountdown.repaint();
+		if (startCountdown.getParent() != null)
+		{
+			startCountdown.getParent().revalidate();
+			startCountdown.getParent().repaint();
+		}
+	}
+
+	private void hideStartCountdown()
+	{
+		stopStartCountdownTimer();
+		if (!startCountdown.isVisible())
+		{
+			return;
+		}
+		startCountdown.setVisible(false);
+		startCountdown.revalidate();
+		startCountdown.repaint();
+		if (startCountdown.getParent() != null)
+		{
+			startCountdown.getParent().revalidate();
+			startCountdown.getParent().repaint();
+		}
+	}
+
+	private void startStartCountdownTimer()
+	{
+		if (startCountdownTimer != null)
+		{
+			startCountdownTimer.stop();
+		}
+		startCountdownTimer = new Timer(1_000, event -> updateStartCountdown());
+		startCountdownTimer.start();
+	}
+
+	private void stopStartCountdownTimer()
+	{
+		if (startCountdownTimer != null)
+		{
+			startCountdownTimer.stop();
+		}
+	}
+
+	private void updateStartCountdown()
+	{
+		if (stopped || !showStartCountdown(connected, plugin.eventStartsAt(), Instant.now()))
+		{
+			hideStartCountdown();
+			return;
+		}
+		updateStartCountdownText();
+	}
+
+	private void updateStartCountdownText()
+	{
+		startCountdownTime.setText(centeredHtml(eventStartCountdown(plugin.eventStartsAt(), Instant.now()), false, PanelColors.START_COUNTDOWN_TIME));
+	}
+
 	private JPanel questionCell()
 	{
 		JPanel cell = new JPanel(new GridBagLayout());
@@ -1215,6 +1312,7 @@ final class EventPanel extends PluginPanel
 		revealTime = null;
 		hintShown = false;
 		stopRevealTimer();
+		hideStartCountdown();
 		detail.setPreferredSize(null);
 		detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
 		openRow = 0;

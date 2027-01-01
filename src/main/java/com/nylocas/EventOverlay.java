@@ -2,7 +2,6 @@ package com.nylocas;
 
 import java.awt.Dimension;
 import java.awt.Graphics2D;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -17,8 +16,6 @@ import static net.runelite.client.ui.overlay.OverlayManager.OPTION_CONFIGURE;
 
 final class EventOverlay extends OverlayPanel
 {
-	private static final String STARTS_IN = "The event starts in: ";
-	private static final String WAITING = "Waiting for the event code";
 	private static final DateTimeFormatter UTC_TIME = DateTimeFormatter.ofPattern("d MMM yyyy HH:mm", Locale.ENGLISH).withZone(ZoneOffset.UTC);
 
 	private final NylocasConfig config;
@@ -35,87 +32,31 @@ final class EventOverlay extends OverlayPanel
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (!visible(config.displayOverlay(), plugin.eventLoaded()))
+		String code = text(plugin.eventCode());
+		if (!visible(config.displayOverlay(), plugin.eventLoaded(), code, plugin.eventAfterEnd()))
 		{
 			return null;
 		}
-		boolean countdown = !plugin.eventStarted();
-		String label = label(true, plugin.eventStarted(), plugin.eventCode(), plugin.eventStartsAt(), Instant.now());
 		String time = utcTime(Instant.now());
-		if (countdown && label.isEmpty())
-		{
-			return null;
-		}
-		String shown;
-		if (countdown)
-		{
-			shown = label;
-		}
-		else if (label.isEmpty())
-		{
-			shown = time;
-		}
-		else
-		{
-			shown = label + " " + time;
-		}
+		String shown = code + " " + time;
 		panelComponent.setPreferredSize(new Dimension(graphics.getFontMetrics().stringWidth(shown) + 10, 0));
-		if (countdown)
-		{
-			panelComponent.getChildren().add(LineComponent.builder()
-				.left(label)
-				.leftColor(config.codeColor())
-				.build());
-		}
-		else if (label.isEmpty())
-		{
-			panelComponent.getChildren().add(LineComponent.builder()
-				.left(time)
-				.leftColor(config.timeColor())
-				.build());
-		}
-		else
-		{
-			panelComponent.getChildren().add(LineComponent.builder()
-				.left(label)
-				.leftColor(config.codeColor())
-				.right(time)
-				.rightColor(config.timeColor())
-				.build());
-		}
+		panelComponent.getChildren().add(LineComponent.builder()
+			.left(code)
+			.leftColor(config.codeColor())
+			.right(time)
+			.rightColor(config.timeColor())
+			.build());
 		return super.render(graphics);
 	}
 
-	static boolean visible(boolean displayOverlay, boolean eventLoaded)
+	static boolean visible(boolean displayOverlay, boolean eventLoaded, String eventCode, boolean afterEnd)
 	{
-		return displayOverlay && eventLoaded;
+		return displayOverlay && eventLoaded && !afterEnd && !text(eventCode).isEmpty();
 	}
 
 	static String utcTime(Instant instant)
 	{
 		return UTC_TIME.format(instant) + " UTC";
-	}
-
-	static String label(boolean loaded, boolean started, String fetched, Instant startsAt, Instant now)
-	{
-		if (loaded && !started)
-		{
-			return startsIn(startsAt, now);
-		}
-		return text(fetched);
-	}
-
-	static String startsIn(Instant startsAt, Instant now)
-	{
-		if (startsAt == null || now == null)
-		{
-			return "";
-		}
-		if (!now.isBefore(startsAt))
-		{
-			return WAITING;
-		}
-		return STARTS_IN + countdown(Duration.between(now, startsAt).getSeconds());
 	}
 
 	static String countdown(long seconds)

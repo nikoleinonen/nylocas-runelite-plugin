@@ -742,7 +742,7 @@ public class NylocasPlugin extends Plugin
 		return sessionGeneration.get();
 	}
 
-	private boolean eventAfterEnd()
+	boolean eventAfterEnd()
 	{
 		EventBoardClient current = boardClient;
 		return current != null && current.afterEnd();

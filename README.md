@@ -9,7 +9,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 - See a team's board, that team's place, and what each tile still needs. The team name at the top of the panel is a dropdown, so you can switch boards.
 - Get a screenshot when a drop matches an open tile, save it on your computer, and send it in as proof.
 - With **Auto submit** on, post that same screenshot to the event's Discord channel, if the organizer set one up.
-- Show the event code and the current UTC time on the game screen, so a proof image has both in it.
+- Show the event code and the current UTC time on the game screen during the event, so a proof image has both in it.
 - Get a chat message for your own drops, teammate drops, approvals, rejections, and first-place changes.
 
 ## The board
@@ -17,6 +17,8 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 ![The side panel, with the board and a tile selected](https://i.imgur.com/A0NXRDS.png)
 
 The top of the panel shows a team dropdown. It starts on your team. Under that, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
+
+Before the event starts, the panel counts down above the session buttons, in the form `The event starts in` then `10d 10h 18m 22s`.
 
 Tiles your team have finished are green. Tiles that are partially completed are yellow. Click a tile to see its name and point value, the items, and how many are approved. Free tiles show the name only. Hover an item to see the sources it is allowed from, who got each approved drop, and who submitted each pending drop. Repeat drops from the same player are grouped. A yellow **pending** count is a proof the organizer has not reviewed yet.
 
@@ -61,7 +63,7 @@ The plugin opens game chat and hides private messages for the screenshot.
 
 ### Overlay
 
-The overlay sits at the top of the game. It is shown only while you are connected to an event. Before the event starts, it counts down and hides the UTC time. Once the event is running it shows the event code and the time in UTC, in the form `5 Jan 2026 03:04 UTC`.
+The overlay sits at the top of the game. It is shown only while you are connected and the client has received the event code. It shows the event code and the time in UTC, in the form `5 Jan 2026 03:04 UTC`. It stays hidden before the event starts and after the event ends.
 
 ![The event code and UTC time on the game screen](https://i.imgur.com/UODboex.png)
 
@@ -69,9 +71,9 @@ The overlay sits at the top of the game. It is shown only while you are connecte
 
 | Setting             | What it does                                              |
 | ------------------- | --------------------------------------------------------- |
-| **Display overlay** | Shows the overlay while you are connected to an event.    |
-| **Code color**      | Color of the code, and of the countdown before the start. |
-| **Time color**      | Color of the UTC time.                                    |
+| **Display overlay** | Shows the overlay after the event code is received. |
+| **Code color**      | Color of the event code.                            |
+| **Time color**      | Color of the UTC time.                              |
 
 ### Notifications
 
