@@ -157,7 +157,7 @@ public class NylocasPlugin extends Plugin
 			.priority(10)
 			.panel(panel)
 			.build();
-		syncSidebar();
+		clientToolbar.addNavigation(navButton);
 		log.debug("Nylocas started");
 	}
 
@@ -358,27 +358,7 @@ public class NylocasPlugin extends Plugin
 		if (NylocasConfig.CONNECT.equals(event.getKey()))
 		{
 			SwingUtilities.invokeLater(this::refreshPanelKey);
-			return;
 		}
-		if (NylocasConfig.HIDE_SIDEBAR.equals(event.getKey()))
-		{
-			SwingUtilities.invokeLater(this::syncSidebar);
-		}
-	}
-
-	private void syncSidebar()
-	{
-		NavigationButton button = navButton;
-		if (!running || button == null)
-		{
-			return;
-		}
-		if (config.hideSidebarButton())
-		{
-			clientToolbar.removeNavigation(button);
-			return;
-		}
-		clientToolbar.addNavigation(button);
 	}
 
 	private void refreshPanelKey()

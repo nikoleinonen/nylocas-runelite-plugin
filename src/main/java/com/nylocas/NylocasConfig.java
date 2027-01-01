@@ -11,7 +11,6 @@ import net.runelite.client.config.ConfigSection;
 public interface NylocasConfig extends Config
 {
 	String GROUP = "nylocas-clan-events";
-	String HIDE_SIDEBAR = "hideSidebarButton";
 	String CONNECT = "connect";
 	String PLUGIN_KEY = "pluginKey";
 	String RECEIVE_ENEMY = "receiveEnemy";
@@ -19,52 +18,33 @@ public interface NylocasConfig extends Config
 	String ENEMY_EVENT_DROP = "enemyEventDrop";
 
 	@ConfigSection(
-		name = "Sidebar",
-		description = "Sidebar settings.",
-		position = 0
-	)
-	String sidebarSection = "sidebar";
-
-	@ConfigSection(
 		name = "Event",
 		description = "Backend connection and the event key.",
-		position = 1
+		position = 0
 	)
 	String eventSection = "event";
 
 	@ConfigSection(
 		name = "Submissions",
 		description = "Proof image screenshots.",
-		position = 2
+		position = 1
 	)
 	String submissionsSection = "submissions";
 
 	@ConfigSection(
 		name = "Overlay",
 		description = "Event code and UTC time overlay.",
-		position = 3
+		position = 2
 	)
 	String overlaySection = "overlay";
 
 	@ConfigSection(
 		name = "Notifications",
 		description = "Chat notifications about what's happening during the event.",
-		position = 4,
+		position = 3,
 		closedByDefault = true
 	)
 	String notificationsSection = "notifications";
-
-	@ConfigItem(
-		keyName = HIDE_SIDEBAR,
-		name = "Hide sidebar button",
-		description = "Hide the sidebar button. The plugin can still connect, show chat messages, and submit proof screenshots.",
-		position = 0,
-		section = sidebarSection
-	)
-	default boolean hideSidebarButton()
-	{
-		return false;
-	}
 
 	@ConfigItem(
 		keyName = CONNECT,

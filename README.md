@@ -26,15 +26,9 @@ While the board is hidden, each cell shows `?` and the panel counts down to the 
 
 ## Settings
 
-Settings are grouped into five sections. Everything is off by default.
+Settings are grouped into four sections. Everything is off by default.
 
 ![Plugin settings](https://i.imgur.com/CQvhubs.png)
-
-### Sidebar
-
-| Setting                 | What it does                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Hide sidebar button** | Hides the sidebar button. The plugin can still connect, show chat messages, and submit proofs.        |
 
 ### Event
 
