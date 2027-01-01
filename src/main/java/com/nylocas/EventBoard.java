@@ -56,11 +56,12 @@ final class EventBoard
 
 	List<EventPlayer> players;
 
-	List<EventTile> tiles;
+	@SerializedName("tiles")
+	List<EventTile> catalog;
 
 	List<EventTeam> teams;
 
-	List<EventTile> catalog;
+	List<EventTile> viewTiles;
 
 	boolean bindOwnTeam(String loggedInName)
 	{
@@ -68,10 +69,6 @@ final class EventBoard
 		if (self == null || self.teamId == 0)
 		{
 			return false;
-		}
-		if (catalog == null)
-		{
-			catalog = tiles;
 		}
 		return bindTeam(self.teamId);
 	}
@@ -103,7 +100,7 @@ final class EventBoard
 		rank = team.rank;
 		points = team.points;
 		openRow = team.openRow;
-		tiles = viewTiles(catalog, team.tiles, team.openRow);
+		viewTiles = mergeViewTiles(catalog, team.tiles, team.openRow);
 		return true;
 	}
 
@@ -123,7 +120,7 @@ final class EventBoard
 		return null;
 	}
 
-	static List<EventTile> viewTiles(List<EventTile> catalog, List<EventTile> progress, int openRow)
+	static List<EventTile> mergeViewTiles(List<EventTile> catalog, List<EventTile> progress, int openRow)
 	{
 		if (progress == null)
 		{

@@ -19,10 +19,10 @@ public class EventBoardBindTest
 		assertEquals("1st", board.rank);
 		assertEquals(Double.valueOf(70), board.points);
 		assertEquals(1, board.openRow);
-		assertEquals(1, board.tiles.size());
-		assertEquals(2, board.tiles.get(0).id);
-		assertEquals(List.of(4151), board.tiles.get(0).items.get(0).runeliteIds);
-		assertEquals("abyssal_demon", board.tiles.get(0).items.get(0).sources.get(0).id);
+		assertEquals(1, board.viewTiles.size());
+		assertEquals(2, board.viewTiles.get(0).id);
+		assertEquals(List.of(4151), board.viewTiles.get(0).items.get(0).runeliteIds);
+		assertEquals("abyssal_demon", board.viewTiles.get(0).items.get(0).sources.get(0).id);
 		assertEquals(1, board.catalog.size());
 	}
 
@@ -36,8 +36,8 @@ public class EventBoardBindTest
 		assertEquals("2nd", board.rank);
 		assertEquals(Double.valueOf(40), board.points);
 		assertEquals(0, board.openRow);
-		assertEquals(2, board.tiles.size());
-		assertEquals(List.of(4151), board.tiles.get(1).items.get(0).runeliteIds);
+		assertEquals(2, board.viewTiles.size());
+		assertEquals(List.of(4151), board.viewTiles.get(1).items.get(0).runeliteIds);
 	}
 
 	@Test
@@ -147,7 +147,7 @@ public class EventBoardBindTest
 		EventBoard board = new EventBoard();
 		board.players = List.of(player);
 		board.teams = List.of(team, blue);
-		board.tiles = List.of(catalog);
+		board.catalog = List.of(catalog);
 		return board;
 	}
 }

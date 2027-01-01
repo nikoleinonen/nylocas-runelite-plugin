@@ -463,9 +463,9 @@ final class EventBoardClient
 	private void deliver(EventPanel panel, EventBoard board, int ticket, boolean reopen, int rowTicket)
 	{
 		List<EventTile> next = new ArrayList<>();
-		if (board != null && board.tiles != null)
+		if (board != null && board.viewTiles != null)
 		{
-			for (EventTile tile : board.tiles)
+			for (EventTile tile : board.viewTiles)
 			{
 				if (tile != null)
 				{
@@ -542,7 +542,7 @@ final class EventBoardClient
 		{
 			return List.of();
 		}
-		return EventBoard.viewTiles(catalog, copyTiles(team.tiles == null ? List.of() : team.tiles), team.openRow);
+		return EventBoard.mergeViewTiles(catalog, copyTiles(team.tiles == null ? List.of() : team.tiles), team.openRow);
 	}
 
 	boolean isOwnTeam(long teamId, String name)
