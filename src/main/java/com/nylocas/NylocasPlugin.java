@@ -1148,14 +1148,14 @@ public class NylocasPlugin extends Plugin
 	{
 		markCapeIfMatched(sourceName, matched);
 		boolean live = liveEvent();
-		String proofKey = live ? pluginKey() : "";
-		long proofPlayerId = live ? EventPlayer.playerId(boardClient.players(), localPlayerName()) : 0;
+		String pluginKey = live ? pluginKey() : "";
+		long playerId = live ? EventPlayer.playerId(boardClient.players(), localPlayerName()) : 0;
 		boolean uploadProofs = config.submitProofs() && live;
 		List<TileMatch.MatchedDrop> reserved = List.of();
 		if (uploadProofs)
 		{
 			reserved = reserveProofs(tiles, sourceName, matched.drops);
-			if (!canUpload(reserved, proofKey, proofPlayerId))
+			if (!canUpload(reserved, pluginKey, playerId))
 			{
 				reserved = List.of();
 				uploadProofs = false;
@@ -1166,8 +1166,8 @@ public class NylocasPlugin extends Plugin
 		{
 			chatOwnDrops(reported, false);
 		}
-		announceDrops(reported, live, proofPlayerId, proofKey);
-		captureProofs(matched.labels, sourceName, uploadProofs, reserved, reported, proofPlayerId, proofKey);
+		announceDrops(reported, live, playerId, pluginKey);
+		captureProofs(matched.labels, sourceName, uploadProofs, reserved, reported, playerId, pluginKey);
 	}
 
 	private Collection<ItemStack> lootItems(String sourceName, Collection<ItemStack> stacks)
@@ -1241,9 +1241,9 @@ public class NylocasPlugin extends Plugin
 		return config.connect() && !proofsStopped && !boardClient.beforeStart() && !boardClient.afterEnd();
 	}
 
-	private boolean canUpload(List<TileMatch.MatchedDrop> reserved, String proofKey, long proofPlayerId)
+	private boolean canUpload(List<TileMatch.MatchedDrop> reserved, String pluginKey, long playerId)
 	{
-		if (!proofKey.isEmpty() && proofPlayerId != 0)
+		if (!pluginKey.isEmpty() && playerId != 0)
 		{
 			return true;
 		}
@@ -1266,19 +1266,19 @@ public class NylocasPlugin extends Plugin
 		}
 	}
 
-	private void announceDrops(List<TileMatch.MatchedDrop> targets, boolean live, long playerId, String proofKey)
+	private void announceDrops(List<TileMatch.MatchedDrop> targets, boolean live, long playerId, String pluginKey)
 	{
-		if (!live || proofKey.isEmpty() || playerId == 0)
+		if (!live || pluginKey.isEmpty() || playerId == 0)
 		{
 			return;
 		}
 		for (TileMatch.MatchedDrop target : targets)
 		{
-			drops.announce(target, playerId, proofKey);
+			drops.announce(target, playerId, pluginKey);
 		}
 	}
 
-	private void captureProofs(List<String> labels, String sourceName, boolean uploadProofs, List<TileMatch.MatchedDrop> targets, List<TileMatch.MatchedDrop> discordTargets, long playerId, String proofKey)
+	private void captureProofs(List<String> labels, String sourceName, boolean uploadProofs, List<TileMatch.MatchedDrop> targets, List<TileMatch.MatchedDrop> discordTargets, long playerId, String pluginKey)
 	{
 		if (!liveEvent())
 		{
@@ -1294,7 +1294,7 @@ public class NylocasPlugin extends Plugin
 		{
 			discordTargets = List.of();
 		}
-		proofs.capture(this::pluginDirectory, boardClient.eventName(), labels, saveLocally, uploadProofs, targets, playerId, proofKey, completionCount(sourceName), discord, discordTargets);
+		proofs.capture(this::pluginDirectory, boardClient.eventName(), labels, saveLocally, uploadProofs, targets, playerId, pluginKey, completionCount(sourceName), discord, discordTargets);
 	}
 
 	private Filepath pluginDirectory() throws IOException
