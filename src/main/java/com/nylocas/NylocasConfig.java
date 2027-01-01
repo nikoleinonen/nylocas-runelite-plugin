@@ -48,7 +48,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = CONNECT,
 		name = "Connect to nylocas.com",
-		description = "Allow the client to communicate with the nylocas.com backend to retrieve information and submit proofs.<br><br>This must be enabled for anything to work.",
+		description = "Allow the client to communicate with the nylocas.com backend to retrieve event information.<br><br>This must be enabled for anything to work!",
 		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers. The server is the nylocas.com backend.",
 		position = 0,
 		section = eventSection
