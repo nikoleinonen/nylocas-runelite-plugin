@@ -574,19 +574,41 @@ final class EventPanel extends PluginPanel
 		{
 			cooldownTimer.stop();
 		}
-		cooldownTimer = new Timer(COOLDOWN_MS, event ->
-		{
-			cooldownUntil = 0;
-			updateSessionButton();
-		});
-		cooldownTimer.setRepeats(false);
+		cooldownTimer = new Timer(1_000, event -> updateCooldown());
+		cooldownTimer.setRepeats(true);
 		cooldownTimer.start();
 		updateSessionButton();
+	}
+
+	private void updateCooldown()
+	{
+		if (!coolingDown())
+		{
+			cooldownUntil = 0;
+			if (cooldownTimer != null)
+			{
+				cooldownTimer.stop();
+			}
+			updateSessionButton();
+			return;
+		}
+		updateSessionButton();
+		long remaining = cooldownUntil - System.currentTimeMillis();
+		if (remaining < 1_000 && cooldownTimer != null)
+		{
+			cooldownTimer.setDelay((int) Math.max(1, remaining));
+		}
 	}
 
 	private boolean coolingDown()
 	{
 		return System.currentTimeMillis() < cooldownUntil;
+	}
+
+	static String cooldownLabel(long remainingMs)
+	{
+		long seconds = Math.max(0, (remainingMs + 999) / 1_000);
+		return seconds + "s";
 	}
 
 	void notOnTeam()
@@ -2283,7 +2305,10 @@ final class EventPanel extends PluginPanel
 
 	private void updateSessionButton()
 	{
-		sessionButton.setText(connected ? "Disconnect" : "Connect");
+		boolean cooling = coolingDown();
+		String cooldownText = cooling ? cooldownLabel(cooldownUntil - System.currentTimeMillis()) : "";
+		sessionButton.setText(connected ? "Disconnect" : (cooling ? cooldownText : "Connect"));
+		reconnectButton.setText(cooling ? cooldownText : "Reconnect");
 		boolean showReconnect = connected;
 		if (showReconnect != (reconnectButton.getParent() != null))
 		{
@@ -2306,10 +2331,10 @@ final class EventPanel extends PluginPanel
 		if (showReconnect)
 		{
 			sessionButton.setEnabled(!busy);
-			reconnectButton.setEnabled(loggedIn && canConnect && !busy && !currentKey().isEmpty() && !coolingDown());
+			reconnectButton.setEnabled(loggedIn && canConnect && !busy && !currentKey().isEmpty() && !cooling);
 			return;
 		}
-		sessionButton.setEnabled(loggedIn && canConnect && !busy && !currentKey().isEmpty() && !coolingDown());
+		sessionButton.setEnabled(loggedIn && canConnect && !busy && !currentKey().isEmpty() && !cooling);
 	}
 
 	private enum Announce
