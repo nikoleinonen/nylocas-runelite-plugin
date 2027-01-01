@@ -48,7 +48,7 @@ public interface NylocasConfig extends Config
 
 	@ConfigSection(
 		name = "Notifications",
-		description = "Chat notifications. Team names, drops, tiles, and rejection reasons use the color settings in this section.",
+		description = "Chat notifications about what's happening during the event.",
 		position = 4,
 		closedByDefault = true
 	)
@@ -69,7 +69,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = CONNECT,
 		name = "Connect to nylocas.com",
-		description = "Allow the client to communicate with the nylocas.com backend to retrieve information and submit proofs. This must be enabled for anything to work.",
+		description = "Allow the client to communicate with the nylocas.com backend to retrieve information and submit proofs.<br><br>This must be enabled for anything to work.",
 		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers. The server is the nylocas.com backend.",
 		position = 0,
 		section = eventSection
@@ -132,7 +132,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "receiveRank",
 		name = "First place changes",
-		description = "Show a chat message when a team takes the lead, first place becomes a tie, or a team wins the event.",
+		description = "Show a chat message when a team takes the lead, first place becomes tied, or a team wins the event.",
 		position = 0,
 		section = notificationsSection
 	)
@@ -144,7 +144,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "eventDrop",
 		name = "Own team drops",
-		description = "Show a chat message when you receive a drop for an event tile, and when a teammate receives one.",
+		description = "Show a chat message when you or a teammate receive a drop for an event tile.",
 		position = 1,
 		section = notificationsSection
 	)
@@ -216,7 +216,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "dropColor",
 		name = "Drop color",
-		description = "Accent for the drop in chat notifications. The rest of the line stays the normal chat color.",
+		description = "Accent color for drops in chat notifications.",
 		position = 7,
 		section = notificationsSection
 	)
@@ -228,7 +228,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "tileColor",
 		name = "Tile color",
-		description = "Accent for the tile in chat notifications. The rest of the line stays the normal chat color.",
+		description = "Accent color for tile names in chat notifications.",
 		position = 8,
 		section = notificationsSection
 	)
@@ -240,7 +240,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "rejectionColor",
 		name = "Rejection color",
-		description = "Accent for the rejection reason in chat notifications. The rest of the line stays the normal chat color.",
+		description = "Accent color for rejection reasons in chat notifications.",
 		position = 9,
 		section = notificationsSection
 	)
@@ -252,7 +252,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "ownTeamColor",
 		name = "Own team color",
-		description = "Accent for your team, and for the leader when your team is in front. The rest of the line stays the normal chat color.",
+		description = "Accent color for your team name in chat notifications.",
 		position = 10,
 		section = notificationsSection
 	)
@@ -264,7 +264,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "enemyTeamColor",
 		name = "Enemy team color",
-		description = "Accent for an opponent, and for the leader when another team is in front. The rest of the line stays the normal chat color.",
+		description = "Accent color for enemy team names in chat notifications.",
 		position = 11,
 		section = notificationsSection
 	)
