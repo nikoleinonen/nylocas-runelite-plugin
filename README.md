@@ -20,6 +20,8 @@ The top of the panel shows a team dropdown. It starts on your team. Under that, 
 
 Tiles your team have finished are green. Tiles that are partially completed are yellow. Click a tile to see its name and point value, the items, and how many are approved. Free tiles show the name only. Hover an item to see the sources it is allowed from, who got each approved drop, and who submitted each pending drop. Repeat drops from the same player are grouped. A yellow **pending** count is a proof the organizer has not reviewed yet.
 
+While the board is hidden, each cell shows `?` and the panel counts down to the reveal, in the form `Board revealed in:` then `10d 10h 18m 22s`.
+
 ## Settings
 
 Settings are grouped into five sections. Everything is off by default.

@@ -6,6 +6,7 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -16,6 +17,8 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -97,6 +100,7 @@ final class EventPanel extends PluginPanel
 	private final JPanel noticePanel = new JPanel(new GridBagLayout());
 	private boolean noticeShown;
 	private String noticeMessage = "";
+	private boolean hintShown;
 	private final JLabel points = new JLabel();
 	private final JLabel rank = new JLabel();
 	private final JPanel place = new JPanel(new BorderLayout(8, 0));
@@ -109,6 +113,9 @@ final class EventPanel extends PluginPanel
 	private int boardRows;
 	private int boardCols;
 	private boolean boardConcealed;
+	private Instant boardRevealAt;
+	private JLabel revealTime;
+	private Timer revealTimer;
 	private int openRow;
 	private int rowTicket;
 	private boolean refreshingRow;
@@ -200,12 +207,24 @@ final class EventPanel extends PluginPanel
 		detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
 		detail.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		detail.setBorder(new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
+		detail.addComponentListener(new ComponentAdapter()
+		{
+			@Override
+			public void componentResized(ComponentEvent event)
+			{
+				if (hintShown)
+				{
+					fitHint();
+				}
+			}
+		});
 		add(detail);
 
 		notice.setForeground(ColorScheme.TEXT_COLOR);
 		notice.setHorizontalAlignment(JLabel.CENTER);
 		noticePanel.setOpaque(false);
 		noticePanel.setVisible(false);
+		noticePanel.setPreferredSize(new Dimension(0, 0));
 		GridBagConstraints noticeConstraints = new GridBagConstraints();
 		noticeConstraints.anchor = GridBagConstraints.CENTER;
 		noticePanel.add(notice, noticeConstraints);
@@ -218,6 +237,10 @@ final class EventPanel extends PluginPanel
 				if (noticeShown)
 				{
 					fitNotice();
+				}
+				if (hintShown)
+				{
+					fitHint();
 				}
 			}
 		});
@@ -541,6 +564,7 @@ final class EventPanel extends PluginPanel
 		{
 			cooldownTimer.stop();
 		}
+		stopRevealTimer();
 	}
 
 	private void startCooldown()
@@ -649,7 +673,7 @@ final class EventPanel extends PluginPanel
 		noticeShown = false;
 		noticeMessage = "";
 		noticePanel.setVisible(false);
-		noticePanel.setPreferredSize(null);
+		noticePanel.setPreferredSize(new Dimension(0, 0));
 		statusRow.setPreferredSize(null);
 		gridHost.setPreferredSize(null);
 		detail.setPreferredSize(null);
@@ -716,6 +740,7 @@ final class EventPanel extends PluginPanel
 			boardCols = board.cols;
 			openRow = viewedOpenRow(board);
 			boardConcealed = true;
+			boardRevealAt = EventTime.parse(board.boardVisibleAt);
 			selectedCell = null;
 			paintGrid();
 			showViewedTeam(board);
@@ -736,6 +761,8 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		boardConcealed = false;
+		boardRevealAt = null;
+		stopRevealTimer();
 		plugin.scheduleBoardReveal(null);
 		plugin.scheduleStartRefresh(board);
 		fillKnownTiles(viewedTeamId);
@@ -839,7 +866,7 @@ final class EventPanel extends PluginPanel
 			}
 		}
 		gridHost.add(grid);
-		detail.add(wrappingLabel("Select a tile", false));
+		showBoardHint();
 		gridHost.revalidate();
 		gridHost.repaint();
 		detail.revalidate();
@@ -945,6 +972,130 @@ final class EventPanel extends PluginPanel
 		return cell;
 	}
 
+	private void showBoardHint()
+	{
+		hintShown = true;
+		revealTime = null;
+		stopRevealTimer();
+		detail.removeAll();
+		detail.setLayout(new GridBagLayout());
+		JPanel body = new JPanel();
+		body.setOpaque(false);
+		body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+		if (boardConcealed)
+		{
+			body.add(centeredLabel("Board revealed in", true));
+			revealTime = centeredLabel(boardRevealCountdown(boardRevealAt, Instant.now()), false);
+			body.add(revealTime);
+			startRevealTimer();
+		}
+		else
+		{
+			body.add(centeredLabel("Select a tile", true));
+		}
+		GridBagConstraints constraints = new GridBagConstraints();
+		constraints.anchor = GridBagConstraints.CENTER;
+		detail.add(body, constraints);
+		fitHint();
+	}
+
+	private void showTileDetails()
+	{
+		hintShown = false;
+		detail.setPreferredSize(null);
+		detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
+	}
+
+	private void fitHint()
+	{
+		if (!hintShown || noticeShown)
+		{
+			return;
+		}
+		int view = getScrollPane().getViewport().getHeight();
+		if (view <= 0)
+		{
+			return;
+		}
+		int top = detail.getY();
+		if (top <= 0)
+		{
+			int vgap = getLayout() instanceof GridLayout ? ((GridLayout) getLayout()).getVgap() : 0;
+			top = getInsets().top + statusRow.getPreferredSize().height + gridHost.getPreferredSize().height + vgap * 2;
+		}
+		int content = detail.getInsets().top + detail.getInsets().bottom;
+		for (Component child : detail.getComponents())
+		{
+			content += child.getPreferredSize().height;
+		}
+		int remaining = view - top - heightAfter(detail) - getInsets().bottom;
+		int inner = Math.max(content, remaining);
+		Dimension next = new Dimension(PluginPanel.PANEL_WIDTH, inner);
+		if (next.equals(detail.getPreferredSize()))
+		{
+			return;
+		}
+		detail.setPreferredSize(next);
+		revalidate();
+	}
+
+	private int heightAfter(Component start)
+	{
+		int extra = 0;
+		boolean seen = false;
+		int vgap = getLayout() instanceof GridLayout ? ((GridLayout) getLayout()).getVgap() : 0;
+		for (Component child : getComponents())
+		{
+			if (seen)
+			{
+				extra += vgap + child.getPreferredSize().height;
+			}
+			if (child == start)
+			{
+				seen = true;
+			}
+		}
+		return extra;
+	}
+
+	private void startRevealTimer()
+	{
+		if (revealTimer != null)
+		{
+			revealTimer.stop();
+		}
+		revealTimer = new Timer(1_000, event -> updateRevealCountdown());
+		revealTimer.start();
+	}
+
+	private void stopRevealTimer()
+	{
+		if (revealTimer != null)
+		{
+			revealTimer.stop();
+		}
+	}
+
+	private void updateRevealCountdown()
+	{
+		if (stopped || !boardConcealed || revealTime == null)
+		{
+			stopRevealTimer();
+			return;
+		}
+		revealTime.setText(centeredHtml(boardRevealCountdown(boardRevealAt, Instant.now()), false));
+	}
+
+	static String boardRevealCountdown(Instant visibleAt, Instant now)
+	{
+		if (visibleAt == null || now == null)
+		{
+			return "";
+		}
+		long seconds = Math.max(0, Duration.between(now, visibleAt).getSeconds());
+		return EventOverlay.countdown(seconds);
+	}
+
 	private JPanel questionCell()
 	{
 		JPanel cell = new JPanel(new GridBagLayout());
@@ -991,6 +1142,7 @@ final class EventPanel extends PluginPanel
 		selectedCell = cell;
 		cell.setBorder(SELECTED_BORDER);
 		EventTile tile = cells.get(cell);
+		showTileDetails();
 		detail.removeAll();
 		if (tile == null)
 		{
@@ -1026,6 +1178,13 @@ final class EventPanel extends PluginPanel
 		knownTiles.clear();
 		boardRows = 0;
 		boardCols = 0;
+		boardConcealed = false;
+		boardRevealAt = null;
+		revealTime = null;
+		hintShown = false;
+		stopRevealTimer();
+		detail.setPreferredSize(null);
+		detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
 		openRow = 0;
 		refreshingRow = false;
 		itemNames = Map.of();
@@ -1375,8 +1534,7 @@ final class EventPanel extends PluginPanel
 		JPanel row = new FitWidth(new BorderLayout(8, 0));
 		row.setOpaque(false);
 		String pointsText = tilePointsLabel(tile);
-		int titleWidth = pointsText.isEmpty() ? TEXT_WIDTH : TEXT_WIDTH - 36;
-		row.add(wrappingLabel(TileText.tileTitle(tile), true, titleWidth), BorderLayout.CENTER);
+		row.add(new EllipsisLabel(TileText.tileTitle(tile), true), BorderLayout.CENTER);
 		if (!pointsText.isEmpty())
 		{
 			JLabel points = new JLabel("<html><nobr><b>" + escape(pointsText) + "</b></nobr></html>");
@@ -1787,7 +1945,74 @@ final class EventPanel extends PluginPanel
 		}
 	}
 
-	private static final class ShrinkLabel extends JLabel
+	static String ellipsize(String text, FontMetrics metrics, int width)
+	{
+		if (text == null || text.isEmpty())
+		{
+			return "";
+		}
+		if (metrics == null || width <= 0 || metrics.stringWidth(text) <= width)
+		{
+			return text;
+		}
+		String ellipsis = "...";
+		int ellipsisWidth = metrics.stringWidth(ellipsis);
+		if (ellipsisWidth >= width)
+		{
+			return ellipsis;
+		}
+		int low = 0;
+		int high = text.length();
+		while (low < high)
+		{
+			int mid = (low + high + 1) / 2;
+			if (metrics.stringWidth(text.substring(0, mid) + ellipsis) <= width)
+			{
+				low = mid;
+			}
+			else
+			{
+				high = mid - 1;
+			}
+		}
+		return text.substring(0, low) + ellipsis;
+	}
+
+	private static final class EllipsisLabel extends ShrinkLabel
+	{
+		private final String full;
+
+		private EllipsisLabel(String text, boolean heading)
+		{
+			super(text == null ? "" : text);
+			this.full = text == null ? "" : text;
+			if (heading)
+			{
+				setFont(getFont().deriveFont(Font.BOLD));
+			}
+			addComponentListener(new ComponentAdapter()
+			{
+				@Override
+				public void componentResized(ComponentEvent event)
+				{
+					fit();
+				}
+			});
+		}
+
+		private void fit()
+		{
+			int width = getWidth() - getInsets().left - getInsets().right;
+			String shown = ellipsize(full, getFontMetrics(getFont()), width);
+			if (!shown.equals(getText()))
+			{
+				setText(shown);
+			}
+			setToolTipText(shown.equals(full) ? null : full);
+		}
+	}
+
+	private static class ShrinkLabel extends JLabel
 	{
 		private ShrinkLabel(String text)
 		{
@@ -1873,14 +2098,42 @@ final class EventPanel extends PluginPanel
 
 	private static JLabel wrappingLabel(String text, boolean heading, int width)
 	{
+		JLabel label = new JLabel(wrappingHtml(text, heading, width));
+		label.setAlignmentX(LEFT_ALIGNMENT);
+		return label;
+	}
+
+	private static String wrappingHtml(String text, boolean heading)
+	{
+		return wrappingHtml(text, heading, TEXT_WIDTH);
+	}
+
+	private static String wrappingHtml(String text, boolean heading, int width)
+	{
 		String body = escape(text);
 		if (heading)
 		{
 			body = "<b>" + body + "</b>";
 		}
-		JLabel label = new JLabel("<html><body style='width: " + width + "px'>" + body + "</body></html>");
-		label.setAlignmentX(LEFT_ALIGNMENT);
+		return "<html><body style='width: " + width + "px'>" + body + "</body></html>";
+	}
+
+	private static JLabel centeredLabel(String text, boolean heading)
+	{
+		JLabel label = new JLabel(centeredHtml(text, heading));
+		label.setAlignmentX(CENTER_ALIGNMENT);
+		label.setHorizontalAlignment(JLabel.CENTER);
 		return label;
+	}
+
+	private static String centeredHtml(String text, boolean heading)
+	{
+		String body = escape(text);
+		if (heading)
+		{
+			body = "<b>" + body + "</b>";
+		}
+		return "<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + body + "</body></html>";
 	}
 
 	private static String escape(String text)
