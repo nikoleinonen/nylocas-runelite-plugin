@@ -881,7 +881,7 @@ public class NylocasPlugin extends Plugin
 		EventPanel current = panel;
 		if (current != null)
 		{
-			current.socketFinished();
+			current.markDisconnected();
 		}
 	}
 

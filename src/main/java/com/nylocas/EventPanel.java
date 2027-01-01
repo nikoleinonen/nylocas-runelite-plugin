@@ -2612,7 +2612,7 @@ final class EventPanel extends PluginPanel
 		return true;
 	}
 
-	void socketFinished()
+	void markDisconnected()
 	{
 		if (stopped || !connected)
 		{
