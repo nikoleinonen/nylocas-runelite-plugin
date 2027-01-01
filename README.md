@@ -8,7 +8,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 - See a team's board, that team's place, and what each tile still needs. The team name at the top of the panel is a dropdown, so you can switch boards.
 - Get a screenshot when a drop matches an open tile, save it on your computer, and send it in as proof.
-- Post that same screenshot to the event's Discord channel, if the organizer set one up.
+- With **Auto submit** on, post that same screenshot to the event's Discord channel, if the organizer set one up.
 - Show the event code and the current UTC time on the game screen, so a proof image has both in it.
 - Get a chat message for your own drops, teammate drops, approvals, rejections, and first-place changes.
 
@@ -52,9 +52,8 @@ It is recommended to take your own screenshot as a backup, unless you're confide
 
 | Setting                          | What it does                                                                                                                                                                                                                                                              |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auto submit**                  | Sends a screenshot of the game as proof while the event is running. A matching drop before the start, or after the end, is not uploaded. The organizer approves or rejects it on the website.                                                                             |
+| **Auto submit**                  | Sends a screenshot of the game as proof while the event is running. A matching drop before the start, or after the end, is not uploaded. The organizer approves or rejects it on the website. If the organizer has set a Discord webhook, the same screenshot is also sent there. RuneLite warns that this sends your IP address to Discord. |
 | **Save locally**                 | Saves that screenshot on your computer while the event is running, in a folder named after the event. A matching drop before the start, or after the end, is not saved. This stays on your machine.                                                                       |
-| **Send drop to Discord**         | When you get a drop while the event is running, it takes a screenshot of the game and sends it to the Discord webhook that the organizer has set. A matching drop before the start, or after the end, is not sent.                                                        |
 
 The plugin opens game chat and hides private messages for the screenshot.
 

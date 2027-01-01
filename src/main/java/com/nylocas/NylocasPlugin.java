@@ -1054,7 +1054,7 @@ public class NylocasPlugin extends Plugin
 
 	private ProofCapture.DiscordNotice discordNotice()
 	{
-		if (!config.sendDiscord())
+		if (!config.submitProofs())
 		{
 			return null;
 		}

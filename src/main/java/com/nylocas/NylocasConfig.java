@@ -107,7 +107,8 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "submitProofs",
 		name = "Auto submit",
-		description = "Automatically send a screenshot of your client whenever you receive a drop for an event tile.",
+		description = "Automatically send a screenshot of your client whenever you receive a drop for an event tile.<br><br>If the organizer has set a Discord webhook, the screenshot is also sent there.",
+		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers. The screenshot is sent to the nylocas.com backend and to Discord if the event organizer has configured a Discord webhook.",
 		position = 0,
 		section = submissionsSection
 	)
@@ -124,19 +125,6 @@ public interface NylocasConfig extends Config
 		section = submissionsSection
 	)
 	default boolean saveProofs()
-	{
-		return false;
-	}
-
-	@ConfigItem(
-		keyName = "sendDiscord",
-		name = "Send drop to Discord",
-		description = "Send a screenshot to the event's Discord webhook while the event is running. Nothing is sent if the organizer has not set a Discord webhook.",
-		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers. The screenshot is sent to Discord.",
-		position = 2,
-		section = submissionsSection
-	)
-	default boolean sendDiscord()
 	{
 		return false;
 	}
