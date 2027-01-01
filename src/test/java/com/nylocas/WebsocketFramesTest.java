@@ -16,7 +16,7 @@ public class WebsocketFramesTest
 		NylocasConfig config = new NylocasConfig()
 		{
 			@Override
-			public boolean ownTeamApprovals()
+			public boolean ownTeamNotifications()
 			{
 				return true;
 			}
@@ -74,7 +74,7 @@ public class WebsocketFramesTest
 		frames(new NylocasConfig()
 		{
 			@Override
-			public boolean enemyEventDrop()
+			public boolean enemyTeamNotifications()
 			{
 				return true;
 			}
@@ -106,7 +106,7 @@ public class WebsocketFramesTest
 		NylocasConfig config = new NylocasConfig()
 		{
 			@Override
-			public boolean enemyTeamApprovals()
+			public boolean enemyTeamNotifications()
 			{
 				return true;
 			}
@@ -119,6 +119,51 @@ public class WebsocketFramesTest
 		frames(config, lines, id -> false).onFrame(frame);
 		assertEquals(
 			List.of(NotificationText.approved(NotificationText.APPROVED, "Red", "", config.enemyTeamColor(), config.tileColor())),
+			lines);
+	}
+
+	@Test
+	public void ownRejectionChatsWhenEnabled()
+	{
+		List<String> lines = new ArrayList<>();
+		NylocasConfig config = new NylocasConfig()
+		{
+			@Override
+			public boolean ownTeamNotifications()
+			{
+				return true;
+			}
+		};
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "progress";
+		frame.action = "reject";
+		frame.tileId = 4;
+		frames(config, lines, id -> false).onFrame(frame);
+		assertEquals(
+			List.of(NotificationText.rejected(NotificationText.REJECTED, "", "", "", config.ownTeamColor(), config.tileColor(), config.rejectionColor())),
+			lines);
+	}
+
+	@Test
+	public void enemyRejectionChatsWhenEnabled()
+	{
+		List<String> lines = new ArrayList<>();
+		NylocasConfig config = new NylocasConfig()
+		{
+			@Override
+			public boolean enemyTeamNotifications()
+			{
+				return true;
+			}
+		};
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "progress";
+		frame.action = "reject";
+		frame.teamName = "Red";
+		frame.tileId = 4;
+		frames(config, lines, id -> false).onFrame(frame);
+		assertEquals(
+			List.of(NotificationText.rejected(NotificationText.REJECTED, "Red", "", "", config.enemyTeamColor(), config.tileColor(), config.rejectionColor())),
 			lines);
 	}
 

@@ -10,7 +10,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 - Get a screenshot when a drop matches an open tile, save it on your computer, and send it in as proof.
 - With **Auto submit** on, post that same screenshot to the event's Discord channel, if the organizer set one up.
 - Show the event code and the current UTC time on the game screen during the event, so a proof image has both in it.
-- Get a chat message for your own drops, teammate drops, approvals, rejections, and first-place changes.
+- Get a chat message for own team notifications, enemy team notifications, and first-place changes.
 
 ## The board
 
@@ -77,19 +77,15 @@ Your own drop is announced once the event has started and the board is loaded. W
 
 ![Notification settings](https://i.imgur.com/z2WZO4g.png)
 
-| Setting                   | What it does                                                                                              |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **First place changes**   | A team takes the lead, first place becomes a tie, or a team wins.                                         |
-| **Own team drops**        | You or a teammate receive a drop for an event tile. If yours was sent in automatically, the line says so. |
-| **Own team approvals**    | One of your team's proofs is approved. If that finishes the tile, the message says so.                    |
-| **Own team rejections**   | One of your team's proofs is rejected or deleted. A rejection can include the organizer's reason.         |
-| **Enemy team drops**      | Another team receives a drop for an event tile.                                                           |
-| **Enemy team approvals**  | Another team's proof is approved.                                                                         |
-| **Enemy team rejections** | Another team's proof is rejected or deleted.                                                              |
-| **Drop color**            | Color of the item name.                                                                                   |
-| **Tile color**            | Color of the tile name.                                                                                   |
-| **Rejection color**       | Color of the rejection reason.                                                                            |
-| **Own team color**        | Color of your team, and of the leader when your team is in front.                                         |
-| **Enemy team color**      | Color of another team, and of the leader when another team is in front.                                   |
+| Setting                      | What it does                                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **First place changes**      | A team takes the lead, first place becomes a tie, or a team wins.                                                                     |
+| **Own team notifications**   | You or a teammate receive a drop, one of your team's proofs is approved, or one of your team's proofs is rejected or deleted.         |
+| **Enemy team notifications** | Another team receives a drop, another team's proof is approved, or another team's proof is rejected or deleted.                       |
+| **Drop color**               | Color of the item name.                                                                                                               |
+| **Tile color**               | Color of the tile name.                                                                                                               |
+| **Rejection color**          | Color of the rejection reason.                                                                                                        |
+| **Own team color**           | Color of your team, and of the leader when your team is in front.                                                                     |
+| **Enemy team color**         | Color of another team, and of the leader when another team is in front.                                                               |
 
 ![A drop notice in game chat](https://i.imgur.com/gol9eCF.png)

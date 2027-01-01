@@ -13,9 +13,8 @@ public interface NylocasConfig extends Config
 	String GROUP = "nylocas-clan-events";
 	String CONNECT = "connect";
 	String PLUGIN_KEY = "pluginKey";
-	String RECEIVE_ENEMY = "receiveEnemy";
-	String RECEIVE_ENEMY_REJECTIONS = "receiveEnemyRejections";
-	String ENEMY_EVENT_DROP = "enemyEventDrop";
+	String OWN_TEAM_NOTIFICATIONS = "ownTeamNotifications";
+	String ENEMY_TEAM_NOTIFICATIONS = "enemyTeamNotifications";
 
 	@ConfigSection(
 		name = "Event",
@@ -122,73 +121,25 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "eventDrop",
-		name = "Own team drops",
-		description = "Show a chat message when you or a teammate receive a drop for an event tile.",
+		keyName = OWN_TEAM_NOTIFICATIONS,
+		name = "Own team notifications",
+		description = "Show a chat message when you or a teammate receive a drop, when your team's submission is approved, or when it is rejected or deleted.",
 		position = 1,
 		section = notificationsSection
 	)
-	default boolean eventDrop()
+	default boolean ownTeamNotifications()
 	{
 		return false;
 	}
 
 	@ConfigItem(
-		keyName = "receiveOwn",
-		name = "Own team approvals",
-		description = "Show a chat message when your team's submission is approved.",
+		keyName = ENEMY_TEAM_NOTIFICATIONS,
+		name = "Enemy team notifications",
+		description = "Show a chat message when an enemy team receives a drop, when their submission is approved, or when it is rejected or deleted.",
 		position = 2,
 		section = notificationsSection
 	)
-	default boolean ownTeamApprovals()
-	{
-		return false;
-	}
-
-	@ConfigItem(
-		keyName = "receiveOwnRejections",
-		name = "Own team rejections",
-		description = "Show a chat message when your team's submission is rejected or deleted.",
-		position = 3,
-		section = notificationsSection
-	)
-	default boolean receiveOwnRejections()
-	{
-		return false;
-	}
-
-	@ConfigItem(
-		keyName = ENEMY_EVENT_DROP,
-		name = "Enemy team drops",
-		description = "Show a chat message when an enemy team receives a drop for an event tile.",
-		position = 4,
-		section = notificationsSection
-	)
-	default boolean enemyEventDrop()
-	{
-		return false;
-	}
-
-	@ConfigItem(
-		keyName = RECEIVE_ENEMY,
-		name = "Enemy team approvals",
-		description = "Show a chat message when an enemy team's submission is approved.",
-		position = 5,
-		section = notificationsSection
-	)
-	default boolean enemyTeamApprovals()
-	{
-		return false;
-	}
-
-	@ConfigItem(
-		keyName = RECEIVE_ENEMY_REJECTIONS,
-		name = "Enemy team rejections",
-		description = "Show a chat message when an enemy team's submission is rejected or deleted.",
-		position = 6,
-		section = notificationsSection
-	)
-	default boolean receiveEnemyRejections()
+	default boolean enemyTeamNotifications()
 	{
 		return false;
 	}
@@ -197,7 +148,7 @@ public interface NylocasConfig extends Config
 		keyName = "dropColor",
 		name = "Drop color",
 		description = "Accent color for drops in chat notifications.",
-		position = 7,
+		position = 3,
 		section = notificationsSection
 	)
 	default Color dropColor()
@@ -209,7 +160,7 @@ public interface NylocasConfig extends Config
 		keyName = "tileColor",
 		name = "Tile color",
 		description = "Accent color for tile names in chat notifications.",
-		position = 8,
+		position = 4,
 		section = notificationsSection
 	)
 	default Color tileColor()
@@ -221,7 +172,7 @@ public interface NylocasConfig extends Config
 		keyName = "rejectionColor",
 		name = "Rejection color",
 		description = "Accent color for rejection reasons in chat notifications.",
-		position = 9,
+		position = 5,
 		section = notificationsSection
 	)
 	default Color rejectionColor()
@@ -233,7 +184,7 @@ public interface NylocasConfig extends Config
 		keyName = "ownTeamColor",
 		name = "Own team color",
 		description = "Accent color for your team name in chat notifications.",
-		position = 10,
+		position = 6,
 		section = notificationsSection
 	)
 	default Color ownTeamColor()
@@ -245,7 +196,7 @@ public interface NylocasConfig extends Config
 		keyName = "enemyTeamColor",
 		name = "Enemy team color",
 		description = "Accent color for enemy team names in chat notifications.",
-		position = 11,
+		position = 7,
 		section = notificationsSection
 	)
 	default Color enemyTeamColor()

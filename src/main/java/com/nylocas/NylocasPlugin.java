@@ -123,6 +123,7 @@ public class NylocasPlugin extends Plugin
 	protected void startUp() throws Exception
 	{
 		running = true;
+		migrateTeamNotifications();
 		loginScreen = client.getGameState() == GameState.LOGIN_SCREEN;
 		boardClient = new EventBoardClient(okHttpClient, gson, clientThread, itemManager, this::localPlayerName);
 		if (drops == null)
@@ -200,6 +201,51 @@ public class NylocasPlugin extends Plugin
 			navButton = null;
 		}
 		log.debug("Nylocas stopped");
+	}
+
+	private void migrateTeamNotifications()
+	{
+		migrateTeamNotifications(
+			NylocasConfig.OWN_TEAM_NOTIFICATIONS,
+			"eventDrop",
+			"receiveOwn",
+			"receiveOwnRejections");
+		migrateTeamNotifications(
+			NylocasConfig.ENEMY_TEAM_NOTIFICATIONS,
+			"enemyEventDrop",
+			"receiveEnemy",
+			"receiveEnemyRejections");
+	}
+
+	private void migrateTeamNotifications(String newKey, String... oldKeys)
+	{
+		boolean enable = false;
+		boolean foundOld = false;
+		for (String oldKey : oldKeys)
+		{
+			String value = configManager.getConfiguration(NylocasConfig.GROUP, oldKey);
+			if (value == null)
+			{
+				continue;
+			}
+			foundOld = true;
+			if (Boolean.parseBoolean(value))
+			{
+				enable = true;
+			}
+		}
+		if (!foundOld)
+		{
+			return;
+		}
+		if (enable && configManager.getConfiguration(NylocasConfig.GROUP, newKey) == null)
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, newKey, true);
+		}
+		for (String oldKey : oldKeys)
+		{
+			configManager.unsetConfiguration(NylocasConfig.GROUP, oldKey);
+		}
 	}
 
 	String pluginKey()
@@ -956,7 +1002,7 @@ public class NylocasPlugin extends Plugin
 
 	private void chatOwnDrops(List<TileMatch.ProofTarget> targets, boolean submitted)
 	{
-		if (boardClient.beforeStart() || !config.eventDrop())
+		if (boardClient.beforeStart() || !config.ownTeamNotifications())
 		{
 			return;
 		}

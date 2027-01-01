@@ -46,11 +46,11 @@ final class WebsocketFrames
 			}
 			String team = frame.teamName == null ? "" : frame.teamName;
 			boolean own = ownTeam(frame.teamId, team);
-			if (own && !config.eventDrop())
+			if (own && !config.ownTeamNotifications())
 			{
 				return;
 			}
-			if (!own && !config.enemyEventDrop())
+			if (!own && !config.enemyTeamNotifications())
 			{
 				return;
 			}
@@ -92,7 +92,7 @@ final class WebsocketFrames
 		boolean own = ownTeam(frame.teamId, frame.teamName);
 		if (frame.approval)
 		{
-			if (own && config.ownTeamApprovals() || !own && config.enemyTeamApprovals())
+			if (own && config.ownTeamNotifications() || !own && config.enemyTeamNotifications())
 			{
 				String team = own ? teamName() : (frame.teamName == null ? "" : frame.teamName);
 				chat.accept(NotificationText.approved(approvalTemplate(complete), team, tileTitle(frame), accentColor(own), config.tileColor()));
@@ -100,7 +100,7 @@ final class WebsocketFrames
 		}
 		else if ("reject".equals(frame.action) || "delete".equals(frame.action))
 		{
-			if (own && config.receiveOwnRejections() || !own && config.receiveEnemyRejections())
+			if (own && config.ownTeamNotifications() || !own && config.enemyTeamNotifications())
 			{
 				chatReview(frame, own);
 			}
