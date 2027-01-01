@@ -24,7 +24,7 @@ public interface NylocasConfig extends Config
 
 	@ConfigSection(
 		name = "Event",
-		description = "Backend connection and the event key.",
+		description = "Backend connection and the plugin key.",
 		position = 0
 	)
 	String eventSection = "event";
