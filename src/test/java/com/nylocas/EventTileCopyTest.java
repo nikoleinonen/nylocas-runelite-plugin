@@ -27,6 +27,7 @@ public class EventTileCopyTest
 		fetched.imageFit = "tile";
 		fetched.iconCount = 3;
 		fetched.need = 1;
+		fetched.points = 72.0;
 		fetched.items = List.of(item);
 
 		List<EventTile> loot = EventBoardClient.copyTiles(List.of(fetched));
@@ -46,6 +47,7 @@ public class EventTileCopyTest
 		assertEquals("tile", loot.get(0).imageFit);
 		assertEquals(Integer.valueOf(3), loot.get(0).iconCount);
 		assertEquals(1, loot.get(0).need);
+		assertEquals(Double.valueOf(72), loot.get(0).points);
 		assertEquals(List.of(4207), reserved.runeliteIds);
 	}
 }

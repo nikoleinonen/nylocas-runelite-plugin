@@ -996,7 +996,7 @@ final class EventPanel extends PluginPanel
 			detail.repaint();
 			return;
 		}
-		detail.add(wrappingLabel(TileText.tileTitle(tile), true));
+		detail.add(titleRow(tile));
 		detail.add(statusLine(tile));
 		if (tile.items != null)
 		{
@@ -1359,6 +1359,33 @@ final class EventPanel extends PluginPanel
 		return Math.round(current) + "/" + Math.round(max);
 	}
 
+	static String tilePointsLabel(EventTile tile)
+	{
+		if (tile == null || tile.points == null || tile.items == null || tile.items.isEmpty())
+		{
+			return "";
+		}
+		return Long.toString(Math.round(tile.points));
+	}
+
+	private static JPanel titleRow(EventTile tile)
+	{
+		JPanel row = new FitWidth(new BorderLayout(8, 0));
+		row.setOpaque(false);
+		String pointsText = tilePointsLabel(tile);
+		int titleWidth = pointsText.isEmpty() ? TEXT_WIDTH : TEXT_WIDTH - 36;
+		row.add(wrappingLabel(TileText.tileTitle(tile), true, titleWidth), BorderLayout.CENTER);
+		if (!pointsText.isEmpty())
+		{
+			JLabel points = new JLabel("<html><nobr><b>" + escape(pointsText) + "</b></nobr></html>");
+			points.setForeground(ColorScheme.TEXT_COLOR);
+			points.setHorizontalAlignment(JLabel.RIGHT);
+			points.setVerticalAlignment(JLabel.TOP);
+			row.add(points, BorderLayout.EAST);
+		}
+		return row;
+	}
+
 	static Color rankColor(String place)
 	{
 		if ("WINNER".equals(place) || "1st".equals(place))
@@ -1563,13 +1590,6 @@ final class EventPanel extends PluginPanel
 		JPanel row = new FitWidth(new BorderLayout(8, 0));
 		row.setOpaque(false);
 		row.add(statusLabel(tile), BorderLayout.CENTER);
-		String requirement = TileText.requirement(tile);
-		if (!requirement.isEmpty())
-		{
-			JLabel label = new JLabel(requirement);
-			label.setHorizontalAlignment(JLabel.RIGHT);
-			row.add(label, BorderLayout.EAST);
-		}
 		return row;
 	}
 
@@ -1583,6 +1603,11 @@ final class EventPanel extends PluginPanel
 		}
 		JLabel label = new ShrinkLabel("<html><nobr>" + html + "</nobr></html>");
 		label.setVerticalAlignment(JLabel.CENTER);
+		String requirement = TileText.requirement(tile);
+		if (!requirement.isEmpty())
+		{
+			label.setToolTipText(requirement);
+		}
 		return label;
 	}
 

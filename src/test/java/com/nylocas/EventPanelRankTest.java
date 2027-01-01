@@ -1,6 +1,7 @@
 package com.nylocas;
 
 import java.awt.Color;
+import java.util.List;
 import net.runelite.client.ui.ColorScheme;
 import org.junit.Test;
 
@@ -25,6 +26,30 @@ public class EventPanelRankTest
 		assertEquals("71/1000", EventPanel.pointsLabel(70.5, 1000.0));
 		assertEquals("", EventPanel.pointsLabel(null, 1000.0));
 		assertEquals("", EventPanel.pointsLabel(70.0, null));
+	}
+
+	@Test
+	public void tilePointsLabel()
+	{
+		EventTile filled = new EventTile();
+		filled.points = 72.4;
+		filled.items = List.of(new EventItem());
+		assertEquals("72", EventPanel.tilePointsLabel(filled));
+
+		EventTile rounded = new EventTile();
+		rounded.points = 72.5;
+		rounded.items = List.of(new EventItem());
+		assertEquals("73", EventPanel.tilePointsLabel(rounded));
+
+		EventTile empty = new EventTile();
+		empty.points = 0.0;
+		empty.items = List.of();
+		assertEquals("", EventPanel.tilePointsLabel(empty));
+
+		EventTile missing = new EventTile();
+		missing.items = List.of(new EventItem());
+		assertEquals("", EventPanel.tilePointsLabel(missing));
+		assertEquals("", EventPanel.tilePointsLabel(null));
 	}
 
 	@Test

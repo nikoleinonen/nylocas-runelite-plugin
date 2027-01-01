@@ -1100,6 +1100,7 @@ final class EventBoardClient
 		copy.partial = tile.partial;
 		copy.need = tile.need;
 		copy.pool = tile.pool;
+		copy.points = tile.points;
 		if (tile.items == null)
 		{
 			return copy;

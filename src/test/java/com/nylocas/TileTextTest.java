@@ -31,7 +31,7 @@ public class TileTextTest
 		EventItem armour = item("crystal_armour_seed", 1, 0, 1, "The Gauntlet");
 		EventTile both = tile(2, false, weapon, armour);
 
-		assertEquals("All", TileText.requirement(both));
+		assertEquals("Complete every goal below.", TileText.requirement(both));
 		assertEquals("1/2", TileText.progress(both));
 		assertEquals("1/1", TileText.itemFraction(both, weapon));
 		assertEquals("0/1", TileText.itemFraction(both, armour));
@@ -40,12 +40,21 @@ public class TileTextTest
 		assertEquals("1 pending", TileText.pendingText(armour));
 
 		EventTile either = tile(1, false, weapon, armour);
-		assertEquals("Any", TileText.requirement(either));
+		assertEquals("Complete any one goal below.", TileText.requirement(either));
+
+		EventItem cloth = item("mokhaiotl_cloth", 1, 0, 0, "Doom of Mokhaiotl");
+		EventTile anyTwo = tile(2, false, weapon, armour, cloth);
+		assertEquals("Complete any 2 goals below.", TileText.requirement(anyTwo));
+
+		EventTile single = tile(1, false, weapon);
+		assertEquals("Complete the goal below.", TileText.requirement(single));
 
 		EventItem orb = item("volatile_orb", 1, 1, 0, "Phosani's Nightmare");
 		EventItem other = item("harmonised_orb", 1, 0, 2, "The Nightmare");
+		EventTile oneDrop = tile(1, true, orb, other);
+		assertEquals("Get 1 drop from the items below.", TileText.requirement(oneDrop));
 		EventTile drops = tile(2, true, orb, other);
-		assertEquals("2 drops", TileText.requirement(drops));
+		assertEquals("Get any 2 drops from the items below. Duplicates count.", TileText.requirement(drops));
 		assertEquals("1/2", TileText.progress(drops));
 		assertEquals("1", TileText.itemFraction(drops, orb));
 		assertEquals("2 pending", TileText.pendingText(other));

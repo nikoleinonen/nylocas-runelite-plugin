@@ -75,23 +75,23 @@ final class TileText
 		{
 			if (tile.need == 1)
 			{
-				return "1 drop";
+				return "Get 1 drop from the items below.";
 			}
-			return tile.need + " drops";
+			return "Get any " + tile.need + " drops from the items below. Duplicates count.";
 		}
 		if (items <= 1)
 		{
-			return items == 1 ? "All" : "";
+			return items == 1 ? "Complete the goal below." : "";
 		}
 		if (tile.need >= items)
 		{
-			return "All";
+			return "Complete every goal below.";
 		}
-		if (items == 2)
+		if (tile.need == 1)
 		{
-			return "Any";
+			return "Complete any one goal below.";
 		}
-		return "Any " + tile.need;
+		return "Complete any " + tile.need + " goals below.";
 	}
 
 	static String progress(EventTile tile)

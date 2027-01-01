@@ -26,5 +26,6 @@ final class EventTile
 	boolean partial;
 	int need;
 	boolean pool;
+	Double points;
 	List<EventItem> items;
 }

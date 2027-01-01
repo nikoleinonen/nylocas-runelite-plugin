@@ -18,7 +18,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 The top of the panel shows a team dropdown. It starts on your team. Under that, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
 
-Tiles your team have finished are green. Tiles that are partially completed are yellow. Click the tiles to see the items, how many are approved, and where they are allowed from (hover on the items). The hover also lists who got each approved drop, in green, and who submitted each pending drop, in yellow. A yellow **pending** count is a proof the organizer has not reviewed yet.
+Tiles your team have finished are green. Tiles that are partially completed are yellow. Click a tile to see its name and point value, the items, how many are approved, and where they are allowed from (hover on the items). Free tiles show the name only. The hover also lists who got each approved drop, in green, and who submitted each pending drop, in yellow. A yellow **pending** count is a proof the organizer has not reviewed yet.
 
 ## Settings
 
