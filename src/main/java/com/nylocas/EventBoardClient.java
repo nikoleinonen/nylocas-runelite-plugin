@@ -47,7 +47,7 @@ final class EventBoardClient
 	private Call fetchCall;
 	private volatile boolean running;
 	private String sessionKey = "";
-	private volatile List<EventTile> tiles = List.of();
+	private volatile List<EventTile> matcherTiles = List.of();
 	private volatile List<EventTile> catalog = List.of();
 	private volatile List<EventTeam> teams = List.of();
 	private volatile List<EventPlayer> players = List.of();
@@ -85,18 +85,18 @@ final class EventBoardClient
 			{
 				return;
 			}
-			applyServerProgress(tiles, tileId, itemKey, approved, pending, complete, approvedBy, pendingBy);
+			applyServerProgress(matcherTiles, tileId, itemKey, approved, pending, complete, approvedBy, pendingBy);
 		});
 	}
 
 	void releaseReservation(long tileId, String itemKey)
 	{
-		clientThread.invoke(() -> releaseHold(tiles, tileId, itemKey));
+		clientThread.invoke(() -> releaseHold(matcherTiles, tileId, itemKey));
 	}
 
 	void acknowledgeReservation(long tileId, String itemKey)
 	{
-		clientThread.invoke(() -> acknowledgeHold(tiles, tileId, itemKey));
+		clientThread.invoke(() -> acknowledgeHold(matcherTiles, tileId, itemKey));
 	}
 
 	static void hold(EventItem item)
@@ -317,7 +317,7 @@ final class EventBoardClient
 			fetchCall = null;
 		}
 		cancelImages();
-		tiles = List.of();
+		matcherTiles = List.of();
 		catalog = List.of();
 		teams = List.of();
 		players = List.of();
@@ -345,7 +345,7 @@ final class EventBoardClient
 		}
 		cancelImages();
 		imageCache.clear();
-		tiles = List.of();
+		matcherTiles = List.of();
 		catalog = List.of();
 		teams = List.of();
 		players = List.of();
@@ -478,7 +478,7 @@ final class EventBoardClient
 			return;
 		}
 		// The panel keeps the fetched tiles. Proof holds are copied onto the matcher list on the client thread.
-		clientThread.invoke(() -> installTiles(next, ticket));
+		clientThread.invoke(() -> installMatcherTiles(next, ticket));
 		players = copyPlayers(board);
 		teams = copyTeams(board);
 		catalog = board == null || board.catalog == null ? List.of() : copyTiles(board.catalog);
@@ -504,20 +504,20 @@ final class EventBoardClient
 		loadTileImages(pictures, ticket, imagesByUrl -> showLoaded(panel, board, pictures, imagesByUrl, ticket, reopen, rowTicket));
 	}
 
-	private void installTiles(List<EventTile> fetched, int ticket)
+	private void installMatcherTiles(List<EventTile> fetched, int ticket)
 	{
 		if (!running || ticket != generation.get() || fetched == null)
 		{
 			return;
 		}
 		List<EventTile> installed = copyTiles(fetched);
-		carryReservations(tiles, installed);
-		tiles = installed;
+		carryReservations(matcherTiles, installed);
+		matcherTiles = installed;
 	}
 
-	List<EventTile> tiles()
+	List<EventTile> matcherTiles()
 	{
-		return tiles;
+		return matcherTiles;
 	}
 
 	List<EventTeam> teams()
@@ -559,7 +559,7 @@ final class EventBoardClient
 		EventTile tile = teamTile(teamId, tileId);
 		if (tile == null)
 		{
-			tile = tileById(tiles, tileId);
+			tile = tileById(matcherTiles, tileId);
 		}
 		return tile == null ? "" : TileText.tileTitle(tile);
 	}

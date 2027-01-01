@@ -1111,7 +1111,7 @@ public class NylocasPlugin extends Plugin
 		{
 			return;
 		}
-		List<EventTile> tiles = boardClient.tiles();
+		List<EventTile> tiles = boardClient.matcherTiles();
 		if (!TileMatch.allowsSource(tiles, sourceName))
 		{
 			return;
@@ -1131,7 +1131,7 @@ public class NylocasPlugin extends Plugin
 		{
 			return;
 		}
-		List<EventTile> tiles = boardClient.tiles();
+		List<EventTile> tiles = boardClient.matcherTiles();
 		if (!TileMatch.allowsSource(tiles, sourceName))
 		{
 			return;
