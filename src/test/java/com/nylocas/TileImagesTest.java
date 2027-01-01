@@ -11,14 +11,14 @@ import static org.junit.Assert.assertTrue;
 public class TileImagesTest
 {
 	@Test
-	public void catalogIcon()
+	public void itemIcon()
 	{
 		EventTile tile = tile();
 		tile.iconItem = "Twisted Bow";
 		tile.items = List.of(item("bandos_hilt", 11832));
 
 		assertEquals("https://cdn.nylocas.com/resources/icons/items/twisted_bow.png", TileImages.imageUrl(tile));
-		assertEquals("https://cdn.nylocas.com/resources/icons/items/twisted_bow.png", TileImages.catalogIconUrl(tile));
+		assertEquals("https://cdn.nylocas.com/resources/icons/items/twisted_bow.png", TileImages.itemIconUrl(tile));
 		assertFalse(TileImages.covers(tile));
 		assertEquals(Integer.valueOf(11832), TileImages.runeLiteId(tile));
 	}
@@ -56,7 +56,7 @@ public class TileImagesTest
 		assertTrue(TileImages.covers(tile));
 		assertEquals(tile.imageUrl, TileImages.imageUrl(tile));
 		assertNull(TileImages.count(tile));
-		assertEquals("https://cdn.nylocas.com/resources/icons/items/twisted_bow.png", TileImages.catalogIconUrl(tile));
+		assertEquals("https://cdn.nylocas.com/resources/icons/items/twisted_bow.png", TileImages.itemIconUrl(tile));
 	}
 
 	@Test

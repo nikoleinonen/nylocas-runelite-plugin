@@ -38,10 +38,10 @@ final class TileImages
 		{
 			return tile.imageUrl;
 		}
-		return catalogIconUrl(tile);
+		return itemIconUrl(tile);
 	}
 
-	static String catalogIconUrl(EventTile tile)
+	static String itemIconUrl(EventTile tile)
 	{
 		return itemIconUrl(iconKey(tile));
 	}
@@ -122,14 +122,14 @@ final class TileImages
 		return fallback == null ? null : firstId(fallback.runeliteIds);
 	}
 
-	static Image image(EventTile tile, java.awt.Image image, boolean catalog)
+	static Image image(EventTile tile, java.awt.Image image, boolean itemIcon)
 	{
 		if (tile == null || image == null)
 		{
 			return null;
 		}
-		boolean cover = !catalog && covers(tile);
-		boolean sharp = !cover && (catalog || !customIcon(tile));
+		boolean cover = !itemIcon && covers(tile);
+		boolean sharp = !cover && (itemIcon || !customIcon(tile));
 		return new Image(image, cover, sharp, cover ? null : count(tile));
 	}
 

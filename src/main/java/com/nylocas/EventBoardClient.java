@@ -843,10 +843,10 @@ final class EventBoardClient
 			{
 				urls.add(primary);
 			}
-			String catalog = TileImages.catalogIconUrl(tile);
-			if (catalog != null && !catalog.equals(primary) && TileImages.allowed(catalog))
+			String itemIcon = TileImages.itemIconUrl(tile);
+			if (itemIcon != null && !itemIcon.equals(primary) && TileImages.allowed(itemIcon))
 			{
-				urls.add(catalog);
+				urls.add(itemIcon);
 			}
 		}
 		List<String> missing = new ArrayList<>();
@@ -1022,17 +1022,17 @@ final class EventBoardClient
 			}
 			String primary = TileImages.imageUrl(tile);
 			BufferedImage image = primary == null ? null : images.get(primary);
-			boolean catalog = false;
+			boolean itemIcon = false;
 			if (image == null)
 			{
-				String fallback = TileImages.catalogIconUrl(tile);
+				String fallback = TileImages.itemIconUrl(tile);
 				if (fallback != null && !fallback.equals(primary))
 				{
 					image = images.get(fallback);
-					catalog = image != null;
+					itemIcon = image != null;
 				}
 			}
-			TileImages.Image tileImage = TileImages.image(tile, image, catalog);
+			TileImages.Image tileImage = TileImages.image(tile, image, itemIcon);
 			if (tileImage != null)
 			{
 				tileImages.put(tile.id, tileImage);
