@@ -17,6 +17,7 @@ public interface NylocasConfig extends Config
 	String PLUGIN_KEY = "pluginKey";
 	String OWN_TEAM_NOTIFICATIONS = "ownTeamNotifications";
 	String ENEMY_TEAM_NOTIFICATIONS = "enemyTeamNotifications";
+	String FIRST_PLACE_CHANGES = "firstPlaceChanges";
 	String OVERLAY_FONT = "overlayFont";
 	String OVERLAY_FONT_OVERRIDE = "overlayFontOverride";
 	String OVERLAY_COLOR = "overlayColor";
@@ -115,7 +116,7 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "receiveRank",
+		keyName = FIRST_PLACE_CHANGES,
 		name = "First place changes",
 		description = "Show a chat message when a team takes the lead, first place becomes tied, or a team wins the event.",
 		position = 0,

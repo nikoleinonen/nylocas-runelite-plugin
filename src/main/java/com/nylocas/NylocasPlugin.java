@@ -137,6 +137,7 @@ public class NylocasPlugin extends Plugin
 	{
 		running = true;
 		migrateTeamNotifications();
+		migrateFirstPlaceChanges();
 		syncOverlayFont();
 		syncOverlayColor();
 		loginScreen = client.getGameState() == GameState.LOGIN_SCREEN;
@@ -266,6 +267,20 @@ public class NylocasPlugin extends Plugin
 		{
 			configManager.unsetConfiguration(NylocasConfig.GROUP, oldKey);
 		}
+	}
+
+	private void migrateFirstPlaceChanges()
+	{
+		String value = configManager.getConfiguration(NylocasConfig.GROUP, "receiveRank");
+		if (value == null)
+		{
+			return;
+		}
+		if (configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.FIRST_PLACE_CHANGES) == null)
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.FIRST_PLACE_CHANGES, Boolean.parseBoolean(value));
+		}
+		configManager.unsetConfiguration(NylocasConfig.GROUP, "receiveRank");
 	}
 
 	Font overlayFont()
