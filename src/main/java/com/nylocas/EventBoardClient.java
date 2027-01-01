@@ -483,7 +483,7 @@ final class EventBoardClient
 		teams = copyTeams(board);
 		catalog = board == null || board.catalog == null ? List.of() : copyTiles(board.catalog);
 		eventName = board == null || board.eventName == null ? "" : board.eventName;
-		teamName = board == null || board.teamName == null ? "" : board.teamName;
+		teamName = board == null || board.boundTeamName == null ? "" : board.boundTeamName;
 		ownTeamId = EventPlayer.teamId(players, loggedInName.get());
 		if (ownTeamId == 0)
 		{

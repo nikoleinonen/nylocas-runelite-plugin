@@ -12,8 +12,7 @@ final class EventBoard
 	int rows;
 	int cols;
 
-	@SerializedName("team_name")
-	String teamName;
+	String boundTeamName;
 
 	@SerializedName("event_name")
 	String eventName;
@@ -96,7 +95,7 @@ final class EventBoard
 		{
 			return false;
 		}
-		teamName = team.name;
+		boundTeamName = team.name;
 		rank = team.rank;
 		points = team.points;
 		openRow = team.openRow;

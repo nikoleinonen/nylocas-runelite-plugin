@@ -1054,7 +1054,7 @@ public class NylocasPlugin extends Plugin
 	void announceSession(EventBoard event, boolean reconnected)
 	{
 		String eventName = event == null || event.eventName == null ? "" : event.eventName;
-		String teamName = event == null || event.teamName == null ? "" : event.teamName;
+		String teamName = event == null || event.boundTeamName == null ? "" : event.boundTeamName;
 		if (reconnected)
 		{
 			chat(LoginText.reconnected(eventName, teamName));
