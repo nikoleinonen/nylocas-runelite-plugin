@@ -592,20 +592,20 @@ final class EventBoardClient
 		return true;
 	}
 
-	void noteStandings(List<EventWebsocket.Place> places, List<EventWebsocket.Score> scores)
+	void noteStandings(List<EventWebsocket.TeamRank> ranks, List<EventWebsocket.Score> scores)
 	{
-		if (places != null)
+		if (ranks != null)
 		{
-			for (EventWebsocket.Place place : places)
+			for (EventWebsocket.TeamRank teamRank : ranks)
 			{
-				if (place == null)
+				if (teamRank == null)
 				{
 					continue;
 				}
-				EventTeam team = teamById(place.teamId);
-				if (team != null && place.place != null)
+				EventTeam team = teamById(teamRank.teamId);
+				if (team != null && teamRank.rank != null)
 				{
-					team.rank = place.place;
+					team.rank = teamRank.rank;
 				}
 			}
 		}

@@ -211,19 +211,19 @@ public class WebsocketFramesTest
 	}
 
 	@Test
-	public void tiedLeadChatsWhenPlacesArrive()
+	public void tiedLeadChatsWhenRanksArrive()
 	{
 		List<String> lines = new ArrayList<>();
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "rank";
 		frame.winner = false;
-		frame.places = List.of();
+		frame.ranks = List.of();
 		frames(rankConfig(), lines, id -> false).onFrame(frame);
 		assertEquals(List.of(NotificationText.RANK_TIE), lines);
 	}
 
 	@Test
-	public void newLeaderChatsWhenPlacesArrive()
+	public void newLeaderChatsWhenRanksArrive()
 	{
 		List<String> lines = new ArrayList<>();
 		NylocasConfig config = rankConfig();
@@ -231,7 +231,7 @@ public class WebsocketFramesTest
 		frame.type = "rank";
 		frame.leader = "Blue";
 		frame.winner = false;
-		frame.places = List.of();
+		frame.ranks = List.of();
 		frames(config, lines, id -> false).onFrame(frame);
 		assertEquals(
 			List.of(NotificationText.rank(NotificationText.RANK_LEAD, "Blue", config.enemyTeamColor())),

@@ -83,7 +83,7 @@ final class WebsocketFrames
 			EventBoardClient stored = board.get();
 			if (stored != null)
 			{
-				stored.noteStandings(frame.places, frame.scores);
+				stored.noteStandings(frame.ranks, frame.scores);
 			}
 			if (rankChanged(frame) && config.firstPlaceChanges())
 			{
@@ -212,15 +212,15 @@ final class WebsocketFrames
 			return List.of();
 		}
 		List<String> names = new ArrayList<>();
-		if (frame.places != null && !frame.places.isEmpty())
+		if (frame.ranks != null && !frame.ranks.isEmpty())
 		{
-			for (EventWebsocket.Place place : frame.places)
+			for (EventWebsocket.TeamRank teamRank : frame.ranks)
 			{
-				if (place == null || !"1st".equals(place.place))
+				if (teamRank == null || !"1st".equals(teamRank.rank))
 				{
 					continue;
 				}
-				addTiedName(names, stored.team(place.teamId));
+				addTiedName(names, stored.team(teamRank.teamId));
 			}
 		}
 		else
@@ -252,7 +252,7 @@ final class WebsocketFrames
 		{
 			return false;
 		}
-		if (frame.places != null)
+		if (frame.ranks != null)
 		{
 			return true;
 		}

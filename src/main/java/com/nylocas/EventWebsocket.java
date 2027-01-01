@@ -416,7 +416,7 @@ final class EventWebsocket
 
 		String leader;
 		Boolean winner;
-		List<Place> places;
+		List<TeamRank> ranks;
 		List<Score> scores;
 
 		@SerializedName("event_code")
@@ -426,12 +426,12 @@ final class EventWebsocket
 		String discordWebhookUrl;
 	}
 
-	static final class Place
+	static final class TeamRank
 	{
 		@SerializedName("team_id")
 		long teamId;
 
-		String place;
+		String rank;
 	}
 
 	static final class Score

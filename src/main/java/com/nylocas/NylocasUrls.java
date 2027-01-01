@@ -65,9 +65,9 @@ final class NylocasUrls
 		return ITEM_ICONS + key + ".png";
 	}
 
-	static String websocket(String keyHash)
+	static String websocket(String key)
 	{
-		return WEBSOCKET + "/plugin/websocket/" + keyHash;
+		return WEBSOCKET + "/plugin/websocket/" + hashKey(key);
 	}
 
 	static String event(String type, long eventId)
