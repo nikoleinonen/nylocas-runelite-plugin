@@ -144,23 +144,11 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "hidePrivateMessages",
 		name = "Hide private messages",
-		description = "Hide private messages for the screenshot. Split private chat must be enabled in the game's chat settings, or those messages stay in the chat box. If you also enable 'Open game chat automatically', split private chat is not 'required'.",
+		description = "Hide private messages for the screenshot.",
 		position = 3,
 		section = submissionsSection
 	)
 	default boolean hidePrivateMessages()
-	{
-		return false;
-	}
-
-	@ConfigItem(
-		keyName = "openChat",
-		name = "Open game chat automatically",
-		description = "Open game chat for the screenshot. If you play with the chat box hidden, turn this on before enabling 'Auto submit'. Otherwise the screenshot is taken with the chat still closed.",
-		position = 4,
-		section = submissionsSection
-	)
-	default boolean openChat()
 	{
 		return false;
 	}

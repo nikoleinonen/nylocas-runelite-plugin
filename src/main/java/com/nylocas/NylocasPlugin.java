@@ -1010,7 +1010,7 @@ public class NylocasPlugin extends Plugin
 		{
 			discordTargets = List.of();
 		}
-		proofs.capture(this::pluginDirectory, boardClient.eventName(), labels, saveLocally, uploadProofs, targets, playerId, proofKey, completionCount(sourceName), config.hidePrivateMessages(), config.openChat(), discord, discordTargets);
+		proofs.capture(this::pluginDirectory, boardClient.eventName(), labels, saveLocally, uploadProofs, targets, playerId, proofKey, completionCount(sourceName), config.hidePrivateMessages(), discord, discordTargets);
 	}
 
 	private Filepath pluginDirectory() throws IOException

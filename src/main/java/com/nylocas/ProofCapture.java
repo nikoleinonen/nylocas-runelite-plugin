@@ -113,12 +113,9 @@ final class ProofCapture
 		}
 	}
 
-	void capture(Directory directory, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.ProofTarget> proofs, long playerId, String proofKey, Integer completions, boolean hidePrivateMessages, boolean openChat, DiscordNotice discord, List<TileMatch.ProofTarget> discordDrops)
+	void capture(Directory directory, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.ProofTarget> proofs, long playerId, String proofKey, Integer completions, boolean hidePrivateMessages, DiscordNotice discord, List<TileMatch.ProofTarget> discordDrops)
 	{
-		if (openChat)
-		{
-			showGameChat();
-		}
+		showGameChat();
 		if (hidePrivateMessages)
 		{
 			hidePrivateChat();
