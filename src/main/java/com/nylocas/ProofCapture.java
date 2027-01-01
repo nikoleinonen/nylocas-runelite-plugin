@@ -61,7 +61,7 @@ final class ProofCapture
 	private final IntSupplier sessionId;
 	private final BooleanSupplier eventAfterEnd;
 	private final IntConsumer onEventEnded;
-	private final BiConsumer<TileMatch.ProofTarget, Boolean> dropLine;
+	private final BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine;
 	private final Holds holds;
 	private final List<Call> proofCalls = new ArrayList<>();
 	private volatile boolean running;
@@ -69,7 +69,7 @@ final class ProofCapture
 	private int openChatFrames;
 	private int savedChatView = -1;
 
-	ProofCapture(Client client, ClientThread clientThread, DrawManager drawManager, ScheduledExecutorService executor, OkHttpClient okHttpClient, Gson gson, IntSupplier sessionId, BooleanSupplier eventAfterEnd, IntConsumer onEventEnded, BiConsumer<TileMatch.ProofTarget, Boolean> dropLine, Holds holds)
+	ProofCapture(Client client, ClientThread clientThread, DrawManager drawManager, ScheduledExecutorService executor, OkHttpClient okHttpClient, Gson gson, IntSupplier sessionId, BooleanSupplier eventAfterEnd, IntConsumer onEventEnded, BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine, Holds holds)
 	{
 		this.client = client;
 		this.clientThread = clientThread;
@@ -105,19 +105,19 @@ final class ProofCapture
 		cancelProofCalls();
 	}
 
-	void releaseReservations(List<TileMatch.ProofTarget> targets)
+	void releaseReservations(List<TileMatch.MatchedDrop> targets)
 	{
-		for (TileMatch.ProofTarget target : targets)
+		for (TileMatch.MatchedDrop target : targets)
 		{
 			releaseReservation(target);
 		}
 	}
 
-	void capture(Directory directory, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.ProofTarget> proofs, long playerId, String proofKey, Integer completions, DiscordNotice discord, List<TileMatch.ProofTarget> discordDrops)
+	void capture(Directory directory, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.MatchedDrop> proofs, long playerId, String proofKey, Integer completions, DiscordNotice discord, List<TileMatch.MatchedDrop> discordDrops)
 	{
 		showGameChat();
 		hidePrivateChat();
-		List<TileMatch.ProofTarget> drops = discordDrops == null ? List.of() : discordDrops;
+		List<TileMatch.MatchedDrop> drops = discordDrops == null ? List.of() : discordDrops;
 		drawManager.requestNextFrameListener(image ->
 		{
 			try
@@ -227,7 +227,7 @@ final class ProofCapture
 		});
 	}
 
-	private void saveAndUploadScreenshot(Directory directory, BufferedImage shot, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.ProofTarget> targets, long playerId, String key, Integer completions, DiscordNotice discord, List<TileMatch.ProofTarget> discordDrops)
+	private void saveAndUploadScreenshot(Directory directory, BufferedImage shot, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.MatchedDrop> targets, long playerId, String key, Integer completions, DiscordNotice discord, List<TileMatch.MatchedDrop> discordDrops)
 	{
 		boolean sendDiscord = discord != null && discordDrops != null && !discordDrops.isEmpty();
 		if (!running || shot == null)
@@ -281,7 +281,7 @@ final class ProofCapture
 		}
 		if (sendDiscord && running)
 		{
-			for (TileMatch.ProofTarget drop : discordDrops)
+			for (TileMatch.MatchedDrop drop : discordDrops)
 			{
 				postDiscord(png, discord, drop);
 			}
@@ -290,7 +290,7 @@ final class ProofCapture
 		{
 			return;
 		}
-		for (TileMatch.ProofTarget target : targets)
+		for (TileMatch.MatchedDrop target : targets)
 		{
 			if (!running)
 			{
@@ -327,7 +327,7 @@ final class ProofCapture
 		}
 	}
 
-	private void enqueueProof(byte[] png, TileMatch.ProofTarget target, long playerId, String key, Integer completions)
+	private void enqueueProof(byte[] png, TileMatch.MatchedDrop target, long playerId, String key, Integer completions)
 	{
 		RequestBody file = RequestBody.create(MediaType.parse("image/png"), png);
 		MultipartBody.Builder form = new MultipartBody.Builder()
@@ -459,20 +459,20 @@ final class ProofCapture
 		}
 	}
 
-	private void chatDrops(List<TileMatch.ProofTarget> targets, boolean submitted)
+	private void chatDrops(List<TileMatch.MatchedDrop> targets, boolean submitted)
 	{
 		if (targets == null)
 		{
 			return;
 		}
 		int session = sessionId.getAsInt();
-		for (TileMatch.ProofTarget target : targets)
+		for (TileMatch.MatchedDrop target : targets)
 		{
 			chatDrop(target, submitted, session);
 		}
 	}
 
-	private void chatDrop(TileMatch.ProofTarget target, boolean submitted, int session)
+	private void chatDrop(TileMatch.MatchedDrop target, boolean submitted, int session)
 	{
 		if (!running || session != sessionId.getAsInt() || dropLine == null || target == null)
 		{
@@ -481,7 +481,7 @@ final class ProofCapture
 		dropLine.accept(target, submitted);
 	}
 
-	private void releaseReservation(TileMatch.ProofTarget target)
+	private void releaseReservation(TileMatch.MatchedDrop target)
 	{
 		if (target == null || target.tile == null || target.item == null || target.item.key == null)
 		{
@@ -490,7 +490,7 @@ final class ProofCapture
 		holds.release(target.tile.id, target.item.key);
 	}
 
-	private void acknowledgeReservation(TileMatch.ProofTarget target)
+	private void acknowledgeReservation(TileMatch.MatchedDrop target)
 	{
 		if (target == null || target.tile == null || target.item == null || target.item.key == null)
 		{
@@ -556,7 +556,7 @@ final class ProofCapture
 		Filepath get() throws IOException;
 	}
 
-	private void postDiscord(byte[] png, DiscordNotice notice, TileMatch.ProofTarget target)
+	private void postDiscord(byte[] png, DiscordNotice notice, TileMatch.MatchedDrop target)
 	{
 		String webhook = notice == null ? "" : DiscordWebhook.allowed(notice.webhook);
 		if (webhook.isEmpty() || png == null)
@@ -601,7 +601,7 @@ final class ProofCapture
 		return "## " + team + "\n**" + player + "** has received: **" + item + "** from **" + source + "**";
 	}
 
-	private static String sourceLabel(TileMatch.ProofTarget target)
+	private static String sourceLabel(TileMatch.MatchedDrop target)
 	{
 		if (target == null || target.item == null || target.item.sources == null || target.sourceId == null)
 		{

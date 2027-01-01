@@ -52,8 +52,8 @@ public class RaidLootTest
 		challenge.id = 2;
 		String source = RaidLoot.resolve("Chambers of Xeric", "Chambers of Xeric Challenge Mode");
 
-		assertNull(TileMatch.firstProof(List.of(normal), source, 20997));
-		assertEquals(2, TileMatch.firstProof(List.of(challenge), source, 20997).tile.id);
+		assertNull(TileMatch.firstMatch(List.of(normal), source, 20997));
+		assertEquals(2, TileMatch.firstMatch(List.of(challenge), source, 20997).tile.id);
 	}
 
 	@Test
@@ -63,7 +63,7 @@ public class RaidLootTest
 		EventTile expert = raidTile("Tombs of Amascut: Expert Mode");
 		String source = RaidLoot.resolve("Tombs of Amascut", "Tombs of Amascut: Entry Mode");
 
-		assertNull(TileMatch.firstProof(List.of(normal, expert), source, 27277));
+		assertNull(TileMatch.firstMatch(List.of(normal, expert), source, 27277));
 	}
 
 	private static EventTile raidTile(String lootName)

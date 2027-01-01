@@ -33,7 +33,7 @@ final class TileMatch
 		return false;
 	}
 
-	static ProofTarget firstProof(List<EventTile> tiles, String sourceName, int itemId)
+	static MatchedDrop firstMatch(List<EventTile> tiles, String sourceName, int itemId)
 	{
 		if (tiles == null || sourceName == null)
 		{
@@ -50,7 +50,7 @@ final class TileMatch
 		ordered.sort(Comparator.comparingInt((EventTile tile) -> tile.row).thenComparingInt(tile -> tile.col));
 		for (EventTile tile : ordered)
 		{
-			ProofTarget target = matchTile(tile, sourceName, itemId);
+			MatchedDrop target = matchTile(tile, sourceName, itemId);
 			if (target != null)
 			{
 				return target;
@@ -59,7 +59,7 @@ final class TileMatch
 		return null;
 	}
 
-	private static ProofTarget matchTile(EventTile tile, String sourceName, int itemId)
+	private static MatchedDrop matchTile(EventTile tile, String sourceName, int itemId)
 	{
 		if (tile.complete || tile.items == null)
 		{
@@ -76,7 +76,7 @@ final class TileMatch
 			{
 				continue;
 			}
-			return new ProofTarget(tile, item, sourceId);
+			return new MatchedDrop(tile, item, sourceId);
 		}
 		return null;
 	}
@@ -169,14 +169,14 @@ final class TileMatch
 		return false;
 	}
 
-	static final class ProofTarget
+	static final class MatchedDrop
 	{
 		final EventTile tile;
 		final EventItem item;
 		final String sourceId;
 		String itemName;
 
-		ProofTarget(EventTile tile, EventItem item, String sourceId)
+		MatchedDrop(EventTile tile, EventItem item, String sourceId)
 		{
 			this.tile = tile;
 			this.item = item;

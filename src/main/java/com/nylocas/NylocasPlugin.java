@@ -1151,7 +1151,7 @@ public class NylocasPlugin extends Plugin
 		String proofKey = live ? pluginKey() : "";
 		long proofPlayerId = live ? EventPlayer.playerId(boardClient.players(), localPlayerName()) : 0;
 		boolean uploadProofs = config.submitProofs() && live;
-		List<TileMatch.ProofTarget> reserved = List.of();
+		List<TileMatch.MatchedDrop> reserved = List.of();
 		if (uploadProofs)
 		{
 			reserved = reserveProofs(tiles, sourceName, matched.drops);
@@ -1161,7 +1161,7 @@ public class NylocasPlugin extends Plugin
 				uploadProofs = false;
 			}
 		}
-		List<TileMatch.ProofTarget> reported = uploadProofs ? reserved : dropsOf(matched.drops);
+		List<TileMatch.MatchedDrop> reported = uploadProofs ? reserved : dropsOf(matched.drops);
 		if (!uploadProofs)
 		{
 			chatOwnDrops(reported, false);
@@ -1220,7 +1220,7 @@ public class NylocasPlugin extends Plugin
 		{
 			String label = itemLabel(stack.getId());
 			seen.add(label);
-			TileMatch.ProofTarget target = TileMatch.firstProof(tiles, sourceName, stack.getId());
+			TileMatch.MatchedDrop target = TileMatch.firstMatch(tiles, sourceName, stack.getId());
 			if (target == null)
 			{
 				continue;
@@ -1241,7 +1241,7 @@ public class NylocasPlugin extends Plugin
 		return config.connect() && !proofsStopped && !boardClient.beforeStart() && !boardClient.afterEnd();
 	}
 
-	private boolean canUpload(List<TileMatch.ProofTarget> reserved, String proofKey, long proofPlayerId)
+	private boolean canUpload(List<TileMatch.MatchedDrop> reserved, String proofKey, long proofPlayerId)
 	{
 		if (!proofKey.isEmpty() && proofPlayerId != 0)
 		{
@@ -1252,33 +1252,33 @@ public class NylocasPlugin extends Plugin
 		return false;
 	}
 
-	private void chatOwnDrops(List<TileMatch.ProofTarget> targets, boolean submitted)
+	private void chatOwnDrops(List<TileMatch.MatchedDrop> targets, boolean submitted)
 	{
 		if (boardClient.beforeStart() || !config.ownTeamNotifications())
 		{
 			return;
 		}
 		String template = submitted ? NotificationText.OWN_DROP_SUBMITTED : NotificationText.OWN_DROP;
-		for (TileMatch.ProofTarget target : targets)
+		for (TileMatch.MatchedDrop target : targets)
 		{
 			String dropName = target.itemName == null ? "" : target.itemName;
 			chat(NotificationText.drop(template, teamName(), "", dropName, TileText.tileTitle(target.tile), config.ownTeamColor(), config.playerColor(), config.dropColor(), config.tileColor()));
 		}
 	}
 
-	private void announceDrops(List<TileMatch.ProofTarget> targets, boolean live, long playerId, String proofKey)
+	private void announceDrops(List<TileMatch.MatchedDrop> targets, boolean live, long playerId, String proofKey)
 	{
 		if (!live || proofKey.isEmpty() || playerId == 0)
 		{
 			return;
 		}
-		for (TileMatch.ProofTarget target : targets)
+		for (TileMatch.MatchedDrop target : targets)
 		{
 			drops.announce(target, playerId, proofKey);
 		}
 	}
 
-	private void captureProofs(List<String> labels, String sourceName, boolean uploadProofs, List<TileMatch.ProofTarget> targets, List<TileMatch.ProofTarget> discordTargets, long playerId, String proofKey)
+	private void captureProofs(List<String> labels, String sourceName, boolean uploadProofs, List<TileMatch.MatchedDrop> targets, List<TileMatch.MatchedDrop> discordTargets, long playerId, String proofKey)
 	{
 		if (!liveEvent())
 		{
@@ -1308,13 +1308,13 @@ public class NylocasPlugin extends Plugin
 		return label == null ? Integer.toString(itemId) : label;
 	}
 
-	private List<TileMatch.ProofTarget> reserveProofs(List<EventTile> tiles, String sourceName, List<LootDrop> matched)
+	private List<TileMatch.MatchedDrop> reserveProofs(List<EventTile> tiles, String sourceName, List<LootDrop> matched)
 	{
-		List<TileMatch.ProofTarget> targets = new ArrayList<>();
+		List<TileMatch.MatchedDrop> targets = new ArrayList<>();
 		// Reserving one drop changes which tile the next drop matches.
 		for (LootDrop drop : matched)
 		{
-			TileMatch.ProofTarget target = TileMatch.firstProof(tiles, sourceName, drop.itemId);
+			TileMatch.MatchedDrop target = TileMatch.firstMatch(tiles, sourceName, drop.itemId);
 			if (target == null)
 			{
 				continue;
@@ -1326,9 +1326,9 @@ public class NylocasPlugin extends Plugin
 		return targets;
 	}
 
-	private static List<TileMatch.ProofTarget> dropsOf(List<LootDrop> matched)
+	private static List<TileMatch.MatchedDrop> dropsOf(List<LootDrop> matched)
 	{
-		List<TileMatch.ProofTarget> targets = new ArrayList<>(matched.size());
+		List<TileMatch.MatchedDrop> targets = new ArrayList<>(matched.size());
 		for (LootDrop drop : matched)
 		{
 			targets.add(drop.target);
@@ -1413,9 +1413,9 @@ public class NylocasPlugin extends Plugin
 	{
 		final int itemId;
 		final String label;
-		final TileMatch.ProofTarget target;
+		final TileMatch.MatchedDrop target;
 
-		LootDrop(int itemId, String label, TileMatch.ProofTarget target)
+		LootDrop(int itemId, String label, TileMatch.MatchedDrop target)
 		{
 			this.itemId = itemId;
 			this.label = label;

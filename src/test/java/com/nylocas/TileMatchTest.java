@@ -24,7 +24,7 @@ public class TileMatchTest
 		earlier.col = 0;
 		earlier.title = "Earlier";
 
-		TileMatch.ProofTarget target = TileMatch.firstProof(List.of(later, earlier), "Crystalline Hunllef", 4207);
+		TileMatch.MatchedDrop target = TileMatch.firstMatch(List.of(later, earlier), "Crystalline Hunllef", 4207);
 
 		assertEquals(4, target.tile.id);
 		assertEquals("the_gauntlet", target.sourceId);
@@ -41,7 +41,7 @@ public class TileMatchTest
 		next.col = 1;
 		next.title = "Next";
 
-		TileMatch.ProofTarget target = TileMatch.firstProof(List.of(full, next), "Corrupted Hunllef", 4207);
+		TileMatch.MatchedDrop target = TileMatch.firstMatch(List.of(full, next), "Corrupted Hunllef", 4207);
 
 		assertEquals(9, target.tile.id);
 		assertEquals("the_corrupted_gauntlet", target.sourceId);
@@ -56,10 +56,10 @@ public class TileMatchTest
 		second.col = 1;
 		List<EventTile> tiles = List.of(first, second);
 
-		TileMatch.ProofTarget target = TileMatch.firstProof(tiles, "Crystalline Hunllef", 4207);
+		TileMatch.MatchedDrop target = TileMatch.firstMatch(tiles, "Crystalline Hunllef", 4207);
 		target.item.pending++;
 
-		assertEquals(9, TileMatch.firstProof(tiles, "Crystalline Hunllef", 4207).tile.id);
+		assertEquals(9, TileMatch.firstMatch(tiles, "Crystalline Hunllef", 4207).tile.id);
 	}
 
 	@Test
@@ -68,7 +68,7 @@ public class TileMatchTest
 		EventTile tile = seedTile();
 		EventBoardClient.hold(tile.items.get(0));
 
-		assertNull(TileMatch.firstProof(List.of(tile), "Crystalline Hunllef", 4207));
+		assertNull(TileMatch.firstMatch(List.of(tile), "Crystalline Hunllef", 4207));
 	}
 
 	@Test
@@ -80,7 +80,7 @@ public class TileMatchTest
 		tile.items.get(0).count = 1;
 		tile.items.get(0).pending = 2;
 
-		assertNull(TileMatch.firstProof(List.of(tile), "Crystalline Hunllef", 4207));
+		assertNull(TileMatch.firstMatch(List.of(tile), "Crystalline Hunllef", 4207));
 	}
 
 	@Test
@@ -92,13 +92,13 @@ public class TileMatchTest
 		next.id = 9;
 		next.col = 1;
 
-		assertEquals(9, TileMatch.firstProof(List.of(done, next), "Crystalline Hunllef", 4207).tile.id);
+		assertEquals(9, TileMatch.firstMatch(List.of(done, next), "Crystalline Hunllef", 4207).tile.id);
 	}
 
 	@Test
-	public void wrongItemIsNotAProof()
+	public void wrongItemIsNotAMatch()
 	{
-		assertNull(TileMatch.firstProof(List.of(seedTile()), "Crystalline Hunllef", 4151));
+		assertNull(TileMatch.firstMatch(List.of(seedTile()), "Crystalline Hunllef", 4151));
 	}
 
 	@Test
