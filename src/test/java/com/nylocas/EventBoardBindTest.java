@@ -16,9 +16,9 @@ public class EventBoardBindTest
 		EventBoard board = board();
 		assertTrue(board.bindOwnTeam("Leiksa"));
 		assertEquals("Red", board.boundTeamName);
-		assertEquals("1st", board.rank);
-		assertEquals(Double.valueOf(70), board.points);
-		assertEquals(1, board.openRow);
+		assertEquals("1st", board.boundRank);
+		assertEquals(Double.valueOf(70), board.boundPoints);
+		assertEquals(1, board.boundOpenRow);
 		assertEquals(1, board.viewTiles.size());
 		assertEquals(2, board.viewTiles.get(0).id);
 		assertEquals(List.of(4151), board.viewTiles.get(0).items.get(0).runeliteIds);
@@ -33,9 +33,9 @@ public class EventBoardBindTest
 		assertTrue(board.bindOwnTeam("Leiksa"));
 		assertTrue(board.bindTeam(5));
 		assertEquals("Blue", board.boundTeamName);
-		assertEquals("2nd", board.rank);
-		assertEquals(Double.valueOf(40), board.points);
-		assertEquals(0, board.openRow);
+		assertEquals("2nd", board.boundRank);
+		assertEquals(Double.valueOf(40), board.boundPoints);
+		assertEquals(0, board.boundOpenRow);
 		assertEquals(2, board.viewTiles.size());
 		assertEquals(List.of(4151), board.viewTiles.get(1).items.get(0).runeliteIds);
 	}

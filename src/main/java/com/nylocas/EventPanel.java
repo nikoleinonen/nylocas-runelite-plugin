@@ -778,7 +778,7 @@ final class EventPanel extends PluginPanel
 		websiteUrl = NylocasUrls.event(board == null ? "" : board.type, board == null ? 0 : board.eventId);
 		connected = true;
 		refreshingRow = false;
-		ownOpenRow = board == null ? 0 : board.openRow;
+		ownOpenRow = board == null ? 0 : board.boundOpenRow;
 		fillTeamSelect(board);
 		showViewedTeam(board);
 		itemNames = names == null ? Map.of() : names;
@@ -1474,17 +1474,12 @@ final class EventPanel extends PluginPanel
 		}
 		if (team == null)
 		{
-			showRank(board);
-			showPoints(board);
+			showRank(board == null ? null : board.boundRank, standingTeams(board));
+			showPoints(board == null ? null : board.boundPoints, board);
 			return;
 		}
-		EventBoard view = new EventBoard();
-		view.rank = team.rank;
-		view.points = team.points;
-		view.maxPoints = board == null ? maxPoints : board.maxPoints;
-		view.teams = standingTeams(board);
-		showRank(view);
-		showPoints(view);
+		showRank(team.rank, standingTeams(board));
+		showPoints(team.points, board);
 	}
 
 	private void fillKnownTiles(long teamId)
@@ -1515,7 +1510,7 @@ final class EventPanel extends PluginPanel
 		{
 			return team.openRow;
 		}
-		return board == null ? 0 : board.openRow;
+		return board == null ? 0 : board.boundOpenRow;
 	}
 
 	private void hideTeamSelect()
@@ -1830,9 +1825,9 @@ final class EventPanel extends PluginPanel
 		return width;
 	}
 
-	private void showRank(EventBoard board)
+	private void showRank(String teamRank, List<EventTeam> teams)
 	{
-		String place = placeLabel(board == null ? null : board.rank, standingTeams(board));
+		String place = placeLabel(teamRank, teams);
 		if (place.isEmpty())
 		{
 			clearRank();
@@ -1846,13 +1841,13 @@ final class EventPanel extends PluginPanel
 		syncPlaceRow();
 	}
 
-	private void showPoints(EventBoard board)
+	private void showPoints(Double points, EventBoard board)
 	{
 		if (board != null && board.maxPoints != null)
 		{
 			maxPoints = board.maxPoints;
 		}
-		showScore(board == null ? null : board.points);
+		showScore(points);
 	}
 
 	void showScore(Double current)

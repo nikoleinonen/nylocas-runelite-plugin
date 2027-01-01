@@ -43,15 +43,14 @@ final class EventBoard
 	@SerializedName("board_visible_at")
 	String boardVisibleAt;
 
-	String rank;
+	String boundRank;
 
-	Double points;
+	Double boundPoints;
 
 	@SerializedName("max_points")
 	Double maxPoints;
 
-	@SerializedName("open_row")
-	int openRow;
+	int boundOpenRow;
 
 	List<EventPlayer> players;
 
@@ -96,9 +95,9 @@ final class EventBoard
 			return false;
 		}
 		boundTeamName = team.name;
-		rank = team.rank;
-		points = team.points;
-		openRow = team.openRow;
+		boundRank = team.rank;
+		boundPoints = team.points;
+		boundOpenRow = team.openRow;
 		viewTiles = mergeViewTiles(catalog, team.tiles, team.openRow);
 		return true;
 	}
