@@ -421,6 +421,9 @@ final class EventWebsocket
 
 		@SerializedName("event_code")
 		String eventCode;
+
+		@SerializedName("discord_webhook_url")
+		String discordWebhookUrl;
 	}
 
 	static final class Place

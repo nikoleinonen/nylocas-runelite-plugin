@@ -657,6 +657,11 @@ final class EventBoardClient
 		eventStarted = true;
 	}
 
+	void noteDiscordWebhook(String url)
+	{
+		discordWebhookUrl = url == null ? "" : url.trim();
+	}
+
 	boolean eventLoaded()
 	{
 		return eventLoaded;

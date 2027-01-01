@@ -69,6 +69,15 @@ final class WebsocketFrames
 			}
 			return;
 		}
+		if ("webhook".equals(frame.type))
+		{
+			EventBoardClient stored = board.get();
+			if (stored != null)
+			{
+				stored.noteDiscordWebhook(frame.discordWebhookUrl);
+			}
+			return;
+		}
 		if ("rank".equals(frame.type))
 		{
 			EventBoardClient stored = board.get();
