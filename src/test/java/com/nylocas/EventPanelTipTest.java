@@ -1,5 +1,6 @@
 package com.nylocas;
 
+import java.awt.Color;
 import java.util.List;
 import org.junit.Test;
 
@@ -13,7 +14,8 @@ public class EventPanelTipTest
 	{
 		EventItem item = item("Goblin");
 		assertEquals(
-			"<html><b>Allowed from</b><br>Goblin</html>",
+			"<html><b><font color='" + hex(PanelColors.TILE_TOOLTIP_TITLES) + "'>Allowed from</font></b>"
+				+ "<br><font color='" + hex(PanelColors.TILE_TOOLTIP_SOURCE_NAME) + "'>Goblin</font></html>",
 			EventPanel.itemTip(item));
 	}
 
@@ -22,7 +24,9 @@ public class EventPanelTipTest
 	{
 		EventItem item = item("The Corrupted Gauntlet", "The Gauntlet");
 		assertEquals(
-			"<html><b>Allowed from</b><br>The Corrupted Gauntlet<br>The Gauntlet</html>",
+			"<html><b><font color='" + hex(PanelColors.TILE_TOOLTIP_TITLES) + "'>Allowed from</font></b>"
+				+ "<br><font color='" + hex(PanelColors.TILE_TOOLTIP_SOURCE_NAME) + "'>The Corrupted Gauntlet</font>"
+				+ "<br><font color='" + hex(PanelColors.TILE_TOOLTIP_SOURCE_NAME) + "'>The Gauntlet</font></html>",
 			EventPanel.itemTip(item));
 	}
 
@@ -33,9 +37,12 @@ public class EventPanelTipTest
 		item.approvedBy = List.of("WeirdChimp", "WeirdChimp", "WeirdChimp", "WeirdChimp", "WeirdChimp");
 		item.pendingBy = List.of("WeirdChimp");
 		String tip = EventPanel.itemTip(item);
-		assertTrue(tip.contains("<b>Allowed from</b><br>Goblin"));
-		assertTrue(tip.contains("<b>Approved submissions</b><br><font color='#25845C'>WeirdChimp ×5</font>"));
-		assertTrue(tip.contains("<b>Pending submissions</b><br><font color='#E9B949'>WeirdChimp</font>"));
+		assertTrue(tip.contains("<b><font color='" + hex(PanelColors.TILE_TOOLTIP_TITLES) + "'>Allowed from</font></b>"
+			+ "<br><font color='" + hex(PanelColors.TILE_TOOLTIP_SOURCE_NAME) + "'>Goblin</font>"));
+		assertTrue(tip.contains("<b><font color='" + hex(PanelColors.TILE_TOOLTIP_TITLES) + "'>Approved submissions</font></b>"
+			+ "<br><font color='" + hex(PanelColors.TILE_TOOLTIP_APPROVED_NAME) + "'>WeirdChimp ×5</font>"));
+		assertTrue(tip.contains("<b><font color='" + hex(PanelColors.TILE_TOOLTIP_TITLES) + "'>Pending submissions</font></b>"
+			+ "<br><font color='" + hex(PanelColors.TILE_TOOLTIP_PENDING_NAME) + "'>WeirdChimp</font>"));
 	}
 
 	@Test
@@ -60,5 +67,10 @@ public class EventPanelTipTest
 			item.sources.add(source);
 		}
 		return item;
+	}
+
+	private static String hex(Color color)
+	{
+		return String.format("#%06X", color.getRGB() & 0xFFFFFF);
 	}
 }

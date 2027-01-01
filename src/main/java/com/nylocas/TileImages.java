@@ -87,13 +87,13 @@ final class TileImages
 	{
 		if (value >= 10_000_000)
 		{
-			return new Color(0x00ff80);
+			return PanelColors.STACK_COUNT_FROM_10M;
 		}
 		if (value >= 100_000)
 		{
-			return Color.WHITE;
+			return PanelColors.STACK_COUNT_FROM_100K;
 		}
-		return new Color(0xffff00);
+		return PanelColors.STACK_COUNT_UNDER_100K;
 	}
 
 	static Integer runeLiteId(EventTile tile)

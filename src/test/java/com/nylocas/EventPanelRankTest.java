@@ -1,8 +1,6 @@
 package com.nylocas;
 
-import java.awt.Color;
 import java.util.List;
-import net.runelite.client.ui.ColorScheme;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -12,11 +10,11 @@ public class EventPanelRankTest
 	@Test
 	public void colorsThePodium()
 	{
-		assertEquals(new Color(0xe4c56a), EventPanel.rankColor("WINNER"));
-		assertEquals(new Color(0xe4c56a), EventPanel.rankColor("1st"));
-		assertEquals(new Color(0xc5c9d0), EventPanel.rankColor("2nd"));
-		assertEquals(new Color(0xc4894a), EventPanel.rankColor("3rd"));
-		assertEquals(ColorScheme.TEXT_COLOR, EventPanel.rankColor("4th"));
+		assertEquals(PanelColors.TEAM_RANK_FIRST, EventPanel.rankColor("WINNER"));
+		assertEquals(PanelColors.TEAM_RANK_FIRST, EventPanel.rankColor("1st"));
+		assertEquals(PanelColors.TEAM_RANK_SECOND, EventPanel.rankColor("2nd"));
+		assertEquals(PanelColors.TEAM_RANK_THIRD, EventPanel.rankColor("3rd"));
+		assertEquals(PanelColors.TEAM_RANK_DEFAULT, EventPanel.rankColor("4th"));
 	}
 
 	@Test
@@ -55,8 +53,8 @@ public class EventPanelRankTest
 	@Test
 	public void teamColor()
 	{
-		assertEquals(new Color(0x25845C), EventPanel.teamColor(true));
-		assertEquals(new Color(0xD83D58), EventPanel.teamColor(false));
+		assertEquals(PanelColors.OWN_TEAM_NAME, EventPanel.teamColor(true));
+		assertEquals(PanelColors.ENEMY_TEAM_NAME, EventPanel.teamColor(false));
 	}
 
 	@Test

@@ -29,6 +29,7 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -37,6 +38,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JToolTip;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.Timer;
 import javax.swing.border.Border;
@@ -55,29 +57,14 @@ final class EventPanel extends PluginPanel
 {
 	private static final int TEXT_WIDTH = 190;
 	private static final int GRID_GAP = 2;
-	private static final Color INCOMPLETE_COLOR = new Color(0x1e1e1e);
-	private static final Color BORDER_LINE = new Color(0x171717);
-	private static final Border CELL_BORDER = BorderFactory.createLineBorder(ColorScheme.DARKER_GRAY_COLOR, 1);
-	private static final Border INCOMPLETE_BORDER = BorderFactory.createLineBorder(BORDER_LINE, 1);
-	private static final Border SELECTED_BORDER = BorderFactory.createLineBorder(ColorScheme.TEXT_COLOR, 1);
+	private static final Border INCOMPLETE_BORDER = BorderFactory.createLineBorder(PanelColors.BOARD_TILE_INCOMPLETE_BORDER, 1);
+	private static final Border COMPLETE_BORDER = BorderFactory.createLineBorder(PanelColors.BOARD_TILE_COMPLETE_BORDER, 1);
+	private static final Border PARTIAL_BORDER = BorderFactory.createLineBorder(PanelColors.BOARD_TILE_PARTIAL_BORDER, 1);
+	private static final Border SELECTED_BORDER = BorderFactory.createLineBorder(PanelColors.BOARD_TILE_SELECTED_BORDER, 1);
 	private static final Border ITEM_BORDER = BorderFactory.createCompoundBorder(
-		BorderFactory.createLineBorder(BORDER_LINE, 1),
+		BorderFactory.createLineBorder(PanelColors.TILE_ITEM_CARD_BORDER, 1),
 		new EmptyBorder(4, 4, 4, 6)
 	);
-	private static final Color COMPLETE_COLOR = new Color(0x25845C);
-	private static final Color PARTIAL_COLOR = new Color(0xE9B949);
-	private static final Color MUTED_TEXT = new Color(0x7b8087);
-	private static final Color PENDING_TEXT = new Color(0xE9B949);
-	private static final Color PROGRESS_TEXT = new Color(0x25845C);
-	private static final Color TITLE_ACCENT = new Color(0xC2C7CE);
-	private static final Color GOLD = new Color(0xe4c56a);
-	private static final Color SILVER = new Color(0xc5c9d0);
-	private static final Color BRONZE = new Color(0xc4894a);
-	private static final Color INCOMPLETE_TEXT = new Color(0xa0a0a0);
-	private static final Color HEADER_COLOR = new Color(0x1e1e1e);
-	private static final Color HEADER_LINE = new Color(0x171717);
-	private static final Color OWN_TEAM_COLOR = new Color(0x25845C);
-	private static final Color OTHER_TEAM_COLOR = new Color(0xD83D58);
 	private static final int COOLDOWN_MS = 60_000;
 	private static final int LINK_ICON = 16;
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
@@ -101,7 +88,7 @@ final class EventPanel extends PluginPanel
 	private boolean noticeShown;
 	private String noticeMessage = "";
 	private boolean hintShown;
-	private final JLabel points = new JLabel();
+	private final JLabel points = new TipLabel();
 	private final JLabel rank = new JLabel();
 	private final JPanel place = new JPanel(new BorderLayout(8, 0));
 	private final JPanel statusRow = new ShrinkWidth(new BorderLayout(8, 4));
@@ -138,20 +125,25 @@ final class EventPanel extends PluginPanel
 	{
 		super();
 		this.plugin = plugin;
+		setBackground(PanelColors.BACKGROUND_COLOR);
 		setBorder(new EmptyBorder(0, 0, PluginPanel.BORDER_OFFSET, 0));
-		// The header and the connect row draw the top and bottom edges. This pane keeps the side edges.
-		getScrollPane().setBorder(BorderFactory.createMatteBorder(0, 1, 0, 1, HEADER_LINE));
-		// The bar keeps its column even when the list fits, so the board and item cards do not shift.
+		getScrollPane().setBackground(PanelColors.BACKGROUND_COLOR);
+		getScrollPane().getViewport().setBackground(PanelColors.BACKGROUND_COLOR);
+		if (getScrollPane().getViewport().getView() instanceof JComponent)
+		{
+			((JComponent) getScrollPane().getViewport().getView()).setBackground(PanelColors.BACKGROUND_COLOR);
+		}
+		getScrollPane().setBorder(BorderFactory.createMatteBorder(0, 1, 0, 1, PanelColors.BORDER_COLOR));
 		getScrollPane().setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
-		String accent = hex(TITLE_ACCENT);
-		JLabel title = new JLabel("<html><b>Nylocas <span style='color: " + accent + "'>Clan Events</span></b></html>");
-		title.setForeground(ColorScheme.TEXT_COLOR);
+		String titleColor = hex(PanelColors.HEADER_ROW_TITLE);
+		JLabel title = new JLabel("<html><b><span style='color: " + titleColor + "'>Nylocas Clan Events</span></b></html>");
+		title.setForeground(PanelColors.HEADER_ROW_TITLE);
 
 		JPanel titleWrap = new JPanel(new BorderLayout());
 		titleWrap.setOpaque(false);
 		titleWrap.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createMatteBorder(0, 0, 0, 1, HEADER_LINE),
+			BorderFactory.createMatteBorder(0, 0, 0, 1, PanelColors.HEADER_ROW_BORDER),
 			new EmptyBorder(4, PluginPanel.BORDER_OFFSET, 4, 8)
 		));
 		titleWrap.add(title, BorderLayout.CENTER);
@@ -164,8 +156,8 @@ final class EventPanel extends PluginPanel
 		buttons.add(linkCell("github.png", "GitHub", () -> NylocasUrls.GITHUB));
 
 		JPanel titleRow = new JPanel(new BorderLayout());
-		titleRow.setBackground(HEADER_COLOR);
-		titleRow.setBorder(BorderFactory.createMatteBorder(1, 1, 1, 1, HEADER_LINE));
+		titleRow.setBackground(PanelColors.HEADER_ROW_BACKGROUND);
+		titleRow.setBorder(BorderFactory.createMatteBorder(1, 1, 1, 1, PanelColors.HEADER_ROW_BORDER));
 		titleRow.add(titleWrap, BorderLayout.WEST);
 		titleRow.add(buttons, BorderLayout.CENTER);
 
@@ -174,25 +166,25 @@ final class EventPanel extends PluginPanel
 		teamSelect.setVisible(false);
 		teamHeader.setOpaque(false);
 		teamHeader.add(teamSelect, BorderLayout.CENTER);
-		points.setForeground(ColorScheme.TEXT_COLOR);
+		points.setForeground(PanelColors.TEAM_POINTS);
 		points.setHorizontalAlignment(JLabel.RIGHT);
 		points.setToolTipText("Team points / Maximum points");
 		points.setVisible(false);
-		rank.setForeground(ColorScheme.TEXT_COLOR);
+		rank.setForeground(PanelColors.TEXT_COLOR);
 		rank.setHorizontalAlignment(JLabel.LEFT);
 		rank.setVisible(false);
 		place.setOpaque(false);
 		place.add(rank, BorderLayout.WEST);
 		place.add(points, BorderLayout.EAST);
 		place.setVisible(false);
-		statusRow.setOpaque(false);
+		statusRow.setBackground(PanelColors.BACKGROUND_COLOR);
 		statusRow.setBorder(new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
 		statusRow.add(teamHeader, BorderLayout.NORTH);
 		statusRow.add(place, BorderLayout.SOUTH);
 		add(statusRow);
 
 		gridHost.setLayout(new BoxLayout(gridHost, BoxLayout.Y_AXIS));
-		gridHost.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		gridHost.setBackground(PanelColors.BACKGROUND_COLOR);
 		gridHost.setBorder(new EmptyBorder(5, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
 		gridHost.addComponentListener(new ComponentAdapter()
 		{
@@ -205,7 +197,7 @@ final class EventPanel extends PluginPanel
 		add(gridHost);
 
 		detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
-		detail.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		detail.setBackground(PanelColors.BACKGROUND_COLOR);
 		detail.setBorder(new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 0, PluginPanel.BORDER_OFFSET));
 		detail.addComponentListener(new ComponentAdapter()
 		{
@@ -220,7 +212,7 @@ final class EventPanel extends PluginPanel
 		});
 		add(detail);
 
-		notice.setForeground(ColorScheme.TEXT_COLOR);
+		notice.setForeground(PanelColors.TEXT_COLOR);
 		notice.setHorizontalAlignment(JLabel.CENTER);
 		noticePanel.setOpaque(false);
 		noticePanel.setVisible(false);
@@ -245,29 +237,47 @@ final class EventPanel extends PluginPanel
 			}
 		});
 
-		sessionButton.setFocusable(false);
-		sessionButton.setBackground(HEADER_COLOR);
-		sessionButton.setForeground(ColorScheme.TEXT_COLOR);
+		styleSessionButton(sessionButton);
 		sessionButton.addActionListener(event -> session());
-		reconnectButton.setFocusable(false);
-		reconnectButton.setBackground(HEADER_COLOR);
-		reconnectButton.setForeground(ColorScheme.TEXT_COLOR);
+		styleSessionButton(reconnectButton);
 		reconnectButton.addActionListener(event -> reconnect());
 		sessionButtons.setOpaque(false);
 		sessionButtons.add(sessionButton);
 		JPanel sessionRow = new JPanel(new BorderLayout());
-		sessionRow.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		sessionRow.setBackground(PanelColors.SESSION_ROW_BACKGROUND);
 		sessionRow.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createMatteBorder(1, 1, 1, 1, HEADER_LINE),
+			BorderFactory.createMatteBorder(1, 1, 1, 1, PanelColors.SESSION_ROW_BORDER),
 			new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 8, PluginPanel.BORDER_OFFSET)
 		));
 		sessionRow.add(sessionButtons, BorderLayout.CENTER);
 		JPanel wrapped = getWrappedPanel();
-		wrapped.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		wrapped.setBackground(PanelColors.BACKGROUND_COLOR);
 		wrapped.add(titleRow, BorderLayout.NORTH);
 		wrapped.add(sessionRow, BorderLayout.SOUTH);
 
 		onPluginKeyChanged();
+	}
+
+	@Override
+	public JToolTip createToolTip()
+	{
+		return panelToolTip(this);
+	}
+
+	private static JToolTip panelToolTip(JComponent owner)
+	{
+		JToolTip tip = new JToolTip()
+		{
+			@Override
+			public void updateUI()
+			{
+				super.updateUI();
+				setOpaque(true);
+				setBackground(PanelColors.BACKGROUND_COLOR);
+			}
+		};
+		tip.setComponent(owner);
+		return tip;
 	}
 
 	void onPluginKeyChanged()
@@ -305,7 +315,7 @@ final class EventPanel extends PluginPanel
 	private JButton linkButton(String resource, String tooltip, Supplier<String> url)
 	{
 		BufferedImage image = ImageUtil.resizeImage(ImageUtil.loadImageResource(getClass(), resource), LINK_ICON, LINK_ICON);
-		JButton button = new JButton(new ImageIcon(image));
+		JButton button = new TipButton(new ImageIcon(image));
 		button.setToolTipText(tooltip);
 		button.setFocusable(false);
 		button.setOpaque(false);
@@ -970,7 +980,7 @@ final class EventPanel extends PluginPanel
 
 	private JPanel tileCell(EventTile tile)
 	{
-		JPanel cell = new JPanel(new GridLayout(1, 1));
+		JPanel cell = new TipPanel(new GridLayout(1, 1));
 		cell.setBackground(tileColor(tile));
 		cell.setBorder(tileBorder(tile));
 		cell.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
@@ -1006,14 +1016,14 @@ final class EventPanel extends PluginPanel
 		body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
 		if (boardConcealed)
 		{
-			body.add(centeredLabel("Board revealed in", true));
-			revealTime = centeredLabel(boardRevealCountdown(boardRevealAt, Instant.now()), false);
+			body.add(centeredLabel("Board revealed in", true, PanelColors.BOARD_REVEALED_IN));
+			revealTime = centeredLabel(boardRevealCountdown(boardRevealAt, Instant.now()), false, PanelColors.BOARD_COUNTDOWN);
 			body.add(revealTime);
 			startRevealTimer();
 		}
 		else
 		{
-			body.add(centeredLabel("Select a tile", true));
+			body.add(centeredLabel("Select a tile", true, PanelColors.BOARD_SELECT_TILE));
 		}
 		GridBagConstraints constraints = new GridBagConstraints();
 		constraints.anchor = GridBagConstraints.CENTER;
@@ -1105,7 +1115,7 @@ final class EventPanel extends PluginPanel
 			stopRevealTimer();
 			return;
 		}
-		revealTime.setText(centeredHtml(boardRevealCountdown(boardRevealAt, Instant.now()), false));
+		revealTime.setText(centeredHtml(boardRevealCountdown(boardRevealAt, Instant.now()), false, PanelColors.BOARD_COUNTDOWN));
 	}
 
 	static String boardRevealCountdown(Instant visibleAt, Instant now)
@@ -1121,7 +1131,7 @@ final class EventPanel extends PluginPanel
 	private JPanel questionCell()
 	{
 		JPanel cell = new JPanel(new GridBagLayout());
-		cell.setBackground(INCOMPLETE_COLOR);
+		cell.setBackground(PanelColors.BOARD_TILE_INCOMPLETE_BACKGROUND);
 		cell.setBorder(INCOMPLETE_BORDER);
 		JLabel mark = new JLabel("?");
 		mark.setFont(mark.getFont().deriveFont(Font.BOLD, 18f));
@@ -1132,14 +1142,14 @@ final class EventPanel extends PluginPanel
 
 	private JPanel lockedCell(boolean empty)
 	{
-		JPanel cell = new JPanel(new GridBagLayout());
-		cell.setBackground(INCOMPLETE_COLOR);
+		JPanel cell = new TipPanel(new GridBagLayout());
+		cell.setBackground(PanelColors.BOARD_TILE_INCOMPLETE_BACKGROUND);
 		cell.setBorder(INCOMPLETE_BORDER);
 		String tip = empty ? "Empty" : "Locked";
 		cell.setToolTipText(tip);
 		if (!empty)
 		{
-			JLabel icon = new JLabel(new ImageIcon(lockedIcon()));
+			JLabel icon = new TipLabel(new ImageIcon(lockedIcon()));
 			icon.setToolTipText(tip);
 			cell.add(icon);
 		}
@@ -1353,11 +1363,30 @@ final class EventPanel extends PluginPanel
 		teamSelect.setVisible(false);
 	}
 
+	private static void styleSessionButton(JButton button)
+	{
+		button.setFocusable(false);
+		button.setBackground(PanelColors.SESSION_BUTTON_BACKGROUND);
+		button.setForeground(PanelColors.SESSION_BUTTON_TEXT);
+		button.putClientProperty("FlatLaf.style",
+			"disabledBackground: " + hex(PanelColors.SESSION_BUTTON_DISABLED_BACKGROUND)
+				+ "; disabledText: " + hex(PanelColors.SESSION_BUTTON_DISABLED_TEXT)
+				+ "; borderColor: " + hex(PanelColors.SESSION_BUTTON_BORDER)
+				+ "; disabledBorderColor: " + hex(PanelColors.SESSION_BUTTON_BORDER)
+				+ "; focusedBorderColor: " + hex(PanelColors.SESSION_BUTTON_BORDER)
+				+ "; hoverBorderColor: " + hex(PanelColors.SESSION_BUTTON_BORDER));
+	}
+
 	private void styleTeamSelect()
 	{
 		teamSelect.setFocusable(false);
-		teamSelect.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		teamSelect.setForeground(ColorScheme.TEXT_COLOR);
+		teamSelect.setBackground(PanelColors.TEAM_SELECTOR_BACKGROUND);
+		teamSelect.setForeground(PanelColors.TEXT_COLOR);
+		teamSelect.putClientProperty("FlatLaf.style",
+			"background: " + hex(PanelColors.TEAM_SELECTOR_BACKGROUND)
+				+ "; buttonBackground: " + hex(PanelColors.TEAM_SELECTOR_BACKGROUND)
+				+ "; borderColor: " + hex(PanelColors.TEAM_SELECTOR_BORDER)
+				+ "; focusedBorderColor: " + hex(PanelColors.TEAM_SELECTOR_BORDER));
 		teamSelect.setFont(teamSelect.getFont().deriveFont(Font.BOLD));
 		teamSelect.setRenderer(new TeamRenderer());
 		teamSelect.putClientProperty("Popup.borderCornerRadius", 0);
@@ -1394,20 +1423,20 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		BasicComboPopup popup = (BasicComboPopup) child;
-		popup.setBorder(BorderFactory.createLineBorder(HEADER_LINE, 1));
-		popup.setBackground(HEADER_COLOR);
+		popup.setBorder(BorderFactory.createLineBorder(PanelColors.TEAM_SELECTOR_DROPDOWN_BORDER, 1));
+		popup.setBackground(PanelColors.TEAM_SELECTOR_DROPDOWN_BACKGROUND);
 		JList<?> list = popup.getList();
-		list.setBackground(HEADER_COLOR);
-		list.setSelectionBackground(ColorScheme.DARKER_GRAY_HOVER_COLOR);
-		list.setSelectionForeground(ColorScheme.TEXT_COLOR);
+		list.setBackground(PanelColors.TEAM_SELECTOR_DROPDOWN_BACKGROUND);
+		list.setSelectionBackground(PanelColors.TEAM_DROPDOWN_HOVER);
+		list.setSelectionForeground(PanelColors.TEXT_COLOR);
 		list.setBorder(null);
 		if (list.getParent() != null)
 		{
-			list.getParent().setBackground(HEADER_COLOR);
+			list.getParent().setBackground(PanelColors.TEAM_SELECTOR_DROPDOWN_BACKGROUND);
 			if (list.getParent().getParent() instanceof JComponent)
 			{
 				JComponent scroller = (JComponent) list.getParent().getParent();
-				scroller.setBackground(HEADER_COLOR);
+				scroller.setBackground(PanelColors.TEAM_SELECTOR_DROPDOWN_BACKGROUND);
 				scroller.setBorder(null);
 			}
 		}
@@ -1427,7 +1456,7 @@ final class EventPanel extends PluginPanel
 
 	static Color teamColor(boolean own)
 	{
-		return own ? OWN_TEAM_COLOR : OTHER_TEAM_COLOR;
+		return own ? PanelColors.OWN_TEAM_NAME : PanelColors.ENEMY_TEAM_NAME;
 	}
 
 	private static final class TeamChoice
@@ -1468,7 +1497,7 @@ final class EventPanel extends PluginPanel
 			else
 			{
 				setOpaque(true);
-				setBackground(selected ? ColorScheme.DARKER_GRAY_HOVER_COLOR : HEADER_COLOR);
+				setBackground(selected ? PanelColors.TEAM_DROPDOWN_HOVER : PanelColors.TEAM_SELECTOR_DROPDOWN_BACKGROUND);
 				setBorder(new EmptyBorder(3, 6, 3, 6));
 			}
 			return this;
@@ -1508,7 +1537,8 @@ final class EventPanel extends PluginPanel
 			clearPoints();
 			return;
 		}
-		points.setText("<html><nobr><b>" + escape(label) + "</b></nobr></html>");
+		points.setForeground(PanelColors.TEAM_POINTS);
+		points.setText("<html><nobr><b><span style='color: " + hex(PanelColors.TEAM_POINTS) + "'>" + escape(label) + "</span></b></nobr></html>");
 		points.setVisible(true);
 		syncPlaceRow();
 	}
@@ -1556,11 +1586,13 @@ final class EventPanel extends PluginPanel
 		JPanel row = new FitWidth(new BorderLayout(8, 0));
 		row.setOpaque(false);
 		String pointsText = tilePointsLabel(tile);
-		row.add(new EllipsisLabel(TileText.tileTitle(tile), true), BorderLayout.CENTER);
+		EllipsisLabel title = new EllipsisLabel(TileText.tileTitle(tile), true);
+		title.setForeground(PanelColors.TILE_NAME);
+		row.add(title, BorderLayout.CENTER);
 		if (!pointsText.isEmpty())
 		{
-			JLabel points = new JLabel("<html><nobr><b>" + escape(pointsText) + "</b></nobr></html>");
-			points.setForeground(ColorScheme.TEXT_COLOR);
+			JLabel points = new TipLabel("<html><nobr><b><span style='color: " + hex(PanelColors.TILE_POINTS) + "'>" + escape(pointsText) + "</span></b></nobr></html>");
+			points.setForeground(PanelColors.TILE_POINTS);
 			points.setHorizontalAlignment(JLabel.RIGHT);
 			points.setVerticalAlignment(JLabel.TOP);
 			points.setToolTipText("Tile points");
@@ -1573,17 +1605,17 @@ final class EventPanel extends PluginPanel
 	{
 		if ("WINNER".equals(place) || "1st".equals(place))
 		{
-			return GOLD;
+			return PanelColors.TEAM_RANK_FIRST;
 		}
 		if ("2nd".equals(place))
 		{
-			return SILVER;
+			return PanelColors.TEAM_RANK_SECOND;
 		}
 		if ("3rd".equals(place))
 		{
-			return BRONZE;
+			return PanelColors.TEAM_RANK_THIRD;
 		}
-		return ColorScheme.TEXT_COLOR;
+		return PanelColors.TEAM_RANK_DEFAULT;
 	}
 
 	private static EventTile tileAt(List<EventTile> tiles, int row, int col)
@@ -1606,20 +1638,24 @@ final class EventPanel extends PluginPanel
 	{
 		if (tile.complete)
 		{
-			return COMPLETE_COLOR;
+			return PanelColors.BOARD_TILE_COMPLETE_BACKGROUND;
 		}
 		if (tile.partial)
 		{
-			return PARTIAL_COLOR;
+			return PanelColors.BOARD_TILE_PARTIAL_BACKGROUND;
 		}
-		return INCOMPLETE_COLOR;
+		return PanelColors.BOARD_TILE_INCOMPLETE_BACKGROUND;
 	}
 
 	private static Border tileBorder(EventTile tile)
 	{
-		if (tile != null && (tile.complete || tile.partial))
+		if (tile != null && tile.complete)
 		{
-			return CELL_BORDER;
+			return COMPLETE_BORDER;
+		}
+		if (tile != null && tile.partial)
+		{
+			return PARTIAL_BORDER;
 		}
 		return INCOMPLETE_BORDER;
 	}
@@ -1628,13 +1664,13 @@ final class EventPanel extends PluginPanel
 	{
 		String tip = itemTip(item);
 		JPanel card = new FitWidth(new BorderLayout(6, 0));
-		card.setBackground(INCOMPLETE_COLOR);
+		card.setBackground(PanelColors.TILE_ITEM_CARD_BACKGROUND);
 		card.setBorder(ITEM_BORDER);
 		card.setAlignmentX(LEFT_ALIGNMENT);
 		hover(card, tip);
 
 		Integer itemId = firstId(item.runeliteIds);
-		JLabel icon = new JLabel();
+		JLabel icon = new TipLabel();
 		icon.setPreferredSize(new Dimension(32, 32));
 		icon.setHorizontalAlignment(JLabel.CENTER);
 		icon.setVerticalAlignment(JLabel.CENTER);
@@ -1646,9 +1682,9 @@ final class EventPanel extends PluginPanel
 		hover(icon, tip);
 		card.add(icon, BorderLayout.WEST);
 
-		JLabel name = new JLabel(TileText.itemName(item, id -> itemNames.get(id)));
+		JLabel name = new TipLabel(TileText.itemName(item, id -> itemNames.get(id)));
 		name.setVerticalAlignment(JLabel.CENTER);
-		name.setForeground(ColorScheme.TEXT_COLOR);
+		name.setForeground(PanelColors.TILE_ITEM_NAME);
 		hover(name, tip);
 		card.add(name, BorderLayout.CENTER);
 
@@ -1660,22 +1696,22 @@ final class EventPanel extends PluginPanel
 
 	private JPanel countColumn(EventTile tile, EventItem item)
 	{
-		JLabel count = new JLabel(TileText.itemFraction(tile, item));
+		JLabel count = new TipLabel(TileText.itemFraction(tile, item));
 		count.setForeground(fractionColor(item));
 		count.setHorizontalAlignment(JLabel.RIGHT);
 		String pending = TileText.pendingText(item);
 		if (pending.isEmpty())
 		{
 			count.setBorder(new EmptyBorder(0, 4, 0, 0));
-			JPanel holder = new JPanel(new BorderLayout());
+			JPanel holder = new TipPanel(new BorderLayout());
 			holder.setOpaque(false);
 			holder.add(count, BorderLayout.CENTER);
 			return holder;
 		}
-		JLabel pendingLabel = new JLabel(pending);
-		pendingLabel.setForeground(PENDING_TEXT);
+		JLabel pendingLabel = new TipLabel(pending);
+		pendingLabel.setForeground(PanelColors.TILE_ITEM_COUNT_PENDING);
 		pendingLabel.setHorizontalAlignment(JLabel.RIGHT);
-		JPanel column = new JPanel();
+		JPanel column = new TipPanel();
 		column.setLayout(new BoxLayout(column, BoxLayout.Y_AXIS));
 		column.setOpaque(false);
 		column.setBorder(new EmptyBorder(0, 4, 0, 0));
@@ -1699,11 +1735,8 @@ final class EventPanel extends PluginPanel
 		boolean section = false;
 		if (!sources.isEmpty())
 		{
-			tip.append("<b>Allowed from</b>");
-			for (String source : sources)
-			{
-				tip.append("<br>").append(escape(source));
-			}
+			appendTitle(tip, "Allowed from", PanelColors.TILE_TOOLTIP_TITLES);
+			appendNames(tip, sources, PanelColors.TILE_TOOLTIP_SOURCE_NAME);
 			section = true;
 		}
 		if (!approved.isEmpty())
@@ -1712,8 +1745,8 @@ final class EventPanel extends PluginPanel
 			{
 				tip.append("<br><br>");
 			}
-			tip.append("<b>Approved submissions</b>");
-			appendNames(tip, approved, PROGRESS_TEXT);
+			appendTitle(tip, "Approved submissions", PanelColors.TILE_TOOLTIP_TITLES);
+			appendNames(tip, approved, PanelColors.TILE_TOOLTIP_APPROVED_NAME);
 			section = true;
 		}
 		if (!pending.isEmpty())
@@ -1722,11 +1755,16 @@ final class EventPanel extends PluginPanel
 			{
 				tip.append("<br><br>");
 			}
-			tip.append("<b>Pending submissions</b>");
-			appendNames(tip, pending, PENDING_TEXT);
+			appendTitle(tip, "Pending submissions", PanelColors.TILE_TOOLTIP_TITLES);
+			appendNames(tip, pending, PanelColors.TILE_TOOLTIP_PENDING_NAME);
 		}
 		tip.append("</html>");
 		return tip.toString();
+	}
+
+	private static void appendTitle(StringBuilder tip, String title, Color color)
+	{
+		tip.append("<b><font color='").append(hex(color)).append("'>").append(title).append("</font></b>");
 	}
 
 	private static void appendNames(StringBuilder tip, List<String> names, Color color)
@@ -1799,9 +1837,9 @@ final class EventPanel extends PluginPanel
 	{
 		if (item.approved > 0)
 		{
-			return PROGRESS_TEXT;
+			return PanelColors.TILE_ITEM_COUNT_APPROVED;
 		}
-		return MUTED_TEXT;
+		return PanelColors.TILE_ITEM_COUNT_NONE;
 	}
 
 	private static JPanel statusLine(EventTile tile)
@@ -1818,7 +1856,7 @@ final class EventPanel extends PluginPanel
 		String html = "<span style='color: " + statusColor(tile) + "'>" + escape(statusText(tile)) + "</span>";
 		if (!progress.isEmpty())
 		{
-			html += " - " + escape(progress);
+			html += "<span style='color: " + hex(PanelColors.TILE_PROGRESS) + "'> - " + escape(progress) + "</span>";
 		}
 		JLabel label = new ShrinkLabel("<html><nobr>" + html + "</nobr></html>");
 		label.setVerticalAlignment(JLabel.CENTER);
@@ -1834,13 +1872,13 @@ final class EventPanel extends PluginPanel
 	{
 		if (tile.complete)
 		{
-			return hex(COMPLETE_COLOR);
+			return hex(PanelColors.TILE_COMPLETE_STATUS);
 		}
 		if (tile.partial)
 		{
-			return hex(PARTIAL_COLOR);
+			return hex(PanelColors.TILE_PARTIAL_STATUS);
 		}
-		return hex(INCOMPLETE_TEXT);
+		return hex(PanelColors.TILE_INCOMPLETE_STATUS);
 	}
 
 	private static String hex(Color color)
@@ -1877,7 +1915,7 @@ final class EventPanel extends PluginPanel
 			this.rows = rows;
 			this.cols = cols;
 			setAlignmentX(LEFT_ALIGNMENT);
-			setBackground(ColorScheme.DARK_GRAY_COLOR);
+			setBackground(PanelColors.BACKGROUND_COLOR);
 		}
 
 		private void fit(int width)
@@ -2042,6 +2080,12 @@ final class EventPanel extends PluginPanel
 		}
 
 		@Override
+		public JToolTip createToolTip()
+		{
+			return panelToolTip(this);
+		}
+
+		@Override
 		public Dimension getPreferredSize()
 		{
 			Dimension size = super.getPreferredSize();
@@ -2058,12 +2102,75 @@ final class EventPanel extends PluginPanel
 		}
 	}
 
+	private static final class TipPanel extends JPanel
+	{
+		private TipPanel()
+		{
+			super();
+		}
+
+		private TipPanel(LayoutManager layout)
+		{
+			super(layout);
+		}
+
+		@Override
+		public JToolTip createToolTip()
+		{
+			return panelToolTip(this);
+		}
+	}
+
+	private static final class TipLabel extends JLabel
+	{
+		private TipLabel()
+		{
+			super();
+		}
+
+		private TipLabel(String text)
+		{
+			super(text);
+		}
+
+		private TipLabel(Icon icon)
+		{
+			super(icon);
+		}
+
+		@Override
+		public JToolTip createToolTip()
+		{
+			return panelToolTip(this);
+		}
+	}
+
+	private static final class TipButton extends JButton
+	{
+		private TipButton(Icon icon)
+		{
+			super(icon);
+		}
+
+		@Override
+		public JToolTip createToolTip()
+		{
+			return panelToolTip(this);
+		}
+	}
+
 	private static final class FitWidth extends JPanel
 	{
 		private FitWidth(LayoutManager layout)
 		{
 			super(layout);
 			setAlignmentX(LEFT_ALIGNMENT);
+		}
+
+		@Override
+		public JToolTip createToolTip()
+		{
+			return panelToolTip(this);
 		}
 
 		@Override
@@ -2140,22 +2247,23 @@ final class EventPanel extends PluginPanel
 		return "<html><body style='width: " + width + "px'>" + body + "</body></html>";
 	}
 
-	private static JLabel centeredLabel(String text, boolean heading)
+	private static JLabel centeredLabel(String text, boolean heading, Color color)
 	{
-		JLabel label = new JLabel(centeredHtml(text, heading));
+		JLabel label = new JLabel(centeredHtml(text, heading, color));
+		label.setForeground(color);
 		label.setAlignmentX(CENTER_ALIGNMENT);
 		label.setHorizontalAlignment(JLabel.CENTER);
 		return label;
 	}
 
-	private static String centeredHtml(String text, boolean heading)
+	private static String centeredHtml(String text, boolean heading, Color color)
 	{
 		String body = escape(text);
 		if (heading)
 		{
 			body = "<b>" + body + "</b>";
 		}
-		return "<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + body + "</body></html>";
+		return "<html><body style='text-align: center; width: " + TEXT_WIDTH + "px; color: " + hex(color) + "'>" + body + "</body></html>";
 	}
 
 	private static String escape(String text)

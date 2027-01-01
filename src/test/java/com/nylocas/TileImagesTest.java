@@ -1,6 +1,5 @@
 package com.nylocas;
 
-import java.awt.Color;
 import java.util.List;
 import org.junit.Test;
 
@@ -73,7 +72,7 @@ public class TileImagesTest
 		assertEquals(tile.imageUrl, TileImages.imageUrl(tile));
 		assertEquals(Integer.valueOf(100500), TileImages.count(tile));
 		assertEquals("100K", TileImages.formatCount(100500));
-		assertEquals(Color.WHITE, TileImages.countColor(100500));
+		assertEquals(PanelColors.STACK_COUNT_FROM_100K, TileImages.countColor(100500));
 	}
 
 	@Test
@@ -99,8 +98,8 @@ public class TileImagesTest
 		assertEquals("100K", TileImages.formatCount(100_000));
 		assertEquals("9999K", TileImages.formatCount(9_999_999));
 		assertEquals("10M", TileImages.formatCount(10_000_000));
-		assertEquals(new Color(0xffff00), TileImages.countColor(99_999));
-		assertEquals(new Color(0x00ff80), TileImages.countColor(10_000_000));
+		assertEquals(PanelColors.STACK_COUNT_UNDER_100K, TileImages.countColor(99_999));
+		assertEquals(PanelColors.STACK_COUNT_FROM_10M, TileImages.countColor(10_000_000));
 	}
 
 	private static EventTile tile()

@@ -6,6 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
 import javax.swing.JComponent;
+import javax.swing.JToolTip;
 import net.runelite.client.util.AsyncBufferedImage;
 
 final class TileView extends JComponent
@@ -18,6 +19,23 @@ final class TileView extends JComponent
 	TileView()
 	{
 		setOpaque(false);
+	}
+
+	@Override
+	public JToolTip createToolTip()
+	{
+		JToolTip tip = new JToolTip()
+		{
+			@Override
+			public void updateUI()
+			{
+				super.updateUI();
+				setOpaque(true);
+				setBackground(PanelColors.BACKGROUND_COLOR);
+			}
+		};
+		tip.setComponent(this);
+		return tip;
 	}
 
 	void show(TileImages.Image tileImage)
@@ -123,7 +141,7 @@ final class TileView extends JComponent
 		{
 			return;
 		}
-		g.setColor(java.awt.Color.BLACK);
+		g.setColor(PanelColors.STACK_COUNT_SHADOW);
 		g.drawString(text, x + 1, y + 1);
 		g.setColor(TileImages.countColor(count));
 		g.drawString(text, x, y);
