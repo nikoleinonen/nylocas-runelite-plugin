@@ -139,8 +139,8 @@ final class EventPanel extends PluginPanel
 		super();
 		this.plugin = plugin;
 		setBorder(new EmptyBorder(0, 0, PluginPanel.BORDER_OFFSET, 0));
-		// The header and the connect row draw the top and bottom edges. This pane only keeps the left edge.
-		getScrollPane().setBorder(BorderFactory.createMatteBorder(0, 1, 0, 0, HEADER_LINE));
+		// The header and the connect row draw the top and bottom edges. This pane keeps the side edges.
+		getScrollPane().setBorder(BorderFactory.createMatteBorder(0, 1, 0, 1, HEADER_LINE));
 		// The bar keeps its column even when the list fits, so the board and item cards do not shift.
 		getScrollPane().setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
@@ -165,7 +165,7 @@ final class EventPanel extends PluginPanel
 
 		JPanel titleRow = new JPanel(new BorderLayout());
 		titleRow.setBackground(HEADER_COLOR);
-		titleRow.setBorder(BorderFactory.createMatteBorder(1, 1, 1, 0, HEADER_LINE));
+		titleRow.setBorder(BorderFactory.createMatteBorder(1, 1, 1, 1, HEADER_LINE));
 		titleRow.add(titleWrap, BorderLayout.WEST);
 		titleRow.add(buttons, BorderLayout.CENTER);
 
@@ -258,7 +258,7 @@ final class EventPanel extends PluginPanel
 		JPanel sessionRow = new JPanel(new BorderLayout());
 		sessionRow.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		sessionRow.setBorder(BorderFactory.createCompoundBorder(
-			BorderFactory.createMatteBorder(1, 1, 1, 0, HEADER_LINE),
+			BorderFactory.createMatteBorder(1, 1, 1, 1, HEADER_LINE),
 			new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 8, PluginPanel.BORDER_OFFSET)
 		));
 		sessionRow.add(sessionButtons, BorderLayout.CENTER);
