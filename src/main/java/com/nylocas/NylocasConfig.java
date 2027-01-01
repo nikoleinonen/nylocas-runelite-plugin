@@ -142,18 +142,6 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "hidePrivateMessages",
-		name = "Hide private messages",
-		description = "Hide private messages for the screenshot.",
-		position = 3,
-		section = submissionsSection
-	)
-	default boolean hidePrivateMessages()
-	{
-		return false;
-	}
-
-	@ConfigItem(
 		keyName = "receiveRank",
 		name = "First place changes",
 		description = "Show a chat message when a team takes the lead, first place becomes a tie, or a team wins the event.",

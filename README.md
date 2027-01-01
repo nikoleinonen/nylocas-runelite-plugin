@@ -55,9 +55,8 @@ It is recommended to take your own screenshot as a backup, unless you're confide
 | **Auto submit**                  | Sends a screenshot of the game as proof while the event is running. A matching drop before the start, or after the end, is not uploaded. The organizer approves or rejects it on the website.                                                                             |
 | **Save locally**                 | Saves that screenshot on your computer while the event is running, in a folder named after the event. A matching drop before the start, or after the end, is not saved. This stays on your machine.                                                                       |
 | **Send drop to Discord**         | When you get a drop while the event is running, it takes a screenshot of the game and sends it to the Discord webhook that the organizer has set. A matching drop before the start, or after the end, is not sent.                                                        |
-| **Hide private messages**        | Hides private chat in the screenshot.                                                                                                                                                                                                                                     |
 
-The plugin opens game chat for the screenshot. The screenshot can show your username, the chat, and other players who are on screen.
+The plugin opens game chat and hides private messages for the screenshot.
 
 ### Overlay
 
