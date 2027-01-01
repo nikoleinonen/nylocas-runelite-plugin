@@ -1,6 +1,8 @@
 package com.nylocas;
 
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -36,6 +38,16 @@ final class EventOverlay extends OverlayPanel
 		if (!visible(config.displayOverlay(), plugin.eventLoaded(), code, plugin.eventAfterEnd()))
 		{
 			return null;
+		}
+		Font font = plugin.overlayFont();
+		if (font != null)
+		{
+			graphics.setFont(font);
+		}
+		Color background = plugin.overlayColor();
+		if (background != null)
+		{
+			setPreferredColor(background);
 		}
 		String time = utcTime(Instant.now());
 		String shown = code + " " + time;

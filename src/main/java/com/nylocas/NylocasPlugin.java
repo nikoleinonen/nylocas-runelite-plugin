@@ -2,8 +2,10 @@ package com.nylocas;
 
 import com.google.gson.Gson;
 import com.google.inject.Provides;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Font;
 import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -32,6 +34,8 @@ import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.config.FontType;
+import net.runelite.client.config.RuneLiteConfig;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
@@ -87,6 +91,9 @@ public class NylocasPlugin extends Plugin
 	private ConfigManager configManager;
 
 	@Inject
+	private RuneLiteConfig runeLiteConfig;
+
+	@Inject
 	private ScheduledExecutorService executor;
 
 	private NavigationButton navButton;
@@ -112,6 +119,10 @@ public class NylocasPlugin extends Plugin
 	private boolean loggingIn;
 	private boolean awaitLogin;
 	private volatile boolean loginScreen;
+	private boolean syncingOverlayFont;
+	private boolean overlayFontReset;
+	private boolean syncingOverlayColor;
+	private boolean overlayColorReset;
 
 	@Provides
 	NylocasConfig provideConfig(ConfigManager configManager)
@@ -124,6 +135,8 @@ public class NylocasPlugin extends Plugin
 	{
 		running = true;
 		migrateTeamNotifications();
+		syncOverlayFont();
+		syncOverlayColor();
 		loginScreen = client.getGameState() == GameState.LOGIN_SCREEN;
 		boardClient = new EventBoardClient(okHttpClient, gson, clientThread, itemManager, this::localPlayerName);
 		if (drops == null)
@@ -200,6 +213,10 @@ public class NylocasPlugin extends Plugin
 			clientToolbar.removeNavigation(navButton);
 			navButton = null;
 		}
+		syncingOverlayFont = false;
+		overlayFontReset = false;
+		syncingOverlayColor = false;
+		overlayColorReset = false;
 		log.debug("Nylocas stopped");
 	}
 
@@ -245,6 +262,131 @@ public class NylocasPlugin extends Plugin
 		for (String oldKey : oldKeys)
 		{
 			configManager.unsetConfiguration(NylocasConfig.GROUP, oldKey);
+		}
+	}
+
+	Font overlayFont()
+	{
+		FontType type = OverlayFont.chosen(config.overlayFontOverride(), config.overlayFont(), runeLiteConfig.interfaceFont());
+		return type == null ? null : type.getFont();
+	}
+
+	private void onOverlayFontChanged(String newValue)
+	{
+		if (syncingOverlayFont)
+		{
+			return;
+		}
+		if (newValue == null)
+		{
+			overlayFontReset = true;
+			setOverlayFontOverride(false);
+			return;
+		}
+		if (overlayFontReset)
+		{
+			overlayFontReset = false;
+			syncOverlayFont();
+			return;
+		}
+		if (!config.overlayFontOverride() && !OverlayFont.same(config.overlayFont(), runeLiteConfig.interfaceFont()))
+		{
+			setOverlayFontOverride(true);
+		}
+	}
+
+	private void setOverlayFontOverride(boolean override)
+	{
+		if (config.overlayFontOverride() == override)
+		{
+			return;
+		}
+		configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.OVERLAY_FONT_OVERRIDE, override);
+	}
+
+	private void syncOverlayFont()
+	{
+		FontType clientFont = runeLiteConfig.interfaceFont();
+		OverlayFont.setInterfaceFont(clientFont);
+		if (!running || config.overlayFontOverride())
+		{
+			return;
+		}
+		if (configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.OVERLAY_FONT) != null
+			&& OverlayFont.same(config.overlayFont(), clientFont))
+		{
+			return;
+		}
+		syncingOverlayFont = true;
+		try
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.OVERLAY_FONT, clientFont);
+		}
+		finally
+		{
+			syncingOverlayFont = false;
+		}
+	}
+
+	Color overlayColor()
+	{
+		return OverlayColor.chosen(config.overlayColorOverride(), config.overlayColor(), runeLiteConfig.overlayBackgroundColor());
+	}
+
+	private void onOverlayColorChanged(String newValue)
+	{
+		if (syncingOverlayColor)
+		{
+			return;
+		}
+		if (newValue == null)
+		{
+			overlayColorReset = true;
+			setOverlayColorOverride(false);
+			return;
+		}
+		if (overlayColorReset)
+		{
+			overlayColorReset = false;
+			syncOverlayColor();
+			return;
+		}
+		if (!config.overlayColorOverride() && !OverlayColor.same(config.overlayColor(), runeLiteConfig.overlayBackgroundColor()))
+		{
+			setOverlayColorOverride(true);
+		}
+	}
+
+	private void setOverlayColorOverride(boolean override)
+	{
+		if (config.overlayColorOverride() == override)
+		{
+			return;
+		}
+		configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.OVERLAY_COLOR_OVERRIDE, override);
+	}
+
+	private void syncOverlayColor()
+	{
+		Color clientColor = runeLiteConfig.overlayBackgroundColor();
+		OverlayColor.setClientColor(clientColor);
+		if (!running || config.overlayColorOverride())
+		{
+			return;
+		}
+		if (configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.OVERLAY_COLOR) != null
+			&& OverlayColor.same(config.overlayColor(), clientColor))
+		{
+			return;
+		}
+		syncingOverlayColor = true;
+		try
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.OVERLAY_COLOR, clientColor);
+		}
+		finally
+		{
+			syncingOverlayColor = false;
 		}
 	}
 
@@ -392,8 +534,46 @@ public class NylocasPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
+		if (RuneLiteConfig.GROUP_NAME.equals(event.getGroup()))
+		{
+			if ("interfaceFontType".equals(event.getKey()))
+			{
+				syncOverlayFont();
+			}
+			else if ("overlayBackgroundColor".equals(event.getKey()))
+			{
+				syncOverlayColor();
+			}
+			return;
+		}
 		if (!NylocasConfig.GROUP.equals(event.getGroup()))
 		{
+			return;
+		}
+		if (NylocasConfig.OVERLAY_FONT.equals(event.getKey()))
+		{
+			onOverlayFontChanged(event.getNewValue());
+			return;
+		}
+		if (NylocasConfig.OVERLAY_FONT_OVERRIDE.equals(event.getKey()))
+		{
+			if (!config.overlayFontOverride())
+			{
+				syncOverlayFont();
+			}
+			return;
+		}
+		if (NylocasConfig.OVERLAY_COLOR.equals(event.getKey()))
+		{
+			onOverlayColorChanged(event.getNewValue());
+			return;
+		}
+		if (NylocasConfig.OVERLAY_COLOR_OVERRIDE.equals(event.getKey()))
+		{
+			if (!config.overlayColorOverride())
+			{
+				syncOverlayColor();
+			}
 			return;
 		}
 		if (NylocasConfig.PLUGIN_KEY.equals(event.getKey()))

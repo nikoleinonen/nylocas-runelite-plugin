@@ -66,6 +66,8 @@ The overlay sits at the top of the game. It is shown only while you are connecte
 | Setting             | What it does                                              |
 | ------------------- | --------------------------------------------------------- |
 | **Display overlay** | Shows the overlay after the event code is received. |
+| **Font**            | Font used for the event code and UTC time. Follows RuneLite's Interface font until you change it. Resetting this setting follows Interface font again. |
+| **Overlay color**   | Background color of the overlay. Follows RuneLite's Overlay color until you change it. Resetting this setting follows Overlay color again. |
 | **Code color**      | Color of the event code.                            |
 | **Time color**      | Color of the UTC time.                              |
 

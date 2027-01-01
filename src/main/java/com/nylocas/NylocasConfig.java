@@ -2,10 +2,12 @@ package com.nylocas;
 
 import java.awt.Color;
 
+import net.runelite.client.config.Alpha;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.FontType;
 
 @ConfigGroup(NylocasConfig.GROUP)
 public interface NylocasConfig extends Config
@@ -15,6 +17,10 @@ public interface NylocasConfig extends Config
 	String PLUGIN_KEY = "pluginKey";
 	String OWN_TEAM_NOTIFICATIONS = "ownTeamNotifications";
 	String ENEMY_TEAM_NOTIFICATIONS = "enemyTeamNotifications";
+	String OVERLAY_FONT = "overlayFont";
+	String OVERLAY_FONT_OVERRIDE = "overlayFontOverride";
+	String OVERLAY_COLOR = "overlayColor";
+	String OVERLAY_COLOR_OVERRIDE = "overlayColorOverride";
 
 	@ConfigSection(
 		name = "Event",
@@ -99,7 +105,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = "saveProofs",
 		name = "Save locally",
-		description = "Save proof screenshots to .runelite/plugin-data/nylocas-clan-events",
+		description = "Save proof screenshots<br><br>.runelite/plugin-data/nylocas-clan-events",
 		position = 1,
 		section = submissionsSection
 	)
@@ -217,10 +223,57 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = OVERLAY_FONT,
+		name = "Overlay font",
+		description = "Font used for the event code and UTC time. Follows RuneLite's Interface font until you change this.",
+		position = 1,
+		section = overlaySection
+	)
+	default FontType overlayFont()
+	{
+		return OverlayFont.interfaceFont();
+	}
+
+	@ConfigItem(
+		keyName = OVERLAY_FONT_OVERRIDE,
+		name = "Override font",
+		description = "Use the plugin overlay font instead of RuneLite's Interface font.",
+		hidden = true
+	)
+	default boolean overlayFontOverride()
+	{
+		return false;
+	}
+
+	@Alpha
+	@ConfigItem(
+		keyName = OVERLAY_COLOR,
+		name = "Overlay color",
+		description = "Background color of the event overlay. Follows RuneLite's Overlay color until you change this.",
+		position = 2,
+		section = overlaySection
+	)
+	default Color overlayColor()
+	{
+		return OverlayColor.clientColor();
+	}
+
+	@ConfigItem(
+		keyName = OVERLAY_COLOR_OVERRIDE,
+		name = "Override overlay color",
+		description = "Use the plugin overlay color instead of RuneLite's Overlay color.",
+		hidden = true
+	)
+	default boolean overlayColorOverride()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "codeColor",
 		name = "Code color",
 		description = "Color of the event code.",
-		position = 1,
+		position = 3,
 		section = overlaySection
 	)
 	default Color codeColor()
@@ -232,7 +285,7 @@ public interface NylocasConfig extends Config
 		keyName = "timeColor",
 		name = "Time color",
 		description = "Color of the UTC time.",
-		position = 2,
+		position = 4,
 		section = overlaySection
 	)
 	default Color timeColor()
