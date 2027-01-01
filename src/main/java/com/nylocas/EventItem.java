@@ -19,8 +19,8 @@ final class EventItem
 	List<String> pendingBy;
 	// Proofs reserved on this client, on top of the server's approved and pending.
 	transient int reserved;
-	transient int acked;
-	transient int holdBase;
+	transient int acknowledged;
+	transient int reservedBase;
 
 	@SerializedName("runelite_ids")
 	List<Integer> runeliteIds;

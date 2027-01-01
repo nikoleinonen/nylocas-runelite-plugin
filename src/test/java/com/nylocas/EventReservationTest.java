@@ -12,13 +12,13 @@ public class EventReservationTest
 	public void progressLeavesAnUploadInFlight()
 	{
 		EventItem item = item();
-		EventBoardClient.hold(item);
+		EventBoardClient.reserve(item);
 		List<EventTile> tiles = List.of(tile(item));
 
 		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false, null, null);
 
 		assertEquals(1, item.reserved);
-		assertEquals(0, item.acked);
+		assertEquals(0, item.acknowledged);
 		assertEquals(1, item.pending);
 	}
 
@@ -26,30 +26,30 @@ public class EventReservationTest
 	public void successfulUploadStaysReservedUntilTheServerCountsIt()
 	{
 		EventItem item = item();
-		EventBoardClient.hold(item);
+		EventBoardClient.reserve(item);
 		List<EventTile> tiles = List.of(tile(item));
-		EventBoardClient.acknowledgeHold(tiles, 4, "crystal_weapon_seed");
+		EventBoardClient.acknowledgeReservation(tiles, 4, "crystal_weapon_seed");
 
 		assertEquals(1, item.reserved);
-		assertEquals(1, item.acked);
+		assertEquals(1, item.acknowledged);
 
 		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 0, false, null, null);
 		assertEquals(1, item.reserved);
 
 		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false, null, null);
 		assertEquals(0, item.reserved);
-		assertEquals(0, item.acked);
+		assertEquals(0, item.acknowledged);
 		assertEquals(1, item.pending);
 	}
 
 	@Test
-	public void progressThatAlreadyLandedReleasesTheHoldOnSuccess()
+	public void progressThatAlreadyLandedReleasesTheReservationOnSuccess()
 	{
 		EventItem item = item();
-		EventBoardClient.hold(item);
+		EventBoardClient.reserve(item);
 		List<EventTile> tiles = List.of(tile(item));
 		EventBoardClient.applyServerProgress(tiles, 4, "crystal_weapon_seed", 0, 1, false, null, null);
-		EventBoardClient.acknowledgeHold(tiles, 4, "crystal_weapon_seed");
+		EventBoardClient.acknowledgeReservation(tiles, 4, "crystal_weapon_seed");
 
 		assertEquals(0, item.reserved);
 		assertEquals(1, item.pending);
@@ -60,9 +60,9 @@ public class EventReservationTest
 	{
 		EventItem item = item();
 		item.pending = 1;
-		EventBoardClient.hold(item);
+		EventBoardClient.reserve(item);
 		List<EventTile> tiles = List.of(tile(item));
-		EventBoardClient.acknowledgeHold(tiles, 4, "crystal_weapon_seed");
+		EventBoardClient.acknowledgeReservation(tiles, 4, "crystal_weapon_seed");
 
 		assertEquals(1, item.reserved);
 
@@ -72,42 +72,42 @@ public class EventReservationTest
 	}
 
 	@Test
-	public void failedUploadReleasesTheInFlightHold()
+	public void failedUploadReleasesTheInFlightReservation()
 	{
 		EventItem item = item();
-		EventBoardClient.hold(item);
-		EventBoardClient.hold(item);
+		EventBoardClient.reserve(item);
+		EventBoardClient.reserve(item);
 		List<EventTile> tiles = List.of(tile(item));
 
-		EventBoardClient.releaseHold(tiles, 4, "crystal_weapon_seed");
+		EventBoardClient.releaseReservation(tiles, 4, "crystal_weapon_seed");
 		assertEquals(1, item.reserved);
-		assertFalse(EventBoardClient.releaseHold(tiles, 9, "crystal_weapon_seed"));
+		assertFalse(EventBoardClient.releaseReservation(tiles, 9, "crystal_weapon_seed"));
 	}
 
 	@Test
 	public void failedUploadDoesNotReleaseASuccessfulOne()
 	{
 		EventItem item = item();
-		EventBoardClient.hold(item);
-		EventBoardClient.hold(item);
+		EventBoardClient.reserve(item);
+		EventBoardClient.reserve(item);
 		List<EventTile> tiles = List.of(tile(item));
-		EventBoardClient.acknowledgeHold(tiles, 4, "crystal_weapon_seed");
+		EventBoardClient.acknowledgeReservation(tiles, 4, "crystal_weapon_seed");
 
-		EventBoardClient.releaseHold(tiles, 4, "crystal_weapon_seed");
+		EventBoardClient.releaseReservation(tiles, 4, "crystal_weapon_seed");
 
 		assertEquals(1, item.reserved);
-		assertEquals(1, item.acked);
+		assertEquals(1, item.acknowledged);
 	}
 
 	@Test
 	public void refreshKeepsAnUploadTheFetchedBoardDoesNotShow()
 	{
-		EventItem held = item();
-		EventBoardClient.hold(held);
+		EventItem reserved = item();
+		EventBoardClient.reserve(reserved);
 		EventItem fetched = item();
 		List<EventTile> installed = EventBoardClient.copyTiles(List.of(tile(fetched)));
 
-		EventBoardClient.carryReservations(List.of(tile(held)), installed);
+		EventBoardClient.carryReservations(List.of(tile(reserved)), installed);
 
 		EventItem live = installed.get(0).items.get(0);
 		assertEquals(0, fetched.reserved);
@@ -116,16 +116,16 @@ public class EventReservationTest
 	}
 
 	@Test
-	public void refreshDropsAHoldTheFetchedBoardAlreadyCounts()
+	public void refreshDropsAReservationTheFetchedBoardAlreadyCounts()
 	{
-		EventItem held = item();
-		EventBoardClient.hold(held);
-		EventBoardClient.acknowledgeHold(List.of(tile(held)), 4, "crystal_weapon_seed");
+		EventItem reserved = item();
+		EventBoardClient.reserve(reserved);
+		EventBoardClient.acknowledgeReservation(List.of(tile(reserved)), 4, "crystal_weapon_seed");
 		EventItem fetched = item();
 		fetched.pending = 1;
 		List<EventTile> installed = EventBoardClient.copyTiles(List.of(tile(fetched)));
 
-		EventBoardClient.carryReservations(List.of(tile(held)), installed);
+		EventBoardClient.carryReservations(List.of(tile(reserved)), installed);
 
 		assertEquals(0, installed.get(0).items.get(0).reserved);
 		assertEquals(1, installed.get(0).items.get(0).pending);

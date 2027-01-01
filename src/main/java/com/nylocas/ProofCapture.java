@@ -62,14 +62,14 @@ final class ProofCapture
 	private final BooleanSupplier eventAfterEnd;
 	private final IntConsumer onEventEnded;
 	private final BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine;
-	private final Holds holds;
+	private final Reservations reservations;
 	private final List<Call> proofCalls = new ArrayList<>();
 	private volatile boolean running;
 	private int hiddenPrivateFrames;
 	private int openChatFrames;
 	private int savedChatView = -1;
 
-	ProofCapture(Client client, ClientThread clientThread, DrawManager drawManager, ScheduledExecutorService executor, OkHttpClient okHttpClient, Gson gson, IntSupplier sessionGeneration, BooleanSupplier eventAfterEnd, IntConsumer onEventEnded, BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine, Holds holds)
+	ProofCapture(Client client, ClientThread clientThread, DrawManager drawManager, ScheduledExecutorService executor, OkHttpClient okHttpClient, Gson gson, IntSupplier sessionGeneration, BooleanSupplier eventAfterEnd, IntConsumer onEventEnded, BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine, Reservations reservations)
 	{
 		this.client = client;
 		this.clientThread = clientThread;
@@ -81,7 +81,7 @@ final class ProofCapture
 		this.eventAfterEnd = eventAfterEnd;
 		this.onEventEnded = onEventEnded;
 		this.dropLine = dropLine;
-		this.holds = holds;
+		this.reservations = reservations;
 	}
 
 	void start()
@@ -487,7 +487,7 @@ final class ProofCapture
 		{
 			return;
 		}
-		holds.release(target.tile.id, target.item.key);
+		reservations.release(target.tile.id, target.item.key);
 	}
 
 	private void acknowledgeReservation(TileMatch.MatchedDrop target)
@@ -496,7 +496,7 @@ final class ProofCapture
 		{
 			return;
 		}
-		holds.acknowledge(target.tile.id, target.item.key);
+		reservations.acknowledge(target.tile.id, target.item.key);
 	}
 
 	private void postGameMessage(String message)
@@ -543,7 +543,7 @@ final class ProofCapture
 		return out.toByteArray();
 	}
 
-	interface Holds
+	interface Reservations
 	{
 		void release(long tileId, String itemKey);
 

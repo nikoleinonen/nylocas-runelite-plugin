@@ -147,7 +147,7 @@ public class NylocasPlugin extends Plugin
 		}
 		WebsocketFrames frames = new WebsocketFrames(config, () -> running, () -> panel, () -> boardClient, this::chat, drops::consume);
 		websocket = new EventWebsocket(okHttpClient, gson, executor, this, frames);
-		proofs = new ProofCapture(client, clientThread, drawManager, executor, okHttpClient, gson, this::sessionGeneration, this::eventAfterEnd, this::onProofEventEnded, (target, submitted) -> chatOwnDrops(List.of(target), submitted), new ProofCapture.Holds()
+		proofs = new ProofCapture(client, clientThread, drawManager, executor, okHttpClient, gson, this::sessionGeneration, this::eventAfterEnd, this::onProofEventEnded, (target, submitted) -> chatOwnDrops(List.of(target), submitted), new ProofCapture.Reservations()
 		{
 			@Override
 			public void release(long tileId, String itemKey)
@@ -1319,7 +1319,7 @@ public class NylocasPlugin extends Plugin
 			{
 				continue;
 			}
-			EventBoardClient.hold(target.item);
+			EventBoardClient.reserve(target.item);
 			target.itemName = drop.label;
 			targets.add(target);
 		}

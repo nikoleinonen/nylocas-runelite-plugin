@@ -91,15 +91,15 @@ final class EventBoardClient
 
 	void releaseReservation(long tileId, String itemKey)
 	{
-		clientThread.invoke(() -> releaseHold(matcherTiles, tileId, itemKey));
+		clientThread.invoke(() -> releaseReservation(matcherTiles, tileId, itemKey));
 	}
 
 	void acknowledgeReservation(long tileId, String itemKey)
 	{
-		clientThread.invoke(() -> acknowledgeHold(matcherTiles, tileId, itemKey));
+		clientThread.invoke(() -> acknowledgeReservation(matcherTiles, tileId, itemKey));
 	}
 
-	static void hold(EventItem item)
+	static void reserve(EventItem item)
 	{
 		if (item == null)
 		{
@@ -107,7 +107,7 @@ final class EventBoardClient
 		}
 		if (item.reserved == 0)
 		{
-			item.holdBase = item.approved + item.pending;
+			item.reservedBase = item.approved + item.pending;
 		}
 		item.reserved++;
 	}
@@ -126,7 +126,7 @@ final class EventBoardClient
 				{
 					if (item != null && itemKey != null && itemKey.equals(item.key))
 					{
-						retireAcked(item, approved + pending);
+						retireAcknowledged(item, approved + pending);
 						item.approved = approved;
 						item.pending = pending;
 						if (approvedBy != null)
@@ -146,31 +146,31 @@ final class EventBoardClient
 		}
 	}
 
-	static boolean releaseHold(List<EventTile> tiles, long tileId, String itemKey)
+	static boolean releaseReservation(List<EventTile> tiles, long tileId, String itemKey)
 	{
-		EventItem item = heldItem(tiles, tileId, itemKey);
-		if (item == null || item.reserved <= item.acked)
+		EventItem item = reservedItem(tiles, tileId, itemKey);
+		if (item == null || item.reserved <= item.acknowledged)
 		{
 			return false;
 		}
 		item.reserved--;
 		if (item.reserved == 0)
 		{
-			item.acked = 0;
-			item.holdBase = 0;
+			item.acknowledged = 0;
+			item.reservedBase = 0;
 		}
 		return true;
 	}
 
-	static void acknowledgeHold(List<EventTile> tiles, long tileId, String itemKey)
+	static void acknowledgeReservation(List<EventTile> tiles, long tileId, String itemKey)
 	{
-		EventItem item = heldItem(tiles, tileId, itemKey);
-		if (item == null || item.reserved <= item.acked)
+		EventItem item = reservedItem(tiles, tileId, itemKey);
+		if (item == null || item.reserved <= item.acknowledged)
 		{
 			return;
 		}
-		item.acked++;
-		retireAcked(item, item.approved + item.pending);
+		item.acknowledged++;
+		retireAcknowledged(item, item.approved + item.pending);
 	}
 
 	static void carryReservations(List<EventTile> from, List<EventTile> to)
@@ -179,7 +179,7 @@ final class EventBoardClient
 		{
 			return;
 		}
-		Map<Long, Map<String, EventItem>> held = new HashMap<>();
+		Map<Long, Map<String, EventItem>> reserved = new HashMap<>();
 		for (EventTile tile : from)
 		{
 			if (tile == null || tile.items == null)
@@ -192,20 +192,20 @@ final class EventBoardClient
 				{
 					continue;
 				}
-				Map<String, EventItem> items = held.computeIfAbsent(tile.id, id -> new HashMap<>());
+				Map<String, EventItem> items = reserved.computeIfAbsent(tile.id, id -> new HashMap<>());
 				EventItem existing = items.get(item.key);
 				if (existing == null)
 				{
 					EventItem copy = new EventItem();
 					copy.reserved = item.reserved;
-					copy.acked = item.acked;
-					copy.holdBase = item.holdBase;
+					copy.acknowledged = item.acknowledged;
+					copy.reservedBase = item.reservedBase;
 					items.put(item.key, copy);
 					continue;
 				}
 				existing.reserved += item.reserved;
-				existing.acked += item.acked;
-				existing.holdBase = Math.max(existing.holdBase, item.holdBase);
+				existing.acknowledged += item.acknowledged;
+				existing.reservedBase = Math.max(existing.reservedBase, item.reservedBase);
 			}
 		}
 		for (EventTile tile : to)
@@ -214,7 +214,7 @@ final class EventBoardClient
 			{
 				continue;
 			}
-			Map<String, EventItem> items = held.get(tile.id);
+			Map<String, EventItem> items = reserved.get(tile.id);
 			if (items == null)
 			{
 				continue;
@@ -231,14 +231,14 @@ final class EventBoardClient
 					continue;
 				}
 				item.reserved = carry.reserved;
-				item.acked = carry.acked;
-				item.holdBase = carry.holdBase;
-				retireAcked(item, item.approved + item.pending);
+				item.acknowledged = carry.acknowledged;
+				item.reservedBase = carry.reservedBase;
+				retireAcknowledged(item, item.approved + item.pending);
 			}
 		}
 	}
 
-	private static EventItem heldItem(List<EventTile> tiles, long tileId, String itemKey)
+	private static EventItem reservedItem(List<EventTile> tiles, long tileId, String itemKey)
 	{
 		if (tiles == null || itemKey == null)
 		{
@@ -261,7 +261,7 @@ final class EventBoardClient
 				{
 					first = item;
 				}
-				if (item.reserved > item.acked)
+				if (item.reserved > item.acknowledged)
 				{
 					return item;
 				}
@@ -271,25 +271,25 @@ final class EventBoardClient
 	}
 
 	// An upload that already succeeded stays reserved until the server total grows past the total at reserve time.
-	private static void retireAcked(EventItem item, int serverSum)
+	private static void retireAcknowledged(EventItem item, int serverSum)
 	{
-		if (item.acked <= 0 || serverSum <= item.holdBase)
+		if (item.acknowledged <= 0 || serverSum <= item.reservedBase)
 		{
 			return;
 		}
-		int retire = Math.min(item.acked, serverSum - item.holdBase);
-		item.acked -= retire;
+		int retire = Math.min(item.acknowledged, serverSum - item.reservedBase);
+		item.acknowledged -= retire;
 		item.reserved -= retire;
-		if (item.reserved < item.acked)
+		if (item.reserved < item.acknowledged)
 		{
-			item.reserved = item.acked;
+			item.reserved = item.acknowledged;
 		}
 		if (item.reserved < 0)
 		{
 			item.reserved = 0;
-			item.acked = 0;
+			item.acknowledged = 0;
 		}
-		item.holdBase = serverSum;
+		item.reservedBase = serverSum;
 	}
 
 	private static boolean hasApproved(EventTile tile)
@@ -477,7 +477,7 @@ final class EventBoardClient
 		{
 			return;
 		}
-		// The panel keeps the fetched tiles. Proof holds are copied onto the matcher list on the client thread.
+		// The panel keeps the fetched tiles. Proof reservations are copied onto the matcher list on the client thread.
 		clientThread.invoke(() -> installMatcherTiles(next, ticket));
 		players = copyPlayers(board);
 		teams = copyTeams(board);

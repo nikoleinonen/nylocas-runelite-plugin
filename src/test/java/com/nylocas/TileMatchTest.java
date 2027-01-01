@@ -66,7 +66,7 @@ public class TileMatchTest
 	public void localReservationFillsTheSlot()
 	{
 		EventTile tile = seedTile();
-		EventBoardClient.hold(tile.items.get(0));
+		EventBoardClient.reserve(tile.items.get(0));
 
 		assertNull(TileMatch.firstMatch(List.of(tile), "Crystalline Hunllef", 4207));
 	}
