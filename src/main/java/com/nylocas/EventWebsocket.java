@@ -384,6 +384,9 @@ final class EventWebsocket
 		@SerializedName("team_name")
 		String teamName;
 
+		@SerializedName("player_name")
+		String playerName;
+
 		@SerializedName("tile_id")
 		long tileId;
 

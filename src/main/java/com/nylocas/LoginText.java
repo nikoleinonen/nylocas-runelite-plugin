@@ -27,6 +27,11 @@ final class LoginText
 		return red(CONNECT_REMINDER);
 	}
 
+	static String started()
+	{
+		return red("The event has started. Good luck!");
+	}
+
 	private static String red(String line)
 	{
 		return ColorUtil.wrapWithColorTag(line, Color.RED);

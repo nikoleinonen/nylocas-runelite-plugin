@@ -24,10 +24,11 @@ public class WebsocketFramesTest
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "progress";
 		frame.approval = true;
+		frame.playerName = "Zezima";
 		frame.tileId = 4;
 		frames(config, lines, id -> false).onFrame(frame);
 		assertEquals(
-			List.of(NotificationText.approved(NotificationText.APPROVED, "", "", config.ownTeamColor(), config.tileColor())),
+			List.of(NotificationText.approved(NotificationText.APPROVED, "", "Zezima", "", config.ownTeamColor(), config.playerColor(), config.tileColor())),
 			lines);
 	}
 
@@ -69,6 +70,7 @@ public class WebsocketFramesTest
 		frame.type = "dropped";
 		frame.id = 3;
 		frame.teamName = "Red";
+		frame.playerName = "Zezima";
 		frame.item = "bandos_hilt";
 		frame.title = "Bandos";
 		frames(new NylocasConfig()
@@ -80,7 +82,33 @@ public class WebsocketFramesTest
 			}
 		}, lines, id -> false).onFrame(frame);
 		assertEquals(
-			List.of(NotificationText.drop(NotificationText.TEAM_DROP, "Red", "Bandos hilt", "Bandos", config.enemyTeamColor(), config.dropColor(), config.tileColor())),
+			List.of(NotificationText.drop(NotificationText.TEAM_DROP, "Red", "Zezima", "Bandos hilt", "Bandos", config.enemyTeamColor(), config.playerColor(), config.dropColor(), config.tileColor())),
+			lines);
+	}
+
+	@Test
+	public void completingApprovalChatsTwoLines()
+	{
+		List<String> lines = new ArrayList<>();
+		NylocasConfig config = new NylocasConfig()
+		{
+			@Override
+			public boolean ownTeamNotifications()
+			{
+				return true;
+			}
+		};
+		EventWebsocket.Frame frame = new EventWebsocket.Frame();
+		frame.type = "progress";
+		frame.approval = true;
+		frame.complete = true;
+		frame.playerName = "Zezima";
+		frame.tileId = 4;
+		frames(config, lines, id -> false).onFrame(frame);
+		assertEquals(
+			List.of(
+				NotificationText.approved(NotificationText.APPROVED, "", "Zezima", "", config.ownTeamColor(), config.playerColor(), config.tileColor()),
+				NotificationText.approved(NotificationText.COMPLETED, "", "", "", config.ownTeamColor(), config.playerColor(), config.tileColor())),
 			lines);
 	}
 
@@ -115,10 +143,11 @@ public class WebsocketFramesTest
 		frame.type = "progress";
 		frame.approval = true;
 		frame.teamName = "Red";
+		frame.playerName = "Zezima";
 		frame.tileId = 4;
 		frames(config, lines, id -> false).onFrame(frame);
 		assertEquals(
-			List.of(NotificationText.approved(NotificationText.APPROVED, "Red", "", config.enemyTeamColor(), config.tileColor())),
+			List.of(NotificationText.approved(NotificationText.APPROVED, "Red", "Zezima", "", config.enemyTeamColor(), config.playerColor(), config.tileColor())),
 			lines);
 	}
 
@@ -137,10 +166,11 @@ public class WebsocketFramesTest
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "progress";
 		frame.action = "reject";
+		frame.playerName = "Zezima";
 		frame.tileId = 4;
 		frames(config, lines, id -> false).onFrame(frame);
 		assertEquals(
-			List.of(NotificationText.rejected(NotificationText.REJECTED, "", "", "", config.ownTeamColor(), config.tileColor(), config.rejectionColor())),
+			List.of(NotificationText.rejected(NotificationText.REJECTED, "", "Zezima", "", "", config.ownTeamColor(), config.playerColor(), config.tileColor(), config.rejectionColor())),
 			lines);
 	}
 
@@ -160,10 +190,11 @@ public class WebsocketFramesTest
 		frame.type = "progress";
 		frame.action = "reject";
 		frame.teamName = "Red";
+		frame.playerName = "Zezima";
 		frame.tileId = 4;
 		frames(config, lines, id -> false).onFrame(frame);
 		assertEquals(
-			List.of(NotificationText.rejected(NotificationText.REJECTED, "Red", "", "", config.enemyTeamColor(), config.tileColor(), config.rejectionColor())),
+			List.of(NotificationText.rejected(NotificationText.REJECTED, "Red", "Zezima", "", "", config.enemyTeamColor(), config.playerColor(), config.tileColor(), config.rejectionColor())),
 			lines);
 	}
 

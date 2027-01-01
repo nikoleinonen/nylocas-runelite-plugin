@@ -17,5 +17,8 @@ public class LoginTextTest
 		assertEquals(
 			ColorUtil.wrapWithColorTag("Connect to the Nylocas event via the side panel. Clear the key to not get this message again.", Color.RED),
 			LoginText.reminder());
+		assertEquals(
+			ColorUtil.wrapWithColorTag("The event has started. Good luck!", Color.RED),
+			LoginText.started());
 	}
 }

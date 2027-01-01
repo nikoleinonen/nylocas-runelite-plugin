@@ -47,6 +47,7 @@ import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.DrawManager;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.util.ColorUtil;
 import net.runelite.client.util.Filepath;
 import net.runelite.client.util.ImageUtil;
 import net.runelite.client.util.Text;
@@ -107,6 +108,7 @@ public class NylocasPlugin extends Plugin
 	private final AtomicInteger sessionGeneration = new AtomicInteger();
 	private volatile boolean proofsStopped;
 	private volatile ScheduledFuture<?> eventEndTask;
+	private volatile ScheduledFuture<?> eventStartTask;
 	private volatile ScheduledFuture<?> revealTask;
 	private final AtomicInteger revealGeneration = new AtomicInteger();
 	private boolean revealRetried;
@@ -182,6 +184,7 @@ public class NylocasPlugin extends Plugin
 		loggingIn = false;
 		awaitLogin = false;
 		cancelEventEnd();
+		cancelEventStart();
 		cancelStartRefresh();
 		if (overlay != null)
 		{
@@ -812,6 +815,7 @@ public class NylocasPlugin extends Plugin
 	{
 		sessionGeneration.incrementAndGet();
 		cancelEventEnd();
+		cancelEventStart();
 		cancelBoardReveal();
 		cancelStartRefresh();
 		if (proofs != null)
@@ -838,6 +842,7 @@ public class NylocasPlugin extends Plugin
 		int ticket = sessionGeneration.incrementAndGet();
 		proofsStopped = false;
 		scheduleEventEnd(event == null ? null : event.endsAt, ticket);
+		scheduleEventStart(event == null ? null : event.startsAt, ticket);
 	}
 
 	void websocketEnded(boolean eventOver)
@@ -903,7 +908,7 @@ public class NylocasPlugin extends Plugin
 			return;
 		}
 		proofsStopped = true;
-		endEventSession(ProofErrors.KEY_REJECTED);
+		endEventSession(ColorUtil.wrapWithColorTag(ProofErrors.KEY_REJECTED, Color.RED));
 	}
 
 	private void endEventSession(String line)
@@ -919,7 +924,7 @@ public class NylocasPlugin extends Plugin
 			{
 				return;
 			}
-			chat(line);
+			chat(ProofErrors.EVENT_ENDED.equals(line) ? ColorUtil.wrapWithColorTag(line, Color.RED) : line);
 			if (ProofErrors.EVENT_ENDED.equals(line))
 			{
 				clearPluginKey();
@@ -943,6 +948,52 @@ public class NylocasPlugin extends Plugin
 	{
 		ScheduledFuture<?> task = eventEndTask;
 		eventEndTask = null;
+		if (task != null)
+		{
+			task.cancel(false);
+		}
+	}
+
+	private void scheduleEventStart(String startsAt, int ticket)
+	{
+		cancelEventStart();
+		Instant start = EventTime.parse(startsAt);
+		if (start == null || !EventTime.beforeStart(start, Instant.now()))
+		{
+			return;
+		}
+		long delay = Math.max(0L, start.toEpochMilli() - Instant.now().toEpochMilli());
+		eventStartTask = executor.schedule(() -> onLocalEventStart(ticket), delay, TimeUnit.MILLISECONDS);
+	}
+
+	private void onLocalEventStart(int ticket)
+	{
+		if (!running || ticket != sessionGeneration.get())
+		{
+			return;
+		}
+		EventBoardClient current = boardClient;
+		if (current == null || !current.eventLoaded())
+		{
+			return;
+		}
+		if (current.beforeStart())
+		{
+			Instant start = current.startsAt();
+			scheduleEventStart(start == null ? null : start.toString(), ticket);
+			return;
+		}
+		if (current.afterEnd())
+		{
+			return;
+		}
+		chat(LoginText.started());
+	}
+
+	private void cancelEventStart()
+	{
+		ScheduledFuture<?> task = eventStartTask;
+		eventStartTask = null;
 		if (task != null)
 		{
 			task.cancel(false);
@@ -993,7 +1044,7 @@ public class NylocasPlugin extends Plugin
 
 	void announceEventEnded()
 	{
-		chat(ProofErrors.EVENT_ENDED);
+		chat(ColorUtil.wrapWithColorTag(ProofErrors.EVENT_ENDED, Color.RED));
 	}
 
 	private void chat(String line)
@@ -1190,7 +1241,7 @@ public class NylocasPlugin extends Plugin
 		for (TileMatch.ProofTarget target : targets)
 		{
 			String dropName = target.itemName == null ? "" : target.itemName;
-			chat(NotificationText.drop(template, teamName(), dropName, TileText.tileTitle(target.tile), config.ownTeamColor(), config.dropColor(), config.tileColor()));
+			chat(NotificationText.drop(template, teamName(), "", dropName, TileText.tileTitle(target.tile), config.ownTeamColor(), config.playerColor(), config.dropColor(), config.tileColor()));
 		}
 	}
 

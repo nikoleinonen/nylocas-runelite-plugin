@@ -1,6 +1,8 @@
 package com.nylocas;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongPredicate;
@@ -54,7 +56,8 @@ final class WebsocketFrames
 			{
 				return;
 			}
-			chat.accept(NotificationText.drop(NotificationText.TEAM_DROP, team, itemLabel(frame), tileTitle(frame), accentColor(own), config.dropColor(), config.tileColor()));
+			String player = frame.playerName == null ? "" : frame.playerName;
+			chat.accept(NotificationText.drop(NotificationText.TEAM_DROP, team, player, itemLabel(frame), tileTitle(frame), accentColor(own), config.playerColor(), config.dropColor(), config.tileColor()));
 			return;
 		}
 		if ("code".equals(frame.type))
@@ -75,8 +78,7 @@ final class WebsocketFrames
 			}
 			if (rankChanged(frame) && config.firstPlaceChanges())
 			{
-				boolean winner = Boolean.TRUE.equals(frame.winner);
-				chat.accept(NotificationText.rank(rankTemplate(frame.leader, winner), frame.leader, accentColor(ownLeader(frame.leader))));
+				chat.accept(rankLine(frame));
 			}
 			EventPanel current = panel.get();
 			if (current != null)
@@ -95,7 +97,14 @@ final class WebsocketFrames
 			if (own && config.ownTeamNotifications() || !own && config.enemyTeamNotifications())
 			{
 				String team = own ? teamName() : (frame.teamName == null ? "" : frame.teamName);
-				chat.accept(NotificationText.approved(approvalTemplate(complete), team, tileTitle(frame), accentColor(own), config.tileColor()));
+				String player = frame.playerName == null ? "" : frame.playerName;
+				String tile = tileTitle(frame);
+				Color teamColor = accentColor(own);
+				chat.accept(NotificationText.approved(NotificationText.APPROVED, team, player, tile, teamColor, config.playerColor(), config.tileColor()));
+				if (complete)
+				{
+					chat.accept(NotificationText.approved(NotificationText.COMPLETED, team, "", tile, teamColor, config.playerColor(), config.tileColor()));
+				}
 			}
 		}
 		else if ("reject".equals(frame.action) || "delete".equals(frame.action))
@@ -161,34 +170,71 @@ final class WebsocketFrames
 	{
 		String tile = tileTitle(frame);
 		String team = own ? teamName() : (frame.teamName == null ? "" : frame.teamName);
+		String player = frame.playerName == null ? "" : frame.playerName;
 		Color teamColor = accentColor(own);
 		if ("reject".equals(frame.action))
 		{
-			chat.accept(NotificationText.rejected(rejectionTemplate(frame.rejectionReason), team, tile, frame.rejectionReason, teamColor, config.tileColor(), config.rejectionColor()));
+			chat.accept(NotificationText.rejected(rejectionTemplate(frame.rejectionReason), team, player, tile, frame.rejectionReason, teamColor, config.playerColor(), config.tileColor(), config.rejectionColor()));
 			return;
 		}
 		if ("delete".equals(frame.action))
 		{
-			chat.accept(NotificationText.deleted(NotificationText.DELETED, team, tile, teamColor, config.tileColor()));
+			chat.accept(NotificationText.deleted(NotificationText.DELETED, team, player, tile, teamColor, config.playerColor(), config.tileColor()));
 		}
 	}
 
-	private String approvalTemplate(boolean complete)
+	private String rankLine(EventWebsocket.Frame frame)
 	{
-		return complete ? NotificationText.APPROVED_COMPLETE : NotificationText.APPROVED;
-	}
-
-	private String rankTemplate(String leader, boolean winner)
-	{
+		String leader = frame.leader;
 		if (leader == null || leader.isEmpty())
 		{
-			return NotificationText.RANK_TIE;
+			return NotificationText.tied(tiedFirstNames(frame), teamName(), config.ownTeamColor(), config.enemyTeamColor());
 		}
-		if (winner)
+		boolean winner = Boolean.TRUE.equals(frame.winner);
+		String template = winner ? NotificationText.RANK_WIN : NotificationText.RANK_LEAD;
+		return NotificationText.rank(template, leader, accentColor(ownLeader(leader)));
+	}
+
+	private List<String> tiedFirstNames(EventWebsocket.Frame frame)
+	{
+		EventBoardClient stored = board.get();
+		if (stored == null)
 		{
-			return NotificationText.RANK_WIN;
+			return List.of();
 		}
-		return NotificationText.RANK_LEAD;
+		List<String> names = new ArrayList<>();
+		if (frame.places != null && !frame.places.isEmpty())
+		{
+			for (EventWebsocket.Place place : frame.places)
+			{
+				if (place == null || !"1st".equals(place.place))
+				{
+					continue;
+				}
+				addTiedName(names, stored.team(place.teamId));
+			}
+		}
+		else
+		{
+			for (EventTeam team : stored.teams())
+			{
+				if (team != null && "1st".equals(team.rank))
+				{
+					addTiedName(names, team);
+				}
+			}
+		}
+		names.sort(String.CASE_INSENSITIVE_ORDER);
+		return names;
+	}
+
+	private static void addTiedName(List<String> names, EventTeam team)
+	{
+		if (team == null || team.name == null || team.name.isEmpty() || names.contains(team.name))
+		{
+			return;
+		}
+		names.add(team.name);
 	}
 
 	static boolean rankChanged(EventWebsocket.Frame frame)

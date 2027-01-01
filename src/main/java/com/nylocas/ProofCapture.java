@@ -243,7 +243,7 @@ final class ProofCapture
 			}
 			else if (running && sendDiscord)
 			{
-				postGameMessage(ColorUtil.wrapWithColorTag("Could not send drop to Discord", Color.RED));
+				postGameMessage(ColorUtil.wrapWithColorTag("Unable to send screenshot to Discord.", Color.RED));
 			}
 			return;
 		}
@@ -263,11 +263,11 @@ final class ProofCapture
 			}
 			else if (saveLocally)
 			{
-				postGameMessage(ColorUtil.wrapWithColorTag("Could not save screenshot", Color.RED));
+				postGameMessage(ColorUtil.wrapWithColorTag("Unable to save screenshot locally.", Color.RED));
 			}
 			else if (sendDiscord)
 			{
-				postGameMessage(ColorUtil.wrapWithColorTag("Could not send drop to Discord", Color.RED));
+				postGameMessage(ColorUtil.wrapWithColorTag("Unable to send screenshot to Discord.", Color.RED));
 			}
 			return;
 		}
@@ -276,7 +276,7 @@ final class ProofCapture
 			boolean saved = saveScreenshot(directory, png, eventName, labels);
 			if (!saved && !uploadProofs)
 			{
-				postGameMessage(ColorUtil.wrapWithColorTag("Could not save screenshot", Color.RED));
+				postGameMessage(ColorUtil.wrapWithColorTag("Unable to save screenshot locally.", Color.RED));
 			}
 		}
 		if (sendDiscord && running)
@@ -322,7 +322,7 @@ final class ProofCapture
 		}
 		catch (IOException | RuntimeException ex)
 		{
-			log.warn("Could not save screenshot", ex);
+			log.warn("Unable to save screenshot locally.", ex);
 			return false;
 		}
 	}

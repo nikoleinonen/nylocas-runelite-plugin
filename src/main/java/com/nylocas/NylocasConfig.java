@@ -175,10 +175,22 @@ public interface NylocasConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "playerColor",
+		name = "Player color",
+		description = "Accent color for player names in chat notifications.",
+		position = 5,
+		section = notificationsSection
+	)
+	default Color playerColor()
+	{
+		return new Color(0x1D78A3);
+	}
+
+	@ConfigItem(
 		keyName = "rejectionColor",
 		name = "Rejection color",
 		description = "Accent color for rejection reasons in chat notifications.",
-		position = 5,
+		position = 6,
 		section = notificationsSection
 	)
 	default Color rejectionColor()
@@ -190,7 +202,7 @@ public interface NylocasConfig extends Config
 		keyName = "ownTeamColor",
 		name = "Own team color",
 		description = "Accent color for your team name in chat notifications.",
-		position = 6,
+		position = 7,
 		section = notificationsSection
 	)
 	default Color ownTeamColor()
@@ -202,7 +214,7 @@ public interface NylocasConfig extends Config
 		keyName = "enemyTeamColor",
 		name = "Enemy team color",
 		description = "Accent color for enemy team names in chat notifications.",
-		position = 7,
+		position = 8,
 		section = notificationsSection
 	)
 	default Color enemyTeamColor()

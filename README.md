@@ -73,19 +73,20 @@ The overlay sits at the top of the game. It is shown only while you are connecte
 
 ### Notifications
 
-These are game-chat messages. Team names, the drop, the tile, and a rejection reason use the colors at the bottom of this section. The rest of the line stays the normal chat color.
+These are game-chat messages. Team names, the player, the drop, the tile, and a rejection reason use the colors at the bottom of this section. The rest of the line stays the normal chat color.
 
-Your own drop is announced once the event has started and the board is loaded. With **Auto submit** off, that line appears as soon as you receive the drop. With **Auto submit** on, it waits for the server. An accepted proof says `You got: …, auto submitted`. A failed one is the plain `You got: …` line, then a red failure line. The other notices arrive while the session is connected. The checkboxes only decide whether those lines are written in chat.
+Your own drop is announced once the event has started and the board is loaded. With **Auto submit** off, that line appears as soon as you receive the drop. With **Auto submit** on, it waits for the server. An accepted proof says `You received … (automatically submitted)`. A failed one is the plain `You received …` line, then a red failure line. The other notices arrive while the session is connected. The checkboxes only decide whether those lines are written in chat.
 
 ![Notification settings](https://i.imgur.com/z2WZO4g.png)
 
 | Setting                      | What it does                                                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **First place changes**      | A team takes the lead, first place becomes a tie, or a team wins.                                                                     |
-| **Own team notifications**   | You or a teammate receive a drop, one of your team's proofs is approved, or one of your team's proofs is rejected or deleted.         |
-| **Enemy team notifications** | Another team receives a drop, another team's proof is approved, or another team's proof is rejected or deleted.                       |
+| **First place changes**      | A team takes the lead, first place becomes a tie, or a team wins. A tie names the teams in first.                                     |
+| **Own team notifications**   | You or a teammate receive a drop, one of your team's proofs is approved, a tile is completed, or a proof is rejected or deleted.     |
+| **Enemy team notifications** | Another team receives a drop, another team's proof is approved, a tile is completed, or a proof is rejected or deleted.               |
 | **Drop color**               | Color of the item name.                                                                                                               |
 | **Tile color**               | Color of the tile name.                                                                                                               |
+| **Player color**             | Color of the player name on a team drop, approval, rejection, or deletion line.                                                       |
 | **Rejection color**          | Color of the rejection reason.                                                                                                        |
 | **Own team color**           | Color of your team, and of the leader when your team is in front.                                                                     |
 | **Enemy team color**         | Color of another team, and of the leader when another team is in front.                                                               |
