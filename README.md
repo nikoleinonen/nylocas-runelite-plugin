@@ -6,7 +6,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 ## What you can do
 
-- See a team's board, that team's place, and what each tile still needs. The team name at the top of the panel is a dropdown, so you can switch boards.
+- See a team's board, that team's place, and what each tile still needs. The team name at the top of the panel is a dropdown, so you can switch boards. The open list shows each team's place and points.
 - Get a screenshot when a drop matches an open tile, save it on your computer, and send it in as proof.
 - With **Auto submit** on, post that same screenshot to the event's Discord channel, if the organizer set one up.
 - Show the event code and the current UTC time on the game screen during the event, so a proof image has both in it.
@@ -16,7 +16,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 ![The side panel, with the board and a tile selected](https://i.imgur.com/A0NXRDS.png)
 
-The top of the panel shows a team dropdown. It starts on your team. Under that, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
+The top of the panel shows a team dropdown. It starts on your team. The closed dropdown shows that team name. Open the list to see each team's place on the left and that team's points over the board maximum on the right. The open list grows wider than the panel when a team name needs the extra space. Your team stays at the top of the list, and the other teams keep event order. Under the dropdown, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
 
 Before the event starts, the panel counts down above the session buttons, in the form `Starts in: 10d 10h 18m 22s`. During the event, that same spot counts down with `Ends in: 10d 10h 18m 22s`.
 

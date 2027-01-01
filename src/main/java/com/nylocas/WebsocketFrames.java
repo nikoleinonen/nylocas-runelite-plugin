@@ -138,6 +138,10 @@ final class WebsocketFrames
 		{
 			current.noteOwnOpenRow(frame.openRow);
 		}
+		if (current != null)
+		{
+			current.refreshTeamMenu();
+		}
 	}
 
 	private void refetchMissingTile()

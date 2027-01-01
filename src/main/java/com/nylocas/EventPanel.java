@@ -28,7 +28,6 @@ import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -36,6 +35,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.ListCellRenderer;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JToolTip;
@@ -1393,6 +1393,7 @@ final class EventPanel extends PluginPanel
 			teams = board.teams;
 		}
 		long own = plugin.ownTeamId();
+		teams = selectorTeams(teams, own);
 		boolean keep = false;
 		TeamChoice selected = null;
 		TeamChoice ownChoice = null;
@@ -1612,6 +1613,52 @@ final class EventPanel extends PluginPanel
 		return own ? PanelColors.OWN_TEAM_NAME : PanelColors.ENEMY_TEAM_NAME;
 	}
 
+	static List<EventTeam> selectorTeams(List<EventTeam> teams, long ownTeamId)
+	{
+		if (teams == null || teams.isEmpty())
+		{
+			return List.of();
+		}
+		List<EventTeam> ordered = new ArrayList<>();
+		EventTeam own = null;
+		for (EventTeam team : teams)
+		{
+			if (team == null)
+			{
+				continue;
+			}
+			if (own == null && ownTeamId != 0 && team.id == ownTeamId)
+			{
+				own = team;
+				continue;
+			}
+			ordered.add(team);
+		}
+		if (own != null)
+		{
+			ordered.add(0, own);
+		}
+		return ordered;
+	}
+
+	void refreshTeamMenu()
+	{
+		if (stopped)
+		{
+			return;
+		}
+		teamSelect.repaint();
+		if (!teamSelect.isPopupVisible() || teamSelect.getAccessibleContext() == null)
+		{
+			return;
+		}
+		Object child = teamSelect.getAccessibleContext().getAccessibleChild(0);
+		if (child instanceof BasicComboPopup)
+		{
+			((BasicComboPopup) child).getList().repaint();
+		}
+	}
+
 	private static final class TeamChoice
 	{
 		private final long id;
@@ -1630,31 +1677,96 @@ final class EventPanel extends PluginPanel
 		}
 	}
 
-	private final class TeamRenderer extends DefaultListCellRenderer
+	private final class TeamRenderer implements ListCellRenderer<TeamChoice>
 	{
-		@Override
-		public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focused)
+		private final JLabel closed = new JLabel();
+		private final JPanel row = new JPanel(new BorderLayout(6, 0));
+		private final JLabel place = new JLabel();
+		private final JLabel name = new JLabel();
+		private final JLabel score = new JLabel();
+
+		private TeamRenderer()
 		{
-			super.getListCellRendererComponent(list, value, index, selected, focused);
-			TeamChoice choice = value instanceof TeamChoice ? (TeamChoice) value : null;
+			row.add(place, BorderLayout.WEST);
+			row.add(name, BorderLayout.CENTER);
+			row.add(score, BorderLayout.EAST);
+			place.setOpaque(false);
+			name.setOpaque(false);
+			score.setOpaque(false);
+			score.setHorizontalAlignment(JLabel.RIGHT);
+		}
+
+		@Override
+		public Component getListCellRendererComponent(JList<? extends TeamChoice> list, TeamChoice choice, int index, boolean selected, boolean focused)
+		{
 			boolean own = choice != null && plugin.isOwnTeam(choice.id, choice.name);
-			setText(choice == null ? "" : choice.name);
-			setFont(teamSelect.getFont());
-			setForeground(teamColor(own));
+			String teamName = choice == null || choice.name == null ? "" : choice.name;
+			Font font = teamSelect.getFont();
+			EventTeam team = choice == null ? null : plugin.team(choice.id);
+			String rankText = team == null || team.rank == null ? "" : team.rank.trim();
+			String pointsText = pointsLabel(team == null ? null : team.points, maxPoints);
+			int rowWidth = dropdownRowWidth(teamSelect.getFontMetrics(font), rankText, teamName, pointsText);
 			if (index < 0)
 			{
-				setOpaque(false);
-				setBackground(teamSelect.getBackground());
-				setBorder(null);
+				closed.setPreferredSize(null);
+				closed.setText(teamName);
+				closed.setFont(font);
+				closed.setForeground(teamColor(own));
+				closed.setOpaque(false);
+				closed.setBackground(teamSelect.getBackground());
+				closed.setBorder(null);
+				closed.setPreferredSize(new Dimension(rowWidth, closed.getPreferredSize().height));
+				return closed;
+			}
+			place.setFont(font);
+			name.setFont(font);
+			score.setFont(font);
+			place.setText(rankText);
+			place.setForeground(rankColor(rankText));
+			place.setVisible(!rankText.isEmpty());
+			if (rankText.isEmpty())
+			{
+				place.setPreferredSize(null);
 			}
 			else
 			{
-				setOpaque(true);
-				setBackground(selected ? PanelColors.TEAM_DROPDOWN_HOVER : PanelColors.TEAM_SELECTOR_DROPDOWN_BACKGROUND);
-				setBorder(new EmptyBorder(3, 6, 3, 6));
+				int slot = teamSelect.getFontMetrics(font).stringWidth("WINNER");
+				place.setPreferredSize(new Dimension(slot, place.getPreferredSize().height));
 			}
-			return this;
+			name.setForeground(teamColor(own));
+			score.setText(pointsText);
+			score.setForeground(PanelColors.TEAM_POINTS);
+			score.setVisible(!pointsText.isEmpty());
+			row.setOpaque(true);
+			row.setBackground(selected ? PanelColors.TEAM_DROPDOWN_HOVER : PanelColors.TEAM_SELECTOR_DROPDOWN_BACKGROUND);
+			row.setBorder(new EmptyBorder(3, 6, 3, 6));
+			name.setText(teamName);
+			row.setPreferredSize(null);
+			row.setPreferredSize(new Dimension(rowWidth, row.getPreferredSize().height));
+			return row;
 		}
+	}
+
+	static int dropdownRowWidth(FontMetrics metrics, String rankText, String teamName, String pointsText)
+	{
+		if (metrics == null)
+		{
+			return 0;
+		}
+		int width = 12;
+		if (rankText != null && !rankText.isEmpty())
+		{
+			width += metrics.stringWidth("WINNER") + 6;
+		}
+		if (teamName != null && !teamName.isEmpty())
+		{
+			width += metrics.stringWidth(teamName);
+		}
+		if (pointsText != null && !pointsText.isEmpty())
+		{
+			width += 6 + metrics.stringWidth(pointsText);
+		}
+		return width;
 	}
 
 	private void showRank(EventBoard board)
@@ -1694,6 +1806,7 @@ final class EventPanel extends PluginPanel
 		points.setText("<html><nobr><b><span style='color: " + hex(PanelColors.TEAM_POINTS) + "'>" + escape(label) + "</span></b></nobr></html>");
 		points.setVisible(true);
 		syncPlaceRow();
+		refreshTeamMenu();
 	}
 
 	private void clearRank()
@@ -2455,6 +2568,7 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		showViewedTeam(null);
+		refreshTeamMenu();
 	}
 
 	String tileTitle(long tileId)
