@@ -283,6 +283,12 @@ public class NylocasPlugin extends Plugin
 		return current == null ? null : current.startsAt();
 	}
 
+	Instant eventEndsAt()
+	{
+		EventBoardClient current = boardClient;
+		return current == null ? null : current.endsAt();
+	}
+
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
 	{

@@ -18,7 +18,7 @@ Your in-game name has to be on a team for you to connect successfully. Everyone 
 
 The top of the panel shows a team dropdown. It starts on your team. Under that, that team's place sits on the left and that team's points over the board maximum sit on the right. Drops and proofs still use your own team.
 
-Before the event starts, the panel counts down above the session buttons, in the form `The event starts in` then `10d 10h 18m 22s`.
+Before the event starts, the panel counts down above the session buttons, in the form `Starts in: 10d 10h 18m 22s`. During the event, that same spot counts down with `Ends in: 10d 10h 18m 22s`.
 
 Tiles your team have finished are green. Tiles that are partially completed are yellow. Click a tile to see its name and point value, the items, and how many are approved. Free tiles show the name only. Hover an item to see the sources it is allowed from, who got each approved drop, and who submitted each pending drop. Repeat drops from the same player are grouped. A yellow **pending** count is a proof the organizer has not reviewed yet.
 

@@ -78,9 +78,9 @@ final class EventPanel extends PluginPanel
 	private final JButton sessionButton = new JButton("Connect");
 	private final JButton reconnectButton = new JButton("Reconnect");
 	private final JPanel sessionButtons = new JPanel(new GridLayout(1, 1));
-	private final JPanel startCountdown = new JPanel();
-	private final JLabel startCountdownTime = centeredLabel("", false, PanelColors.START_COUNTDOWN_TIME);
-	private Timer startCountdownTimer;
+	private final JPanel countdown = new JPanel();
+	private final JLabel countdownText = centeredLabel("", false, PanelColors.COUNTDOWN_LABEL);
+	private Timer countdownTimer;
 	private final JComboBox<TeamChoice> teamSelect = new JComboBox<>();
 	private final JPanel teamHeader = new ShrinkWidth(new BorderLayout());
 	private boolean fillingTeams;
@@ -246,19 +246,18 @@ final class EventPanel extends PluginPanel
 		reconnectButton.addActionListener(event -> reconnect());
 		sessionButtons.setOpaque(false);
 		sessionButtons.add(sessionButton);
-		startCountdown.setLayout(new BoxLayout(startCountdown, BoxLayout.Y_AXIS));
-		startCountdown.setOpaque(false);
-		startCountdown.setBorder(new EmptyBorder(0, 0, 8, 0));
-		startCountdown.setVisible(false);
-		startCountdown.add(centeredLabel("The event starts in", true, PanelColors.START_COUNTDOWN_LABEL));
-		startCountdown.add(startCountdownTime);
+		countdown.setLayout(new BoxLayout(countdown, BoxLayout.Y_AXIS));
+		countdown.setOpaque(false);
+		countdown.setBorder(new EmptyBorder(0, 0, 8, 0));
+		countdown.setVisible(false);
+		countdown.add(countdownText);
 		JPanel sessionRow = new JPanel(new BorderLayout());
 		sessionRow.setBackground(PanelColors.SESSION_ROW_BACKGROUND);
 		sessionRow.setBorder(BorderFactory.createCompoundBorder(
 			BorderFactory.createMatteBorder(1, 1, 1, 1, PanelColors.SESSION_ROW_BORDER),
 			new EmptyBorder(8, PluginPanel.BORDER_OFFSET, 8, PluginPanel.BORDER_OFFSET)
 		));
-		sessionRow.add(startCountdown, BorderLayout.NORTH);
+		sessionRow.add(countdown, BorderLayout.NORTH);
 		sessionRow.add(sessionButtons, BorderLayout.CENTER);
 		JPanel wrapped = getWrappedPanel();
 		wrapped.setBackground(PanelColors.BACKGROUND_COLOR);
@@ -585,7 +584,7 @@ final class EventPanel extends PluginPanel
 			cooldownTimer.stop();
 		}
 		stopRevealTimer();
-		stopStartCountdownTimer();
+		stopCountdownTimer();
 	}
 
 	private void startCooldown()
@@ -801,7 +800,7 @@ final class EventPanel extends PluginPanel
 			}
 			plugin.scheduleBoardReveal(board);
 			plugin.scheduleStartRefresh(board);
-			syncStartCountdown();
+			syncCountdown();
 			return;
 		}
 		boardConcealed = false;
@@ -816,7 +815,7 @@ final class EventPanel extends PluginPanel
 		selectedCell = null;
 		paintGrid();
 		updateSessionButton();
-		syncStartCountdown();
+		syncCountdown();
 		if (reopenSocket)
 		{
 			plugin.openWebsocket(board);
@@ -1146,83 +1145,139 @@ final class EventPanel extends PluginPanel
 		return connected && EventTime.beforeStart(startsAt, now);
 	}
 
+	static boolean showEndCountdown(boolean connected, Instant startsAt, Instant endsAt, Instant now)
+	{
+		return connected && now != null && endsAt != null && !EventTime.beforeStart(startsAt, now) && !EventTime.afterEnd(endsAt, now);
+	}
+
+	static String sessionCountdownHeading(boolean connected, Instant startsAt, Instant endsAt, Instant now)
+	{
+		if (showStartCountdown(connected, startsAt, now))
+		{
+			return "Starts in:";
+		}
+		if (showEndCountdown(connected, startsAt, endsAt, now))
+		{
+			return "Ends in:";
+		}
+		return "";
+	}
+
+	static Instant sessionCountdownTarget(boolean connected, Instant startsAt, Instant endsAt, Instant now)
+	{
+		if (showStartCountdown(connected, startsAt, now))
+		{
+			return startsAt;
+		}
+		if (showEndCountdown(connected, startsAt, endsAt, now))
+		{
+			return endsAt;
+		}
+		return null;
+	}
+
 	static String eventStartCountdown(Instant startsAt, Instant now)
 	{
-		if (startsAt == null || now == null)
+		return eventCountdown(startsAt, now);
+	}
+
+	static String eventEndCountdown(Instant endsAt, Instant now)
+	{
+		return eventCountdown(endsAt, now);
+	}
+
+	static String eventCountdown(Instant target, Instant now)
+	{
+		if (target == null || now == null)
 		{
 			return "";
 		}
-		long seconds = Math.max(0, Duration.between(now, startsAt).getSeconds());
+		long seconds = Math.max(0, Duration.between(now, target).getSeconds());
 		return EventOverlay.countdown(seconds);
 	}
 
-	private void syncStartCountdown()
+	static String sessionCountdownLine(boolean connected, Instant startsAt, Instant endsAt, Instant now)
 	{
-		if (stopped || !showStartCountdown(connected, plugin.eventStartsAt(), Instant.now()))
+		String heading = sessionCountdownHeading(connected, startsAt, endsAt, now);
+		if (heading.isEmpty())
 		{
-			hideStartCountdown();
+			return "";
+		}
+		return heading + " " + eventCountdown(sessionCountdownTarget(connected, startsAt, endsAt, now), now);
+	}
+
+	private void syncCountdown()
+	{
+		Instant now = Instant.now();
+		if (stopped || sessionCountdownTarget(connected, plugin.eventStartsAt(), plugin.eventEndsAt(), now) == null)
+		{
+			hideCountdown();
 			return;
 		}
-		startCountdown.setVisible(true);
-		updateStartCountdownText();
-		startStartCountdownTimer();
-		startCountdown.revalidate();
-		startCountdown.repaint();
-		if (startCountdown.getParent() != null)
+		countdown.setVisible(true);
+		updateCountdownText();
+		startCountdownTimer();
+		countdown.revalidate();
+		countdown.repaint();
+		if (countdown.getParent() != null)
 		{
-			startCountdown.getParent().revalidate();
-			startCountdown.getParent().repaint();
+			countdown.getParent().revalidate();
+			countdown.getParent().repaint();
 		}
 	}
 
-	private void hideStartCountdown()
+	private void hideCountdown()
 	{
-		stopStartCountdownTimer();
-		if (!startCountdown.isVisible())
+		stopCountdownTimer();
+		if (!countdown.isVisible())
 		{
 			return;
 		}
-		startCountdown.setVisible(false);
-		startCountdown.revalidate();
-		startCountdown.repaint();
-		if (startCountdown.getParent() != null)
+		countdown.setVisible(false);
+		countdown.revalidate();
+		countdown.repaint();
+		if (countdown.getParent() != null)
 		{
-			startCountdown.getParent().revalidate();
-			startCountdown.getParent().repaint();
+			countdown.getParent().revalidate();
+			countdown.getParent().repaint();
 		}
 	}
 
-	private void startStartCountdownTimer()
+	private void startCountdownTimer()
 	{
-		if (startCountdownTimer != null)
+		if (countdownTimer != null)
 		{
-			startCountdownTimer.stop();
+			countdownTimer.stop();
 		}
-		startCountdownTimer = new Timer(1_000, event -> updateStartCountdown());
-		startCountdownTimer.start();
+		countdownTimer = new Timer(1_000, event -> updateCountdown());
+		countdownTimer.start();
 	}
 
-	private void stopStartCountdownTimer()
+	private void stopCountdownTimer()
 	{
-		if (startCountdownTimer != null)
+		if (countdownTimer != null)
 		{
-			startCountdownTimer.stop();
+			countdownTimer.stop();
 		}
 	}
 
-	private void updateStartCountdown()
+	private void updateCountdown()
 	{
-		if (stopped || !showStartCountdown(connected, plugin.eventStartsAt(), Instant.now()))
+		Instant now = Instant.now();
+		if (stopped || sessionCountdownTarget(connected, plugin.eventStartsAt(), plugin.eventEndsAt(), now) == null)
 		{
-			hideStartCountdown();
+			hideCountdown();
 			return;
 		}
-		updateStartCountdownText();
+		updateCountdownText();
 	}
 
-	private void updateStartCountdownText()
+	private void updateCountdownText()
 	{
-		startCountdownTime.setText(centeredHtml(eventStartCountdown(plugin.eventStartsAt(), Instant.now()), false, PanelColors.START_COUNTDOWN_TIME));
+		Instant now = Instant.now();
+		Instant startsAt = plugin.eventStartsAt();
+		Instant endsAt = plugin.eventEndsAt();
+		countdownText.setText(centeredHtml(sessionCountdownLine(connected, startsAt, endsAt, now), false, PanelColors.COUNTDOWN_LABEL));
 	}
 
 	private JPanel questionCell()
@@ -1312,7 +1367,7 @@ final class EventPanel extends PluginPanel
 		revealTime = null;
 		hintShown = false;
 		stopRevealTimer();
-		hideStartCountdown();
+		hideCountdown();
 		detail.setPreferredSize(null);
 		detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
 		openRow = 0;

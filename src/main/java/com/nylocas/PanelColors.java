@@ -73,8 +73,7 @@ final class PanelColors
     static final Color TILE_INCOMPLETE_STATUS = MUTED_TEXT_COLOR;
 
     // Footer
-    static final Color START_COUNTDOWN_LABEL = TEXT_COLOR;
-    static final Color START_COUNTDOWN_TIME = TEXT_COLOR;
+    static final Color COUNTDOWN_LABEL = TEXT_COLOR;
     static final Color SESSION_ROW_BACKGROUND = BACKGROUND_COLOR;
     static final Color SESSION_ROW_BORDER = BORDER_COLOR;
     static final Color SESSION_BUTTON_BACKGROUND = SURFACE_COLOR;
