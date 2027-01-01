@@ -115,7 +115,6 @@ final class EventPanel extends PluginPanel
 	private JPanel selectedCell;
 	private BufferedImage lockedIcon;
 	private boolean fetching;
-	private boolean refreshingBoard;
 	private boolean connected;
 	private Announce announce = Announce.NONE;
 	private volatile boolean acceptBoard;
@@ -409,7 +408,6 @@ final class EventPanel extends PluginPanel
 		}
 		announce = Announce.OPEN;
 		fetching = true;
-		refreshingBoard = false;
 		acceptBoard = true;
 		updateSessionButton();
 		showMessage(CONNECTING);
@@ -444,7 +442,6 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		fetching = true;
-		refreshingBoard = false;
 		acceptBoard = true;
 		updateSessionButton();
 		showMessage(CONNECTING);
@@ -454,7 +451,6 @@ final class EventPanel extends PluginPanel
 		if (!plugin.fetchEvent(key, this))
 		{
 			fetching = false;
-			refreshingBoard = false;
 			updateSessionButton();
 			return;
 		}
@@ -475,7 +471,6 @@ final class EventPanel extends PluginPanel
 		}
 		announce = Announce.RECONNECT;
 		fetching = true;
-		refreshingBoard = true;
 		acceptBoard = true;
 		updateSessionButton();
 		showMessage(CONNECTING);
@@ -483,7 +478,6 @@ final class EventPanel extends PluginPanel
 		{
 			announce = Announce.NONE;
 			fetching = false;
-			refreshingBoard = false;
 			updateSessionButton();
 			return;
 		}
@@ -508,13 +502,11 @@ final class EventPanel extends PluginPanel
 		}
 		announce = Announce.NONE;
 		fetching = true;
-		refreshingBoard = true;
 		acceptBoard = true;
 		updateSessionButton();
 		if (!plugin.fetchForReconnect(key, this))
 		{
 			fetching = false;
-			refreshingBoard = false;
 			updateSessionButton();
 			plugin.socketRefetchFailed();
 		}
@@ -527,7 +519,6 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		fetching = false;
-		refreshingBoard = false;
 		updateSessionButton();
 		plugin.socketRefetchFailed();
 	}
@@ -559,7 +550,6 @@ final class EventPanel extends PluginPanel
 	{
 		connected = false;
 		fetching = false;
-		refreshingBoard = false;
 		acceptBoard = false;
 		announce = Announce.NONE;
 		plugin.endSession();
@@ -577,7 +567,6 @@ final class EventPanel extends PluginPanel
 	{
 		stopped = true;
 		connected = false;
-		refreshingBoard = false;
 		acceptBoard = false;
 		if (cooldownTimer != null)
 		{
@@ -660,7 +649,6 @@ final class EventPanel extends PluginPanel
 		announce = Announce.NONE;
 		boolean ended = "event has ended".equals(message);
 		message = fetchStatus(message);
-		refreshingBoard = false;
 		connected = false;
 		acceptBoard = false;
 		clearRank();
@@ -773,7 +761,6 @@ final class EventPanel extends PluginPanel
 			return;
 		}
 		fetching = false;
-		refreshingBoard = false;
 		clearNotice();
 		websiteUrl = NylocasUrls.event(board == null ? "" : board.type, board == null ? 0 : board.eventId);
 		connected = true;
