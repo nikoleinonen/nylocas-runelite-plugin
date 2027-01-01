@@ -60,6 +60,7 @@ final class EventBoardClient
 	private volatile boolean eventStarted;
 	private volatile Instant startsAt;
 	private volatile Instant endsAt;
+	private volatile Instant boardVisibleAt;
 
 	EventBoardClient(OkHttpClient okHttpClient, Gson gson, ClientThread clientThread, ItemManager itemManager, Supplier<String> loggedInName)
 	{
@@ -329,6 +330,7 @@ final class EventBoardClient
 		eventStarted = false;
 		startsAt = null;
 		endsAt = null;
+		boardVisibleAt = null;
 		sessionKey = "";
 	}
 
@@ -356,20 +358,26 @@ final class EventBoardClient
 		eventStarted = false;
 		startsAt = null;
 		endsAt = null;
+		boardVisibleAt = null;
 		sessionKey = "";
 	}
 
 	void refresh(EventPanel panel, int rowTicket)
 	{
-		refresh(panel, rowTicket, false);
+		refresh(panel, rowTicket, false, false, cacheBustNow(), false);
 	}
 
 	void refreshAtStart(EventPanel panel, int rowTicket)
 	{
-		refresh(panel, rowTicket, true);
+		refresh(panel, rowTicket, true, false, cacheBustAt(startsAt), false);
 	}
 
-	private void refresh(EventPanel panel, int rowTicket, boolean startRefresh)
+	void refreshAtReveal(EventPanel panel, int rowTicket)
+	{
+		refresh(panel, rowTicket, false, true, cacheBustAt(boardVisibleAt), false);
+	}
+
+	private void refresh(EventPanel panel, int rowTicket, boolean startRefresh, boolean revealRefresh, long cacheBust, boolean retried)
 	{
 		String key = sessionKey;
 		if (!running || panel == null || key == null || key.isEmpty())
@@ -382,7 +390,7 @@ final class EventBoardClient
 		}
 		int ticket = generation.get();
 		Request request = new Request.Builder()
-			.url(NylocasUrls.pluginEventFresh(key, System.currentTimeMillis()))
+			.url(NylocasUrls.pluginEventFresh(key, cacheBust))
 			.header("Accept", "application/json")
 			.build();
 		okHttpClient.newCall(request).enqueue(new Callback()
@@ -415,10 +423,41 @@ final class EventBoardClient
 						return;
 					}
 					EventBoard board = gson.fromJson(body, EventBoard.class);
+					if (!retried && startRefresh && (board == null || !board.eventStarted))
+					{
+						refresh(panel, rowTicket, true, false, cacheBustRetry(cacheBust), true);
+						return;
+					}
+					if (!retried && revealRefresh && (board == null || board.boardHidden))
+					{
+						refresh(panel, rowTicket, false, true, cacheBustRetry(cacheBust), true);
+						return;
+					}
 					clientThread.invoke(() -> acceptFetched(panel, board, ticket, true, rowTicket, startRefresh));
 				}
 			}
 		});
+	}
+
+	private static long cacheBustAt(Instant at)
+	{
+		return at == null ? cacheBustNow() : at.toEpochMilli();
+	}
+
+	static long cacheBustNow()
+	{
+		return cacheBustBucket(System.currentTimeMillis());
+	}
+
+	static long cacheBustBucket(long millis)
+	{
+		return millis / 100L * 100L;
+	}
+
+	static long cacheBustRetry(long shared)
+	{
+		long now = cacheBustNow();
+		return now == shared ? now + 100L : now;
 	}
 
 	private void deliver(EventPanel panel, EventBoard board, int ticket, boolean reopen, int rowTicket)
@@ -455,6 +494,7 @@ final class EventBoardClient
 		eventStarted = board != null && board.eventStarted;
 		startsAt = EventTime.parse(board == null ? null : board.startsAt);
 		endsAt = EventTime.parse(board == null ? null : board.endsAt);
+		boardVisibleAt = EventTime.parse(board == null ? null : board.boardVisibleAt);
 		eventLoaded = true;
 		if (!running || ticket != generation.get())
 		{
@@ -687,7 +727,7 @@ final class EventBoardClient
 			fetchCall.cancel();
 		}
 		String url = fresh
-			? NylocasUrls.pluginEventFresh(key, System.currentTimeMillis())
+			? NylocasUrls.pluginEventFresh(key, cacheBustNow())
 			: NylocasUrls.pluginEvent(key);
 		Request request = new Request.Builder()
 			.url(url)

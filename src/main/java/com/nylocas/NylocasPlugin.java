@@ -671,6 +671,14 @@ public class NylocasPlugin extends Plugin
 		}
 	}
 
+	void refreshEventAtReveal(int rowTicket)
+	{
+		if (boardClient != null)
+		{
+			boardClient.refreshAtReveal(panel, rowTicket);
+		}
+	}
+
 	private String teamName()
 	{
 		return boardClient == null || boardClient.teamName() == null ? "" : boardClient.teamName();
@@ -734,6 +742,7 @@ public class NylocasPlugin extends Plugin
 		{
 			revealRetried = false;
 		}
+		boolean retry = revealRetried;
 		revealTask = executor.schedule(() ->
 		{
 			if (ticket != revealGeneration.get())
@@ -745,7 +754,14 @@ public class NylocasPlugin extends Plugin
 				EventPanel current = panel;
 				if (running && ticket == revealGeneration.get() && current != null)
 				{
-					current.reloadHiddenBoard();
+					if (retry)
+					{
+						current.reloadHiddenBoardRetry();
+					}
+					else
+					{
+						current.reloadHiddenBoard();
+					}
 				}
 			});
 		}, delay, TimeUnit.MILLISECONDS);

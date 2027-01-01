@@ -745,6 +745,15 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
+		plugin.refreshEventAtReveal(rowTicket);
+	}
+
+	void reloadHiddenBoardRetry()
+	{
+		if (stopped || !connected)
+		{
+			return;
+		}
 		plugin.refreshEvent(rowTicket);
 	}
 
