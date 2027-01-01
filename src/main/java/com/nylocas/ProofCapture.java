@@ -58,7 +58,7 @@ final class ProofCapture
 	private final ScheduledExecutorService executor;
 	private final OkHttpClient okHttpClient;
 	private final Gson gson;
-	private final IntSupplier sessionId;
+	private final IntSupplier sessionGeneration;
 	private final BooleanSupplier eventAfterEnd;
 	private final IntConsumer onEventEnded;
 	private final BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine;
@@ -69,7 +69,7 @@ final class ProofCapture
 	private int openChatFrames;
 	private int savedChatView = -1;
 
-	ProofCapture(Client client, ClientThread clientThread, DrawManager drawManager, ScheduledExecutorService executor, OkHttpClient okHttpClient, Gson gson, IntSupplier sessionId, BooleanSupplier eventAfterEnd, IntConsumer onEventEnded, BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine, Holds holds)
+	ProofCapture(Client client, ClientThread clientThread, DrawManager drawManager, ScheduledExecutorService executor, OkHttpClient okHttpClient, Gson gson, IntSupplier sessionGeneration, BooleanSupplier eventAfterEnd, IntConsumer onEventEnded, BiConsumer<TileMatch.MatchedDrop, Boolean> dropLine, Holds holds)
 	{
 		this.client = client;
 		this.clientThread = clientThread;
@@ -77,7 +77,7 @@ final class ProofCapture
 		this.executor = executor;
 		this.okHttpClient = okHttpClient;
 		this.gson = gson;
-		this.sessionId = sessionId;
+		this.sessionGeneration = sessionGeneration;
 		this.eventAfterEnd = eventAfterEnd;
 		this.onEventEnded = onEventEnded;
 		this.dropLine = dropLine;
@@ -349,7 +349,7 @@ final class ProofCapture
 			.post(body)
 			.build();
 		Call call = okHttpClient.newCall(request);
-		int session = sessionId.getAsInt();
+		int session = sessionGeneration.getAsInt();
 		synchronized (proofCalls)
 		{
 			if (!running)
@@ -465,7 +465,7 @@ final class ProofCapture
 		{
 			return;
 		}
-		int session = sessionId.getAsInt();
+		int session = sessionGeneration.getAsInt();
 		for (TileMatch.MatchedDrop target : targets)
 		{
 			chatDrop(target, submitted, session);
@@ -474,7 +474,7 @@ final class ProofCapture
 
 	private void chatDrop(TileMatch.MatchedDrop target, boolean submitted, int session)
 	{
-		if (!running || session != sessionId.getAsInt() || dropLine == null || target == null)
+		if (!running || session != sessionGeneration.getAsInt() || dropLine == null || target == null)
 		{
 			return;
 		}
