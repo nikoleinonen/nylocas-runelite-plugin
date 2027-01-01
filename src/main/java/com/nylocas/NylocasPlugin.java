@@ -941,7 +941,7 @@ public class NylocasPlugin extends Plugin
 				return;
 			}
 			EventPanel current = panel;
-			if (current == null || !current.eventEnded())
+			if (current == null || !current.disconnectIfActive())
 			{
 				return;
 			}

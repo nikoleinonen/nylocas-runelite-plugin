@@ -2602,7 +2602,7 @@ final class EventPanel extends PluginPanel
 		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
-	boolean eventEnded()
+	boolean disconnectIfActive()
 	{
 		if (stopped || (!connected && cells.isEmpty() && !fetching))
 		{
