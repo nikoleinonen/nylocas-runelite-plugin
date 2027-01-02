@@ -101,7 +101,7 @@ final class WebsocketFrames
 	{
 		boolean complete = Boolean.TRUE.equals(frame.complete);
 		boolean own = ownTeam(frame.teamId, frame.teamName);
-		if (frame.approval)
+		if ("approve".equals(frame.action))
 		{
 			if (own && config.ownTeamNotifications() || !own && config.enemyTeamNotifications())
 			{

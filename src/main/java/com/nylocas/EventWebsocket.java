@@ -404,7 +404,6 @@ final class EventWebsocket
 		List<String> pendingBy;
 
 		Boolean complete;
-		boolean approval;
 		String action;
 
 		@SerializedName("rejection_reason")

@@ -23,7 +23,7 @@ public class WebsocketFramesTest
 		};
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "progress";
-		frame.approval = true;
+		frame.action = "approve";
 		frame.playerName = "Zezima";
 		frame.tileId = 4;
 		frames(config, lines, id -> false).onFrame(frame);
@@ -38,7 +38,7 @@ public class WebsocketFramesTest
 		List<String> lines = new ArrayList<>();
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "progress";
-		frame.approval = true;
+		frame.action = "approve";
 		frames(new NylocasConfig()
 		{
 		}, lines, id -> false).onFrame(frame);
@@ -100,7 +100,7 @@ public class WebsocketFramesTest
 		};
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "progress";
-		frame.approval = true;
+		frame.action = "approve";
 		frame.complete = true;
 		frame.playerName = "Zezima";
 		frame.tileId = 4;
@@ -118,7 +118,7 @@ public class WebsocketFramesTest
 		List<String> lines = new ArrayList<>();
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "progress";
-		frame.approval = true;
+		frame.action = "approve";
 		frame.teamName = "Red";
 		frame.tileId = 4;
 		frames(new NylocasConfig()
@@ -141,7 +141,7 @@ public class WebsocketFramesTest
 		};
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
 		frame.type = "progress";
-		frame.approval = true;
+		frame.action = "approve";
 		frame.teamName = "Red";
 		frame.playerName = "Zezima";
 		frame.tileId = 4;
