@@ -102,7 +102,7 @@ final class EventPanel extends PluginPanel
 	private final List<EventTile> knownTiles = new ArrayList<>();
 	private int boardRows;
 	private int boardCols;
-	private boolean boardConcealed;
+	private boolean boardHidden;
 	private Instant boardRevealAt;
 	private JLabel revealTime;
 	private Timer revealTimer;
@@ -777,7 +777,7 @@ final class EventPanel extends PluginPanel
 			boardRows = board.rows;
 			boardCols = board.cols;
 			openRow = viewedOpenRow(board);
-			boardConcealed = true;
+			boardHidden = true;
 			boardRevealAt = EventTime.parse(board.boardVisibleAt);
 			selectedCell = null;
 			paintGrid();
@@ -799,7 +799,7 @@ final class EventPanel extends PluginPanel
 			syncCountdown();
 			return;
 		}
-		boardConcealed = false;
+		boardHidden = false;
 		boardRevealAt = null;
 		stopRevealTimer();
 		plugin.scheduleBoardReveal(null);
@@ -892,7 +892,7 @@ final class EventPanel extends PluginPanel
 			for (int col = 0; col < boardCols; col++)
 			{
 				EventTile tile = tileAt(knownTiles, row, col);
-				if (boardConcealed && row >= openRow)
+				if (boardHidden && row >= openRow)
 				{
 					grid.add(questionCell());
 					continue;
@@ -1022,7 +1022,7 @@ final class EventPanel extends PluginPanel
 		JPanel body = new JPanel();
 		body.setOpaque(false);
 		body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
-		if (boardConcealed)
+		if (boardHidden)
 		{
 			body.add(centeredLabel("Board revealed in", true, PanelColors.BOARD_REVEALED_IN));
 			revealTime = centeredLabel(boardRevealCountdown(boardRevealAt, Instant.now()), false, PanelColors.BOARD_COUNTDOWN);
@@ -1118,7 +1118,7 @@ final class EventPanel extends PluginPanel
 
 	private void updateRevealCountdown()
 	{
-		if (stopped || !boardConcealed || revealTime == null)
+		if (stopped || !boardHidden || revealTime == null)
 		{
 			stopRevealTimer();
 			return;
@@ -1358,7 +1358,7 @@ final class EventPanel extends PluginPanel
 		knownTiles.clear();
 		boardRows = 0;
 		boardCols = 0;
-		boardConcealed = false;
+		boardHidden = false;
 		boardRevealAt = null;
 		revealTime = null;
 		hintShown = false;
@@ -1439,7 +1439,7 @@ final class EventPanel extends PluginPanel
 		viewedTeamId = choice.id;
 		paintTeamSelect();
 		showViewedTeam(null);
-		if (boardConcealed)
+		if (boardHidden)
 		{
 			openRow = viewedOpenRow(null);
 			paintGrid();
