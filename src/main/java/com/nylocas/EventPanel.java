@@ -1834,12 +1834,12 @@ final class EventPanel extends PluginPanel
 		{
 			maxPoints = board.maxPoints;
 		}
-		showScore(points);
+		showPoints(points);
 	}
 
-	void showScore(Double current)
+	void showPoints(Double teamPoints)
 	{
-		String label = pointsLabel(current, maxPoints);
+		String label = pointsLabel(teamPoints, maxPoints);
 		if (label.isEmpty())
 		{
 			clearPoints();

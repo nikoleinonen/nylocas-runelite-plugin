@@ -140,7 +140,7 @@ final class WebsocketFrames
 			current.applyProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
 			if (frame.points != null)
 			{
-				current.showScore(frame.points);
+				current.showPoints(frame.points);
 			}
 			if (frame.openRow != null)
 			{
