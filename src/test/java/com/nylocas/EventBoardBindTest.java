@@ -74,7 +74,7 @@ public class EventBoardBindTest
 	}
 
 	@Test
-	public void startRefreshAfterEarlyReveal()
+	public void startRefreshBeforeEarlyReveal()
 	{
 		EventBoard board = board();
 		board.startsAt = "2026-11-01T12:00:00Z";
