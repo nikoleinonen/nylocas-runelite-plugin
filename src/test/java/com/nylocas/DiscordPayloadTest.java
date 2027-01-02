@@ -18,4 +18,12 @@ public class DiscordPayloadTest
 		assertEquals("Blue \"team\"\n**drop**", payload.get("content").getAsString());
 		assertEquals(0, payload.getAsJsonObject("allowed_mentions").getAsJsonArray("parse").size());
 	}
+
+	@Test
+	public void discordDropMessageNamesTeamPlayerItemAndSource()
+	{
+		assertEquals(
+			"## Blue\n**Zezima** has received: **Bandos hilt** from **General Graardor**",
+			ProofCapture.discordDropMessage("Blue", "Zezima", "Bandos hilt", "General Graardor"));
+	}
 }

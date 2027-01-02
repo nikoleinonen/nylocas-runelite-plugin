@@ -583,7 +583,7 @@ final class ProofCapture
 		});
 	}
 
-	private static String discordDropMessage(String team, String player, String item, String source)
+	static String discordDropMessage(String team, String player, String item, String source)
 	{
 		return "## " + team + "\n**" + player + "** has received: **" + item + "** from **" + source + "**";
 	}
