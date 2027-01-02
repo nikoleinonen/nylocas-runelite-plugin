@@ -48,7 +48,7 @@ public class TileMatchTest
 	}
 
 	@Test
-	public void reservedSlot()
+	public void pendingFillsTheSlot()
 	{
 		EventTile first = seedTile();
 		EventTile second = seedTile();
