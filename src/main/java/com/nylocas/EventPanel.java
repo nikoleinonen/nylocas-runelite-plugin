@@ -263,7 +263,7 @@ final class EventPanel extends PluginPanel
 		wrapped.add(titleRow, BorderLayout.NORTH);
 		wrapped.add(sessionRow, BorderLayout.SOUTH);
 
-		onPluginKeyChanged();
+		onSetupChanged();
 	}
 
 	@Override
@@ -288,7 +288,7 @@ final class EventPanel extends PluginPanel
 		return tip;
 	}
 
-	void onPluginKeyChanged()
+	void onSetupChanged()
 	{
 		if (stopped)
 		{

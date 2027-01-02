@@ -596,21 +596,21 @@ public class NylocasPlugin extends Plugin
 		}
 		if (NylocasConfig.PLUGIN_KEY.equals(event.getKey()))
 		{
-			SwingUtilities.invokeLater(this::refreshPanelKey);
+			SwingUtilities.invokeLater(this::refreshPanelSetup);
 			return;
 		}
 		if (NylocasConfig.CONNECT.equals(event.getKey()))
 		{
-			SwingUtilities.invokeLater(this::refreshPanelKey);
+			SwingUtilities.invokeLater(this::refreshPanelSetup);
 		}
 	}
 
-	private void refreshPanelKey()
+	private void refreshPanelSetup()
 	{
 		EventPanel current = panel;
 		if (running && current != null)
 		{
-			current.onPluginKeyChanged();
+			current.onSetupChanged();
 		}
 	}
 
