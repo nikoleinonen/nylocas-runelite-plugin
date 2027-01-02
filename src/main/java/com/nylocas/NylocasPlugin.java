@@ -57,7 +57,7 @@ import okhttp3.OkHttpClient;
 @Slf4j
 @PluginDescriptor(
 	name = "Nylocas Clan Events",
-	description = "Shows your team's nylocas.com event board and can automatically submit proof images of your drops.",
+	description = "Displays the nylocas.com event board and can automatically submit screenshots as proof of your drops.",
 	internalName = "nylocas-clan-events"
 )
 public class NylocasPlugin extends Plugin
