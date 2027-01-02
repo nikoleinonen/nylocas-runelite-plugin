@@ -136,6 +136,7 @@ public class NylocasPlugin extends Plugin
 	protected void startUp() throws Exception
 	{
 		running = true;
+		dropLegacyTeamKey();
 		migrateTeamNotifications();
 		migrateFirstPlaceChanges();
 		syncOverlayFont();
@@ -222,6 +223,20 @@ public class NylocasPlugin extends Plugin
 		syncingOverlayColor = false;
 		overlayColorReset = false;
 		log.debug("Nylocas stopped");
+	}
+
+	private void dropLegacyTeamKey()
+	{
+		String teamKey = configManager.getConfiguration(NylocasConfig.GROUP, "teamKey");
+		if (teamKey == null)
+		{
+			return;
+		}
+		if (LegacyTeamKey.shouldCopy(teamKey, configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.PLUGIN_KEY)))
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.PLUGIN_KEY, LegacyTeamKey.copiedPluginKey(teamKey));
+		}
+		configManager.unsetConfiguration(NylocasConfig.GROUP, "teamKey");
 	}
 
 	private void migrateTeamNotifications()
