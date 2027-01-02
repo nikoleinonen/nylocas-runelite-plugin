@@ -6,7 +6,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
-public class EventReservationTest
+public class EventBoardClientReservationTest
 {
 	@Test
 	public void progressLeavesAnUploadInFlight()
