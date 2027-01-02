@@ -115,6 +115,11 @@ final class ProofCapture
 
 	void capture(Directory directory, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.MatchedDrop> targets, long playerId, String pluginKey, Integer completions, DiscordNotice discord, List<TileMatch.MatchedDrop> discordDrops)
 	{
+		// Always open game chat for the captured frame. A hidden chatbox would omit the
+		// drop line that makes the proof usable/valid, so this is not a config toggle.
+		// Private messages are hidden for the same frame because they are not needed
+		// for the proof and can be sensitive. Both are restored afterwards.
+		// Chat is left alone while a chat menu is open.
 		showGameChat();
 		hidePrivateChat();
 		List<TileMatch.MatchedDrop> drops = discordDrops == null ? List.of() : discordDrops;
