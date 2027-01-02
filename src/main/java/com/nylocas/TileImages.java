@@ -11,14 +11,12 @@ final class TileImages
 	{
 		final java.awt.Image image;
 		final boolean cover;
-		final boolean sharp;
 		final Integer count;
 
-		Image(java.awt.Image image, boolean cover, boolean sharp, Integer count)
+		Image(java.awt.Image image, boolean cover, Integer count)
 		{
 			this.image = image;
 			this.cover = cover;
-			this.sharp = sharp;
 			this.count = count;
 		}
 	}
@@ -129,8 +127,7 @@ final class TileImages
 			return null;
 		}
 		boolean cover = !itemIcon && covers(tile);
-		boolean sharp = !cover && (itemIcon || !customIcon(tile));
-		return new Image(image, cover, sharp, cover ? null : count(tile));
+		return new Image(image, cover, cover ? null : count(tile));
 	}
 
 	private static String itemIconUrl(String key)
