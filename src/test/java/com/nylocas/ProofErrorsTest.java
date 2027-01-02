@@ -27,7 +27,7 @@ public class ProofErrorsTest
 	@Test
 	public void manualSubmit()
 	{
-		assertEquals(ProofErrors.MANUAL, ProofErrors.line("invalid tiles"));
+		assertEquals(ProofErrors.MANUAL, ProofErrors.line("invalid tile"));
 	}
 
 	@Test
