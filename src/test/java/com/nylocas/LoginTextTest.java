@@ -9,7 +9,7 @@ import static org.junit.Assert.assertEquals;
 public class LoginTextTest
 {
 	@Test
-	public void stripsTags()
+	public void writesLoginLines()
 	{
 		assertEquals(
 			ColorUtil.wrapWithColorTag("Connected to Nylocas event Summer Bingo as Blue", Color.RED),
