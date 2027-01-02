@@ -6,7 +6,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
-public class OutboundJsonTest
+public class DiscordPayloadTest
 {
 	private final Gson gson = new Gson();
 
