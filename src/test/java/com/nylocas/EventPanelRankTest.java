@@ -101,6 +101,7 @@ public class EventPanelRankTest
 			EventPanel.setupHint(false, ""));
 		assertEquals(EventPanel.CONNECT_HINT, EventPanel.setupHint(false, "plugin_key_abc"));
 		assertEquals("Set key in config", EventPanel.setupHint(true, ""));
-		assertEquals("", EventPanel.setupHint(true, "plugin_key_abc"));
+		assertEquals(EventPanel.READY_HINT, EventPanel.setupHint(true, "plugin_key_abc"));
+		assertEquals("Connect to the event below", EventPanel.READY_HINT);
 	}
 }

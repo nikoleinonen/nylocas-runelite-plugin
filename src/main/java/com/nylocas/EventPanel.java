@@ -70,6 +70,7 @@ final class EventPanel extends PluginPanel
 	private static final String ICON_STYLE = "border: 3,0,3,0,#0000";
 	private static final String KEY_HINT = "Set key in config";
 	static final String CONNECT_HINT = "Enable 'Connect to nylocas.com'";
+	static final String READY_HINT = "Connect to the event below";
 	static final String CONNECT_FAILED = "Could not connect";
 	private static final String CONNECTING = "Connecting...";
 	private static final String INVALID_KEY = "Invalid key";
@@ -380,13 +381,14 @@ final class EventPanel extends PluginPanel
 		{
 			return KEY_HINT;
 		}
-		return "";
+		return READY_HINT;
 	}
 
 	private boolean setupHintShown()
 	{
 		return KEY_HINT.equals(noticeMessage)
 			|| CONNECT_HINT.equals(noticeMessage)
+			|| READY_HINT.equals(noticeMessage)
 			|| (CONNECT_HINT + "\n\n" + KEY_HINT).equals(noticeMessage);
 	}
 
@@ -683,7 +685,12 @@ final class EventPanel extends PluginPanel
 	{
 		noticeShown = true;
 		noticeMessage = message;
-		notice.setText("<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + escape(message).replace("\n", "<br>") + "</body></html>");
+		String body = escape(message).replace("\n", "<br>");
+		if (READY_HINT.equals(message))
+		{
+			body = "<b>" + body + "</b>";
+		}
+		notice.setText("<html><body style='text-align: center; width: " + TEXT_WIDTH + "px'>" + body + "</body></html>");
 		hideTeamSelect();
 		statusRow.setPreferredSize(new Dimension(0, 0));
 		gridHost.setPreferredSize(new Dimension(0, 0));
