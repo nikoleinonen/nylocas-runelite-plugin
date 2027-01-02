@@ -418,12 +418,6 @@ public class NylocasPlugin extends Plugin
 		return current != null && current.eventLoaded();
 	}
 
-	boolean eventStarted()
-	{
-		EventBoardClient current = boardClient;
-		return current != null && current.eventStarted();
-	}
-
 	Instant eventStartsAt()
 	{
 		EventBoardClient current = boardClient;

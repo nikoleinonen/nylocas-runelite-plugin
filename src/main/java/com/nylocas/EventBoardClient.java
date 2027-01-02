@@ -57,7 +57,6 @@ final class EventBoardClient
 	private volatile String eventCode = "";
 	private volatile String discordWebhookUrl = "";
 	private volatile boolean eventLoaded;
-	private volatile boolean eventStarted;
 	private volatile Instant startsAt;
 	private volatile Instant endsAt;
 	private volatile Instant boardVisibleAt;
@@ -327,7 +326,6 @@ final class EventBoardClient
 		eventCode = "";
 		discordWebhookUrl = "";
 		eventLoaded = false;
-		eventStarted = false;
 		startsAt = null;
 		endsAt = null;
 		boardVisibleAt = null;
@@ -355,7 +353,6 @@ final class EventBoardClient
 		eventCode = "";
 		discordWebhookUrl = "";
 		eventLoaded = false;
-		eventStarted = false;
 		startsAt = null;
 		endsAt = null;
 		boardVisibleAt = null;
@@ -491,7 +488,6 @@ final class EventBoardClient
 		}
 		eventCode = codeOf(board);
 		discordWebhookUrl = webhookOf(board);
-		eventStarted = board != null && board.eventStarted;
 		startsAt = EventTime.parse(board == null ? null : board.startsAt);
 		endsAt = EventTime.parse(board == null ? null : board.endsAt);
 		boardVisibleAt = EventTime.parse(board == null ? null : board.boardVisibleAt);
@@ -654,7 +650,6 @@ final class EventBoardClient
 	void noteEventCode(String code)
 	{
 		eventCode = code == null ? "" : code.trim();
-		eventStarted = true;
 	}
 
 	void noteDiscordWebhook(String url)
@@ -665,11 +660,6 @@ final class EventBoardClient
 	boolean eventLoaded()
 	{
 		return eventLoaded;
-	}
-
-	boolean eventStarted()
-	{
-		return eventStarted;
 	}
 
 	Instant startsAt()
