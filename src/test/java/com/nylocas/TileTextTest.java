@@ -15,7 +15,7 @@ public class TileTextTest
 
 		assertEquals("Weapon and Armour seed", TileText.tileTitle(seedTile()));
 		assertEquals("Crystal weapon seed", TileText.itemName(seed, id -> id == 4207 ? "Crystal weapon seed" : null));
-		assertEquals("The Corrupted Gauntlet, The Gauntlet", TileText.sourcesText(seed));
+		assertEquals(List.of("The Corrupted Gauntlet", "The Gauntlet"), TileText.sourceNames(seed));
 	}
 
 	@Test

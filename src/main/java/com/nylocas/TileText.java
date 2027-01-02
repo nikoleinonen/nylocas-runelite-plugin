@@ -43,16 +43,6 @@ final class TileText
 		return catalogName(item.key);
 	}
 
-	static String sourcesText(EventItem item)
-	{
-		List<String> names = sourceNames(item);
-		if (names.isEmpty())
-		{
-			return "";
-		}
-		return String.join(", ", names);
-	}
-
 	static List<String> sourceNames(EventItem item)
 	{
 		if (item == null || item.sources == null || item.sources.isEmpty())
