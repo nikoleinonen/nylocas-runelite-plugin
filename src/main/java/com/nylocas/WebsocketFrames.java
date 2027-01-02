@@ -78,7 +78,7 @@ final class WebsocketFrames
 			}
 			return;
 		}
-		if ("rank".equals(frame.type))
+		if ("standings".equals(frame.type))
 		{
 			EventBoardClient stored = board.get();
 			if (stored != null)

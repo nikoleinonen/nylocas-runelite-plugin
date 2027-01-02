@@ -205,7 +205,7 @@ public class WebsocketFramesTest
 	{
 		List<String> lines = new ArrayList<>();
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
-		frame.type = "rank";
+		frame.type = "standings";
 		frame.winner = false;
 		frame.scores = List.of();
 		frames(rankConfig(), lines, id -> false).onFrame(frame);
@@ -217,7 +217,7 @@ public class WebsocketFramesTest
 	{
 		List<String> lines = new ArrayList<>();
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
-		frame.type = "rank";
+		frame.type = "standings";
 		frame.winner = false;
 		frame.ranks = List.of();
 		frames(rankConfig(), lines, id -> false).onFrame(frame);
@@ -230,7 +230,7 @@ public class WebsocketFramesTest
 		List<String> lines = new ArrayList<>();
 		NylocasConfig config = rankConfig();
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
-		frame.type = "rank";
+		frame.type = "standings";
 		frame.leader = "Blue";
 		frame.winner = false;
 		frame.ranks = List.of();
@@ -253,7 +253,7 @@ public class WebsocketFramesTest
 			}
 		};
 		EventWebsocket.Frame frame = new EventWebsocket.Frame();
-		frame.type = "rank";
+		frame.type = "standings";
 		frame.leader = "Blue";
 		new WebsocketFrames(config, () -> false, () -> null, () -> null, lines::add, id -> false).onFrame(frame);
 		assertEquals(List.of(), lines);
