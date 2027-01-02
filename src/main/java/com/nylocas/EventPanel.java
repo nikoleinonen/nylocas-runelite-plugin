@@ -1179,16 +1179,6 @@ final class EventPanel extends PluginPanel
 		return null;
 	}
 
-	static String eventStartCountdown(Instant startsAt, Instant now)
-	{
-		return eventCountdown(startsAt, now);
-	}
-
-	static String eventEndCountdown(Instant endsAt, Instant now)
-	{
-		return eventCountdown(endsAt, now);
-	}
-
 	static String eventCountdown(Instant target, Instant now)
 	{
 		if (target == null || now == null)

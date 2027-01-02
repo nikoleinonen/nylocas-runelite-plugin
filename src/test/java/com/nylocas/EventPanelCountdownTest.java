@@ -24,20 +24,20 @@ public class EventPanelCountdownTest
 	public void countsDownToStart()
 	{
 		Instant start = Instant.parse("2026-10-18T18:00:00Z");
-		assertEquals("2d 3h 4m 5s", EventPanel.eventStartCountdown(start, start.minusSeconds(2 * 86_400 + 3 * 3_600 + 4 * 60 + 5)));
-		assertEquals("1d 0s", EventPanel.eventStartCountdown(start, start.minusSeconds(86_400)));
-		assertEquals("3h 5s", EventPanel.eventStartCountdown(start, start.minusSeconds(3 * 3_600 + 5)));
-		assertEquals("1m 30s", EventPanel.eventStartCountdown(start, start.minusSeconds(90)));
-		assertEquals("45s", EventPanel.eventStartCountdown(start, start.minusSeconds(45)));
-		assertEquals("0s", EventPanel.eventStartCountdown(start, start));
-		assertEquals("0s", EventPanel.eventStartCountdown(start, start.plusSeconds(5)));
+		assertEquals("2d 3h 4m 5s", EventPanel.eventCountdown(start, start.minusSeconds(2 * 86_400 + 3 * 3_600 + 4 * 60 + 5)));
+		assertEquals("1d 0s", EventPanel.eventCountdown(start, start.minusSeconds(86_400)));
+		assertEquals("3h 5s", EventPanel.eventCountdown(start, start.minusSeconds(3 * 3_600 + 5)));
+		assertEquals("1m 30s", EventPanel.eventCountdown(start, start.minusSeconds(90)));
+		assertEquals("45s", EventPanel.eventCountdown(start, start.minusSeconds(45)));
+		assertEquals("0s", EventPanel.eventCountdown(start, start));
+		assertEquals("0s", EventPanel.eventCountdown(start, start.plusSeconds(5)));
 	}
 
 	@Test
 	public void emptyWhenTimeMissing()
 	{
-		assertEquals("", EventPanel.eventStartCountdown(null, Instant.parse("2026-10-18T18:00:00Z")));
-		assertEquals("", EventPanel.eventStartCountdown(Instant.parse("2026-10-18T18:00:00Z"), null));
+		assertEquals("", EventPanel.eventCountdown(null, Instant.parse("2026-10-18T18:00:00Z")));
+		assertEquals("", EventPanel.eventCountdown(Instant.parse("2026-10-18T18:00:00Z"), null));
 	}
 
 	@Test
@@ -58,15 +58,15 @@ public class EventPanelCountdownTest
 	public void countsDownToEnd()
 	{
 		Instant end = Instant.parse("2026-10-19T18:00:00Z");
-		assertEquals("2d 3h 4m 5s", EventPanel.eventEndCountdown(end, end.minusSeconds(2 * 86_400 + 3 * 3_600 + 4 * 60 + 5)));
-		assertEquals("1d 0s", EventPanel.eventEndCountdown(end, end.minusSeconds(86_400)));
-		assertEquals("3h 5s", EventPanel.eventEndCountdown(end, end.minusSeconds(3 * 3_600 + 5)));
-		assertEquals("1m 30s", EventPanel.eventEndCountdown(end, end.minusSeconds(90)));
-		assertEquals("45s", EventPanel.eventEndCountdown(end, end.minusSeconds(45)));
-		assertEquals("0s", EventPanel.eventEndCountdown(end, end));
-		assertEquals("0s", EventPanel.eventEndCountdown(end, end.plusSeconds(5)));
-		assertEquals("", EventPanel.eventEndCountdown(null, end));
-		assertEquals("", EventPanel.eventEndCountdown(end, null));
+		assertEquals("2d 3h 4m 5s", EventPanel.eventCountdown(end, end.minusSeconds(2 * 86_400 + 3 * 3_600 + 4 * 60 + 5)));
+		assertEquals("1d 0s", EventPanel.eventCountdown(end, end.minusSeconds(86_400)));
+		assertEquals("3h 5s", EventPanel.eventCountdown(end, end.minusSeconds(3 * 3_600 + 5)));
+		assertEquals("1m 30s", EventPanel.eventCountdown(end, end.minusSeconds(90)));
+		assertEquals("45s", EventPanel.eventCountdown(end, end.minusSeconds(45)));
+		assertEquals("0s", EventPanel.eventCountdown(end, end));
+		assertEquals("0s", EventPanel.eventCountdown(end, end.plusSeconds(5)));
+		assertEquals("", EventPanel.eventCountdown(null, end));
+		assertEquals("", EventPanel.eventCountdown(end, null));
 	}
 
 	@Test
