@@ -786,11 +786,6 @@ final class EventBoardClient
 		acceptFetched(panel, board, ticket, keepOnFailure, 0, false);
 	}
 
-	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int refreshTicket)
-	{
-		acceptFetched(panel, board, ticket, keepOnFailure, refreshTicket, false);
-	}
-
 	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int refreshTicket, boolean startRefresh)
 	{
 		if (!running || ticket != generation.get())
