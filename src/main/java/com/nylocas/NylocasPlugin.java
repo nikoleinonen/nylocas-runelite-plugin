@@ -619,7 +619,7 @@ public class NylocasPlugin extends Plugin
 		EventPanel current = panel;
 		if (running && current != null)
 		{
-			current.onWebsocketChanged();
+			current.onLoginScreenChanged();
 		}
 	}
 

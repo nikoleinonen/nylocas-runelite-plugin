@@ -303,7 +303,7 @@ final class EventPanel extends PluginPanel
 		updateSessionButton();
 	}
 
-	void onWebsocketChanged()
+	void onLoginScreenChanged()
 	{
 		if (stopped)
 		{
