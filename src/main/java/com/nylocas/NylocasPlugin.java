@@ -38,6 +38,7 @@ import net.runelite.client.config.FontType;
 import net.runelite.client.config.RuneLiteConfig;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.ItemStack;
 import net.runelite.client.plugins.Plugin;
@@ -136,9 +137,7 @@ public class NylocasPlugin extends Plugin
 	protected void startUp() throws Exception
 	{
 		running = true;
-		dropLegacyTeamKey();
-		migrateTeamNotifications();
-		migrateFirstPlaceChanges();
+		migrateConfig();
 		syncOverlayFont();
 		syncOverlayColor();
 		loginScreen = client.getGameState() == GameState.LOGIN_SCREEN;
@@ -223,6 +222,13 @@ public class NylocasPlugin extends Plugin
 		syncingOverlayColor = false;
 		overlayColorReset = false;
 		log.debug("Nylocas stopped");
+	}
+
+	private void migrateConfig()
+	{
+		dropLegacyTeamKey();
+		migrateTeamNotifications();
+		migrateFirstPlaceChanges();
 	}
 
 	private void dropLegacyTeamKey()
@@ -562,6 +568,17 @@ public class NylocasPlugin extends Plugin
 		}
 		awaitLogin = false;
 		onLogin();
+	}
+
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		if (!running)
+		{
+			return;
+		}
+		migrateConfig();
+		SwingUtilities.invokeLater(this::refreshPanelSetup);
 	}
 
 	@Subscribe
