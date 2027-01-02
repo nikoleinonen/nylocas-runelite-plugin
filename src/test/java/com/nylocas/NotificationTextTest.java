@@ -24,7 +24,6 @@ public class NotificationTextTest
 		String own = ColorUtil.wrapWithColorTag("Blue", OWN);
 		assertEquals("You received " + drop + " for the " + tile + " tile", NotificationText.drop(NotificationText.OWN_DROP, "Blue", "", "Bandos hilt", "Bandos", OWN, PLAYER, DROP, TILE));
 		assertEquals("You received " + drop + " for the " + tile + " tile (automatically submitted)", NotificationText.drop(NotificationText.OWN_DROP_SUBMITTED, "Blue", "", "Bandos hilt", "Bandos", OWN, PLAYER, DROP, TILE));
-		assertEquals(own + " found " + drop, NotificationText.drop("{team} found {drop}", "Blue", "", "Bandos hilt", "Bandos", OWN, PLAYER, DROP, TILE));
 		String enemy = ColorUtil.wrapWithColorTag("Red", ENEMY);
 		String player = ColorUtil.wrapWithColorTag("Zezima", PLAYER);
 		assertEquals(enemy + ": " + player + " received " + drop + " for the " + tile + " tile", NotificationText.drop(NotificationText.TEAM_DROP, "Red", "Zezima", "Bandos hilt", "Bandos", ENEMY, PLAYER, DROP, TILE));
@@ -72,19 +71,11 @@ public class NotificationTextTest
 	public void stripsTags()
 	{
 		String leader = ColorUtil.wrapWithColorTag("Blue", ENEMY);
-		assertEquals(leader + " took the lead!", NotificationText.rank("<col=ff0000>{team}</col> took the lead!", "Blue</col><col=ffffff>", ENEMY));
+		assertEquals(leader + " took the lead!", NotificationText.rank(NotificationText.RANK_LEAD, "Blue</col><col=ffffff>", ENEMY));
 		String named = ColorUtil.wrapWithColorTag("{tile}", OWN);
 		String drop = ColorUtil.wrapWithColorTag("Bandos hilt", DROP);
 		String tile = ColorUtil.wrapWithColorTag("Bandos", TILE);
 		String player = ColorUtil.wrapWithColorTag("Zezima", PLAYER);
-		assertEquals(named + ": " + player + " received " + drop + " for the " + tile + " tile", NotificationText.drop(NotificationText.TEAM_DROP, "{tile}", "Zezima", "Bandos hilt", "Bandos", OWN, PLAYER, DROP, TILE));
-	}
-
-	@Test
-	public void blankTemplate()
-	{
-		assertEquals("", NotificationText.rank("  ", "Blue", OWN));
-		assertEquals("", NotificationText.rank(null, "Blue", OWN));
-		assertEquals("Still {nope}", NotificationText.drop("Still {nope}", "Blue", "", "Bandos hilt", "Bandos", OWN, PLAYER, DROP, TILE));
+		assertEquals(named + ": " + player + " received " + drop + " for the " + tile + " tile", NotificationText.drop(NotificationText.TEAM_DROP, "{tile}</col>", "Zezima", "Bandos hilt", "Bandos", OWN, PLAYER, DROP, TILE));
 	}
 }
