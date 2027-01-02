@@ -169,7 +169,7 @@ final class TileImages
 		return url != null && TILE_IMAGE.matcher(url).matches();
 	}
 
-	static String normalizeKey(String key)
+	private static String normalizeKey(String key)
 	{
 		if (key == null)
 		{

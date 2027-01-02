@@ -45,6 +45,29 @@ public class TileImagesTest
 	}
 
 	@Test
+	public void quotedIconName()
+	{
+		EventTile tile = tile();
+		tile.iconItem = "Verac's helm";
+		tile.items = List.of(item("veracs_helm", 4753));
+
+		assertEquals("https://cdn.nylocas.com/resources/icons/items/veracs_helm.png", TileImages.imageUrl(tile));
+		assertEquals("https://cdn.nylocas.com/resources/icons/items/veracs_helm.png", TileImages.itemIconUrl(tile));
+		assertEquals(Integer.valueOf(4753), TileImages.runeLiteId(tile));
+	}
+
+	@Test
+	public void runeLiteIdMatchesNormalizedIconName()
+	{
+		EventTile tile = tile();
+		tile.iconItem = "Twisted Bow";
+		tile.items = List.of(item("bandos_hilt", 11832), item("twisted_bow", 20997));
+
+		assertEquals("https://cdn.nylocas.com/resources/icons/items/twisted_bow.png", TileImages.imageUrl(tile));
+		assertEquals(Integer.valueOf(20997), TileImages.runeLiteId(tile));
+	}
+
+	@Test
 	public void tileImage()
 	{
 		EventTile tile = tile();
