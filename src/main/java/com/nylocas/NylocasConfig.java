@@ -129,7 +129,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = OWN_TEAM_NOTIFICATIONS,
 		name = "Own team notifications",
-		description = "Show a chat message when you or a teammate receive a drop, when your team's submission is approved, or when it is rejected or deleted.",
+		description = "Show a chat message when you or a teammate receive a drop, when your team's submission is approved, when a tile is completed, or when a submission is rejected or deleted.",
 		position = 1,
 		section = notificationsSection
 	)
@@ -141,7 +141,7 @@ public interface NylocasConfig extends Config
 	@ConfigItem(
 		keyName = ENEMY_TEAM_NOTIFICATIONS,
 		name = "Enemy team notifications",
-		description = "Show a chat message when an enemy team receives a drop, when their submission is approved, or when it is rejected or deleted.",
+		description = "Show a chat message when an enemy team receives a drop, when their submission is approved, when a tile is completed, or when a submission is rejected or deleted.",
 		position = 2,
 		section = notificationsSection
 	)
