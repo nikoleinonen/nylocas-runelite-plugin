@@ -702,24 +702,24 @@ final class EventBoardClient
 		return name;
 	}
 
-	boolean fetch(String key, EventPanel panel, boolean connect)
+	boolean fetch(String key, EventPanel panel, boolean connectAllowed)
 	{
-		return fetch(key, panel, connect, false, false);
+		return fetch(key, panel, connectAllowed, false, false);
 	}
 
-	boolean fetchFresh(String key, EventPanel panel, boolean connect)
+	boolean fetchFresh(String key, EventPanel panel, boolean connectAllowed)
 	{
-		return fetch(key, panel, connect, false, true);
+		return fetch(key, panel, connectAllowed, false, true);
 	}
 
-	boolean fetchForReconnect(String key, EventPanel panel, boolean connect)
+	boolean fetchForReconnect(String key, EventPanel panel, boolean connectAllowed)
 	{
-		return fetch(key, panel, connect, true, true);
+		return fetch(key, panel, connectAllowed, true, true);
 	}
 
-	private boolean fetch(String key, EventPanel panel, boolean connect, boolean keepOnFailure, boolean fresh)
+	private boolean fetch(String key, EventPanel panel, boolean connectAllowed, boolean keepOnFailure, boolean fresh)
 	{
-		if (!connect)
+		if (!connectAllowed)
 		{
 			panel.showStatus(EventPanel.CONNECT_HINT);
 			return false;
