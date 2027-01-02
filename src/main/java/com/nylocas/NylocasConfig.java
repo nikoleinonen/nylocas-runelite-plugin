@@ -47,8 +47,7 @@ public interface NylocasConfig extends Config
 	@ConfigSection(
 		name = "Notifications",
 		description = "Chat notifications about what's happening during the event.",
-		position = 3,
-		closedByDefault = true
+		position = 3
 	)
 	String notificationsSection = "notifications";
 
