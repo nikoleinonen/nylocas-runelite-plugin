@@ -57,13 +57,22 @@ public class EventPanelSelectorTest
 	}
 
 	@Test
-	public void dropdownRowIsWiderThanTheNameAlone()
+	public void dropdownRowWidthIncludesPaddingRankAndPoints()
 	{
 		FontMetrics metrics = metrics();
-		int nameOnly = EventPanel.dropdownRowWidth(metrics, 0, "Burger enjoyers 67", "");
-		int fullRow = EventPanel.dropdownRowWidth(metrics, metrics.stringWidth("Tied 1st"), "Burger enjoyers 67", "149/980");
-		assertTrue(fullRow > nameOnly);
-		assertTrue(fullRow > metrics.stringWidth("Burger enjoyers 67"));
+		String name = "Burger enjoyers 67";
+		String rank = "Tied 1st";
+		String points = "149/980";
+		int rankSlot = metrics.stringWidth(rank);
+
+		assertEquals(0, EventPanel.dropdownRowWidth(null, rankSlot, name, points));
+		assertEquals(12, EventPanel.dropdownRowWidth(metrics, 0, "", ""));
+		assertEquals(12 + metrics.stringWidth(name), EventPanel.dropdownRowWidth(metrics, 0, name, ""));
+		assertEquals(12 + metrics.stringWidth(name), EventPanel.dropdownRowWidth(metrics, 0, name, null));
+		assertEquals(12 + rankSlot + 6 + metrics.stringWidth(name), EventPanel.dropdownRowWidth(metrics, rankSlot, name, ""));
+		assertEquals(
+			12 + rankSlot + 6 + metrics.stringWidth(name) + 6 + metrics.stringWidth(points),
+			EventPanel.dropdownRowWidth(metrics, rankSlot, name, points));
 	}
 
 	private static FontMetrics metrics()
