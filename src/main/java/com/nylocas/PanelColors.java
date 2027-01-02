@@ -13,8 +13,6 @@ final class PanelColors
     static final Color YELLOW_COLOR = new Color(0xE9B949);
     static final Color RED_COLOR = new Color(0xD83D58);
 
-    static final Color DEBUG_COLOR = new Color(0x00FF22);
-
     // Header
     static final Color HEADER_ROW_BACKGROUND = SURFACE_COLOR;
     static final Color HEADER_ROW_BORDER = BORDER_COLOR;
