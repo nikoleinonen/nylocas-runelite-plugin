@@ -38,7 +38,9 @@ public class WaveCapeTest
 	@Test
 	public void recentWindow()
 	{
-		assertTrue(WaveCape.isRecent(System.currentTimeMillis()));
-		assertFalse(WaveCape.isRecent(System.currentTimeMillis() - 4 * 60 * 1000L));
+		long now = System.currentTimeMillis();
+		assertTrue(WaveCape.isRecent(now));
+		assertTrue(WaveCape.isRecent(now - 59_000L));
+		assertFalse(WaveCape.isRecent(now - 61_000L));
 	}
 }
