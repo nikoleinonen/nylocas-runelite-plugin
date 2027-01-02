@@ -137,7 +137,7 @@ public class NylocasPlugin extends Plugin
 	protected void startUp() throws Exception
 	{
 		running = true;
-		migrateConfig();
+		new ConfigMigrator(configManager).migrate();
 		syncOverlayFont();
 		syncOverlayColor();
 		loginScreen = client.getGameState() == GameState.LOGIN_SCREEN;
@@ -222,147 +222,6 @@ public class NylocasPlugin extends Plugin
 		syncingOverlayColor = false;
 		overlayColorReset = false;
 		log.debug("Nylocas stopped");
-	}
-
-	private void migrateConfig()
-	{
-		migrateWarningSettings();
-		dropLegacyTeamKey();
-		migrateTeamNotifications();
-		migrateFirstPlaceChanges();
-		unsetUnusedConfig();
-	}
-
-	private void migrateWarningSettings()
-	{
-		if (!hasLegacyConfig())
-		{
-			return;
-		}
-		migrateConnect();
-		migrateAutoSubmit();
-	}
-
-	private boolean hasLegacyConfig()
-	{
-		return hasConfig("teamKey")
-			|| hasConfig("connectWebsocket")
-			|| hasConfig("sendDiscord")
-			|| hasConfig("hidePrivateMessages")
-			|| hasConfig("openChat")
-			|| hasConfig("eventCode")
-			|| hasConfig("receiveRank")
-			|| hasConfig("eventDrop")
-			|| hasConfig("receiveOwn")
-			|| hasConfig("receiveOwnRejections")
-			|| hasConfig("enemyEventDrop")
-			|| hasConfig("receiveEnemy")
-			|| hasConfig("receiveEnemyRejections");
-	}
-
-	private boolean hasConfig(String key)
-	{
-		return configManager.getConfiguration(NylocasConfig.GROUP, key) != null;
-	}
-
-	private void migrateConnect()
-	{
-		boolean enabled = WarningMigration.bothEnabled(
-			configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.CONNECT),
-			configManager.getConfiguration(NylocasConfig.GROUP, "connectWebsocket"));
-		if (enabled)
-		{
-			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.CONNECT, true);
-			return;
-		}
-		configManager.unsetConfiguration(NylocasConfig.GROUP, NylocasConfig.CONNECT);
-	}
-
-	private void migrateAutoSubmit()
-	{
-		boolean enabled = WarningMigration.bothEnabled(
-			configManager.getConfiguration(NylocasConfig.GROUP, "submitProofs"),
-			configManager.getConfiguration(NylocasConfig.GROUP, "sendDiscord"));
-		if (enabled)
-		{
-			configManager.setConfiguration(NylocasConfig.GROUP, "submitProofs", true);
-			return;
-		}
-		configManager.unsetConfiguration(NylocasConfig.GROUP, "submitProofs");
-	}
-
-	private void dropLegacyTeamKey()
-	{
-		String teamKey = configManager.getConfiguration(NylocasConfig.GROUP, "teamKey");
-		if (teamKey == null)
-		{
-			return;
-		}
-		if (LegacyTeamKey.shouldCopy(teamKey, configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.PLUGIN_KEY)))
-		{
-			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.PLUGIN_KEY, LegacyTeamKey.copiedPluginKey(teamKey));
-		}
-		configManager.unsetConfiguration(NylocasConfig.GROUP, "teamKey");
-	}
-
-	private void migrateTeamNotifications()
-	{
-		migrateTeamNotifications(
-			NylocasConfig.OWN_TEAM_NOTIFICATIONS,
-			"eventDrop",
-			"receiveOwn",
-			"receiveOwnRejections");
-		migrateTeamNotifications(
-			NylocasConfig.ENEMY_TEAM_NOTIFICATIONS,
-			"enemyEventDrop",
-			"receiveEnemy",
-			"receiveEnemyRejections");
-	}
-
-	private void migrateTeamNotifications(String newKey, String... oldKeys)
-	{
-		String[] oldValues = new String[oldKeys.length];
-		for (int i = 0; i < oldKeys.length; i++)
-		{
-			oldValues[i] = configManager.getConfiguration(NylocasConfig.GROUP, oldKeys[i]);
-		}
-		if (!NotificationMigration.foundOld(oldValues))
-		{
-			return;
-		}
-		configManager.setConfiguration(NylocasConfig.GROUP, newKey, NotificationMigration.combinedEnabled(oldValues));
-		for (String oldKey : oldKeys)
-		{
-			configManager.unsetConfiguration(NylocasConfig.GROUP, oldKey);
-		}
-	}
-
-	private void migrateFirstPlaceChanges()
-	{
-		String value = configManager.getConfiguration(NylocasConfig.GROUP, "receiveRank");
-		if (value == null)
-		{
-			return;
-		}
-		configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.FIRST_PLACE_CHANGES, NotificationMigration.firstPlaceChanges(value));
-		configManager.unsetConfiguration(NylocasConfig.GROUP, "receiveRank");
-	}
-
-	private void unsetUnusedConfig()
-	{
-		unsetUnusedConfig("connectWebsocket");
-		unsetUnusedConfig("sendDiscord");
-		unsetUnusedConfig("hidePrivateMessages");
-		unsetUnusedConfig("openChat");
-		unsetUnusedConfig("eventCode");
-	}
-
-	private void unsetUnusedConfig(String key)
-	{
-		if (configManager.getConfiguration(NylocasConfig.GROUP, key) != null)
-		{
-			configManager.unsetConfiguration(NylocasConfig.GROUP, key);
-		}
 	}
 
 	Font overlayFont()
@@ -638,7 +497,7 @@ public class NylocasPlugin extends Plugin
 		{
 			return;
 		}
-		migrateConfig();
+		new ConfigMigrator(configManager).migrate();
 		SwingUtilities.invokeLater(this::refreshPanelSetup);
 	}
 
