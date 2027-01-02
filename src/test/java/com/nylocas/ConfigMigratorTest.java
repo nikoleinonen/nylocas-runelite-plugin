@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 public class ConfigMigratorTest
 {
 	@Test
-	public void keepsConnectOnlyWhenConnectAndRealtimeWereBothOn()
+	public void keepsConnectOnlyWhenConnectAndWebsocketWereBothOn()
 	{
 		assertTrue(ConfigMigrator.bothEnabled("true", "true"));
 		assertFalse(ConfigMigrator.bothEnabled("false", "true"));
