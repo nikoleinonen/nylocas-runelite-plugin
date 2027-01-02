@@ -1,9 +1,12 @@
 package com.nylocas;
 
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class ConfigMigratorTest
@@ -34,6 +37,13 @@ public class ConfigMigratorTest
 	@Test
 	public void dropsOldTeamKeys()
 	{
+		MemoryStore store = new MemoryStore();
+		store.set("teamKey", "team_key_abc");
+
+		new ConfigMigrator(store).migrate();
+
+		assertNull(store.get("teamKey"));
+		assertNull(store.get(NylocasConfig.PLUGIN_KEY));
 		assertFalse(ConfigMigrator.shouldCopyTeamKey(null, null));
 		assertFalse(ConfigMigrator.shouldCopyTeamKey("team_key_abc", null));
 		assertFalse(ConfigMigrator.shouldCopyTeamKey("  team_key_abc  ", null));
@@ -74,5 +84,28 @@ public class ConfigMigratorTest
 		assertTrue(ConfigMigrator.firstPlaceChanges("true"));
 		assertFalse(ConfigMigrator.firstPlaceChanges("false"));
 		assertFalse(ConfigMigrator.firstPlaceChanges(null));
+	}
+
+	private static final class MemoryStore implements ConfigMigrator.Store
+	{
+		private final Map<String, String> values = new HashMap<>();
+
+		@Override
+		public String get(String key)
+		{
+			return values.get(key);
+		}
+
+		@Override
+		public void set(String key, Object value)
+		{
+			values.put(key, String.valueOf(value));
+		}
+
+		@Override
+		public void unset(String key)
+		{
+			values.remove(key);
+		}
 	}
 }

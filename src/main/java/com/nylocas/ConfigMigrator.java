@@ -42,11 +42,16 @@ final class ConfigMigrator
 		"receiveEnemyRejections"
 	};
 
-	private final ConfigManager configManager;
+	private final Store store;
 
 	ConfigMigrator(ConfigManager configManager)
 	{
-		this.configManager = configManager;
+		this(new ManagerStore(configManager));
+	}
+
+	ConfigMigrator(Store store)
+	{
+		this.store = store;
 	}
 
 	void migrate()
@@ -162,17 +167,54 @@ final class ConfigMigrator
 
 	private String get(String key)
 	{
-		return configManager.getConfiguration(NylocasConfig.GROUP, key);
+		return store.get(key);
 	}
 
 	private void set(String key, Object value)
 	{
-		configManager.setConfiguration(NylocasConfig.GROUP, key, value);
+		store.set(key, value);
 	}
 
 	private void unset(String key)
 	{
-		configManager.unsetConfiguration(NylocasConfig.GROUP, key);
+		store.unset(key);
+	}
+
+	interface Store
+	{
+		String get(String key);
+
+		void set(String key, Object value);
+
+		void unset(String key);
+	}
+
+	private static final class ManagerStore implements Store
+	{
+		private final ConfigManager configManager;
+
+		private ManagerStore(ConfigManager configManager)
+		{
+			this.configManager = configManager;
+		}
+
+		@Override
+		public String get(String key)
+		{
+			return configManager.getConfiguration(NylocasConfig.GROUP, key);
+		}
+
+		@Override
+		public void set(String key, Object value)
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, key, value);
+		}
+
+		@Override
+		public void unset(String key)
+		{
+			configManager.unsetConfiguration(NylocasConfig.GROUP, key);
+		}
 	}
 
 	static boolean bothEnabled(String first, String second)
