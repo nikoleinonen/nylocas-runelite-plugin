@@ -217,12 +217,12 @@ final class ConfigMigrator
 		}
 	}
 
-	static boolean bothEnabled(String first, String second)
+	private static boolean bothEnabled(String first, String second)
 	{
 		return Boolean.parseBoolean(first) && Boolean.parseBoolean(second);
 	}
 
-	static boolean shouldCopyTeamKey(String teamKey, String pluginKey)
+	private static boolean shouldCopyTeamKey(String teamKey, String pluginKey)
 	{
 		if (pluginKey != null || teamKey == null)
 		{
@@ -231,12 +231,12 @@ final class ConfigMigrator
 		return teamKey.trim().startsWith("plugin_key_");
 	}
 
-	static String copiedPluginKey(String teamKey)
+	private static String copiedPluginKey(String teamKey)
 	{
 		return teamKey == null ? "" : teamKey.trim();
 	}
 
-	static boolean foundOld(String... oldValues)
+	private static boolean foundOld(String... oldValues)
 	{
 		if (oldValues == null)
 		{
@@ -252,7 +252,7 @@ final class ConfigMigrator
 		return false;
 	}
 
-	static boolean combinedEnabled(String... oldValues)
+	private static boolean combinedEnabled(String... oldValues)
 	{
 		if (oldValues == null)
 		{
@@ -268,7 +268,7 @@ final class ConfigMigrator
 		return false;
 	}
 
-	static boolean firstPlaceChanges(String receiveRank)
+	private static boolean firstPlaceChanges(String receiveRank)
 	{
 		return Boolean.parseBoolean(receiveRank);
 	}
