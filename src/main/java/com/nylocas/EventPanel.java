@@ -107,8 +107,8 @@ final class EventPanel extends PluginPanel
 	private JLabel revealTime;
 	private Timer revealTimer;
 	private int openRow;
-	private int rowTicket;
-	private boolean refreshingRow;
+	private int refreshTicket;
+	private boolean refreshingOpenRow;
 	private Map<Integer, String> itemNames = Map.of();
 	private Map<Integer, AsyncBufferedImage> itemImages = Map.of();
 	private Map<Long, TileImages.Image> tileImages = Map.of();
@@ -529,7 +529,7 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		plugin.refreshEvent(rowTicket);
+		plugin.refreshEvent(refreshTicket);
 	}
 
 	void loggedOut()
@@ -733,7 +733,7 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		plugin.refreshEventAtReveal(rowTicket);
+		plugin.refreshEventAtReveal(refreshTicket);
 	}
 
 	void reloadHiddenBoardRetry()
@@ -742,7 +742,7 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		plugin.refreshEvent(rowTicket);
+		plugin.refreshEvent(refreshTicket);
 	}
 
 	void reloadStartBoard()
@@ -751,12 +751,12 @@ final class EventPanel extends PluginPanel
 		{
 			return;
 		}
-		plugin.refreshEventAtStart(rowTicket);
+		plugin.refreshEventAtStart(refreshTicket);
 	}
 
-	void showBoard(EventBoard board, Map<Integer, String> names, Map<Integer, AsyncBufferedImage> images, Map<Long, TileImages.Image> tileImages, boolean reopenSocket, int rowTicket)
+	void showBoard(EventBoard board, Map<Integer, String> names, Map<Integer, AsyncBufferedImage> images, Map<Long, TileImages.Image> tileImages, boolean reopenSocket, int refreshTicket)
 	{
-		if (stopped || !acceptBoard || (!reopenSocket && rowTicket != this.rowTicket))
+		if (stopped || !acceptBoard || (!reopenSocket && refreshTicket != this.refreshTicket))
 		{
 			return;
 		}
@@ -764,7 +764,7 @@ final class EventPanel extends PluginPanel
 		clearNotice();
 		websiteUrl = NylocasUrls.event(board == null ? "" : board.type, board == null ? 0 : board.eventId);
 		connected = true;
-		refreshingRow = false;
+		refreshingOpenRow = false;
 		ownOpenRow = board == null ? 0 : board.boundOpenRow;
 		fillTeamSelect(board);
 		showViewedTeam(board);
@@ -825,9 +825,9 @@ final class EventPanel extends PluginPanel
 		}
 	}
 
-	void rowRefreshFailed()
+	void refreshFailed()
 	{
-		refreshingRow = false;
+		refreshingOpenRow = false;
 	}
 
 	void noteOpenRow(int next)
@@ -838,8 +838,8 @@ final class EventPanel extends PluginPanel
 		}
 		if (next > openRow)
 		{
-			rowTicket++;
-			refreshingRow = false;
+			refreshTicket++;
+			refreshingOpenRow = false;
 			openRow = next;
 			fillKnownTiles(viewedTeamId);
 			long selectedId = selectedTileId();
@@ -847,12 +847,12 @@ final class EventPanel extends PluginPanel
 			reselect(selectedId);
 			return;
 		}
-		if (refreshingRow)
+		if (refreshingOpenRow)
 		{
 			return;
 		}
-		refreshingRow = true;
-		plugin.refreshEvent(rowTicket);
+		refreshingOpenRow = true;
+		plugin.refreshEvent(refreshTicket);
 	}
 
 	void noteOwnOpenRow(int next)
@@ -866,12 +866,12 @@ final class EventPanel extends PluginPanel
 			ownOpenRow = next;
 			return;
 		}
-		if (refreshingRow)
+		if (refreshingOpenRow)
 		{
 			return;
 		}
-		refreshingRow = true;
-		plugin.refreshEvent(rowTicket);
+		refreshingOpenRow = true;
+		plugin.refreshEvent(refreshTicket);
 	}
 
 	long viewedTeamId()
@@ -1367,7 +1367,7 @@ final class EventPanel extends PluginPanel
 		detail.setPreferredSize(null);
 		detail.setLayout(new BoxLayout(detail, BoxLayout.Y_AXIS));
 		openRow = 0;
-		refreshingRow = false;
+		refreshingOpenRow = false;
 		itemNames = Map.of();
 		itemImages = Map.of();
 		tileImages = Map.of();

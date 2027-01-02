@@ -670,27 +670,27 @@ public class NylocasPlugin extends Plugin
 		return loginScreen;
 	}
 
-	void refreshEvent(int rowTicket)
+	void refreshEvent(int refreshTicket)
 	{
 		if (boardClient != null)
 		{
-			boardClient.refresh(panel, rowTicket);
+			boardClient.refresh(panel, refreshTicket);
 		}
 	}
 
-	void refreshEventAtStart(int rowTicket)
+	void refreshEventAtStart(int refreshTicket)
 	{
 		if (boardClient != null)
 		{
-			boardClient.refreshAtStart(panel, rowTicket);
+			boardClient.refreshAtStart(panel, refreshTicket);
 		}
 	}
 
-	void refreshEventAtReveal(int rowTicket)
+	void refreshEventAtReveal(int refreshTicket)
 	{
 		if (boardClient != null)
 		{
-			boardClient.refreshAtReveal(panel, rowTicket);
+			boardClient.refreshAtReveal(panel, refreshTicket);
 		}
 	}
 

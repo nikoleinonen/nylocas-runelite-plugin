@@ -362,29 +362,29 @@ final class EventBoardClient
 		sessionKey = "";
 	}
 
-	void refresh(EventPanel panel, int rowTicket)
+	void refresh(EventPanel panel, int refreshTicket)
 	{
-		refresh(panel, rowTicket, false, false, cacheBustNow(), false);
+		refresh(panel, refreshTicket, false, false, cacheBustNow(), false);
 	}
 
-	void refreshAtStart(EventPanel panel, int rowTicket)
+	void refreshAtStart(EventPanel panel, int refreshTicket)
 	{
-		refresh(panel, rowTicket, true, false, cacheBustAt(startsAt), false);
+		refresh(panel, refreshTicket, true, false, cacheBustAt(startsAt), false);
 	}
 
-	void refreshAtReveal(EventPanel panel, int rowTicket)
+	void refreshAtReveal(EventPanel panel, int refreshTicket)
 	{
-		refresh(panel, rowTicket, false, true, cacheBustAt(boardVisibleAt), false);
+		refresh(panel, refreshTicket, false, true, cacheBustAt(boardVisibleAt), false);
 	}
 
-	private void refresh(EventPanel panel, int rowTicket, boolean startRefresh, boolean revealRefresh, long cacheBust, boolean retried)
+	private void refresh(EventPanel panel, int refreshTicket, boolean startRefresh, boolean revealRefresh, long cacheBust, boolean retried)
 	{
 		String key = sessionKey;
 		if (!running || panel == null || key == null || key.isEmpty())
 		{
 			if (panel != null)
 			{
-				SwingUtilities.invokeLater(panel::rowRefreshFailed);
+				SwingUtilities.invokeLater(panel::refreshFailed);
 			}
 			return;
 		}
@@ -403,7 +403,7 @@ final class EventBoardClient
 					return;
 				}
 				log.debug("Refresh event failed", error);
-				SwingUtilities.invokeLater(panel::rowRefreshFailed);
+				SwingUtilities.invokeLater(panel::refreshFailed);
 			}
 
 			@Override
@@ -419,21 +419,21 @@ final class EventBoardClient
 					if (!response.isSuccessful())
 					{
 						log.debug("Refresh event {}", response.code());
-						SwingUtilities.invokeLater(panel::rowRefreshFailed);
+						SwingUtilities.invokeLater(panel::refreshFailed);
 						return;
 					}
 					EventBoard board = gson.fromJson(body, EventBoard.class);
 					if (!retried && startRefresh && (board == null || !board.eventStarted))
 					{
-						refresh(panel, rowTicket, true, false, cacheBustRetry(cacheBust), true);
+						refresh(panel, refreshTicket, true, false, cacheBustRetry(cacheBust), true);
 						return;
 					}
 					if (!retried && revealRefresh && (board == null || board.boardHidden))
 					{
-						refresh(panel, rowTicket, false, true, cacheBustRetry(cacheBust), true);
+						refresh(panel, refreshTicket, false, true, cacheBustRetry(cacheBust), true);
 						return;
 					}
-					clientThread.invoke(() -> acceptFetched(panel, board, ticket, true, rowTicket, startRefresh));
+					clientThread.invoke(() -> acceptFetched(panel, board, ticket, true, refreshTicket, startRefresh));
 				}
 			}
 		});
@@ -460,7 +460,7 @@ final class EventBoardClient
 		return now == shared ? now + 100L : now;
 	}
 
-	private void deliver(EventPanel panel, EventBoard board, int ticket, boolean reopen, int rowTicket)
+	private void deliver(EventPanel panel, EventBoard board, int ticket, boolean reopen, int refreshTicket)
 	{
 		List<EventTile> next = new ArrayList<>();
 		if (board != null && board.viewTiles != null)
@@ -501,7 +501,7 @@ final class EventBoardClient
 			return;
 		}
 		List<EventTile> pictures = catalog.isEmpty() ? next : catalog;
-		loadTileImages(pictures, ticket, imagesByUrl -> showLoaded(panel, board, pictures, imagesByUrl, ticket, reopen, rowTicket));
+		loadTileImages(pictures, ticket, imagesByUrl -> showLoaded(panel, board, pictures, imagesByUrl, ticket, reopen, refreshTicket));
 	}
 
 	private void installMatcherTiles(List<EventTile> fetched, int ticket)
@@ -796,12 +796,12 @@ final class EventBoardClient
 		acceptFetched(panel, board, ticket, keepOnFailure, 0, false);
 	}
 
-	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int rowTicket)
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int refreshTicket)
 	{
-		acceptFetched(panel, board, ticket, keepOnFailure, rowTicket, false);
+		acceptFetched(panel, board, ticket, keepOnFailure, refreshTicket, false);
 	}
 
-	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int rowTicket, boolean startRefresh)
+	private void acceptFetched(EventPanel panel, EventBoard board, int ticket, boolean keepOnFailure, int refreshTicket, boolean startRefresh)
 	{
 		if (!running || ticket != generation.get())
 		{
@@ -815,17 +815,17 @@ final class EventBoardClient
 				{
 					return;
 				}
-				if (keepOnFailure && rowTicket != 0 && !startRefresh)
+				if (keepOnFailure && refreshTicket != 0 && !startRefresh)
 				{
-					panel.rowRefreshFailed();
+					panel.refreshFailed();
 					return;
 				}
 				panel.notOnTeam();
 			});
 			return;
 		}
-		boolean reopen = !startRefresh && (!keepOnFailure || rowTicket == 0);
-		deliver(panel, board, ticket, reopen, rowTicket);
+		boolean reopen = !startRefresh && (!keepOnFailure || refreshTicket == 0);
+		deliver(panel, board, ticket, reopen, refreshTicket);
 	}
 
 	private void loadTileImages(List<EventTile> boardTiles, int ticket, Consumer<Map<String, BufferedImage>> done)
@@ -934,7 +934,7 @@ final class EventBoardClient
 		});
 	}
 
-	private void showLoaded(EventPanel panel, EventBoard loaded, List<EventTile> boardTiles, Map<String, BufferedImage> imagesByUrl, int ticket, boolean reopen, int rowTicket)
+	private void showLoaded(EventPanel panel, EventBoard loaded, List<EventTile> boardTiles, Map<String, BufferedImage> imagesByUrl, int ticket, boolean reopen, int refreshTicket)
 	{
 		if (!running || ticket != generation.get())
 		{
@@ -1003,7 +1003,7 @@ final class EventBoardClient
 					log.debug("Item image {}", id, ex);
 				}
 			}
-			SwingUtilities.invokeLater(() -> panel.showBoard(loaded, names, images, tileImages, reopen, rowTicket));
+			SwingUtilities.invokeLater(() -> panel.showBoard(loaded, names, images, tileImages, reopen, refreshTicket));
 		});
 	}
 
