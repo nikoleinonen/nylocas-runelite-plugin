@@ -226,10 +226,69 @@ public class NylocasPlugin extends Plugin
 
 	private void migrateConfig()
 	{
+		migrateWarningSettings();
 		dropLegacyTeamKey();
 		migrateTeamNotifications();
 		migrateFirstPlaceChanges();
 		unsetUnusedConfig();
+	}
+
+	private void migrateWarningSettings()
+	{
+		if (!hasLegacyConfig())
+		{
+			return;
+		}
+		migrateConnect();
+		migrateAutoSubmit();
+	}
+
+	private boolean hasLegacyConfig()
+	{
+		return hasConfig("teamKey")
+			|| hasConfig("connectWebsocket")
+			|| hasConfig("sendDiscord")
+			|| hasConfig("hidePrivateMessages")
+			|| hasConfig("openChat")
+			|| hasConfig("eventCode")
+			|| hasConfig("receiveRank")
+			|| hasConfig("eventDrop")
+			|| hasConfig("receiveOwn")
+			|| hasConfig("receiveOwnRejections")
+			|| hasConfig("enemyEventDrop")
+			|| hasConfig("receiveEnemy")
+			|| hasConfig("receiveEnemyRejections");
+	}
+
+	private boolean hasConfig(String key)
+	{
+		return configManager.getConfiguration(NylocasConfig.GROUP, key) != null;
+	}
+
+	private void migrateConnect()
+	{
+		boolean enabled = WarningMigration.bothEnabled(
+			configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.CONNECT),
+			configManager.getConfiguration(NylocasConfig.GROUP, "connectWebsocket"));
+		if (enabled)
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.CONNECT, true);
+			return;
+		}
+		configManager.unsetConfiguration(NylocasConfig.GROUP, NylocasConfig.CONNECT);
+	}
+
+	private void migrateAutoSubmit()
+	{
+		boolean enabled = WarningMigration.bothEnabled(
+			configManager.getConfiguration(NylocasConfig.GROUP, "submitProofs"),
+			configManager.getConfiguration(NylocasConfig.GROUP, "sendDiscord"));
+		if (enabled)
+		{
+			configManager.setConfiguration(NylocasConfig.GROUP, "submitProofs", true);
+			return;
+		}
+		configManager.unsetConfiguration(NylocasConfig.GROUP, "submitProofs");
 	}
 
 	private void dropLegacyTeamKey()
@@ -262,29 +321,16 @@ public class NylocasPlugin extends Plugin
 
 	private void migrateTeamNotifications(String newKey, String... oldKeys)
 	{
-		boolean enable = false;
-		boolean foundOld = false;
-		for (String oldKey : oldKeys)
+		String[] oldValues = new String[oldKeys.length];
+		for (int i = 0; i < oldKeys.length; i++)
 		{
-			String value = configManager.getConfiguration(NylocasConfig.GROUP, oldKey);
-			if (value == null)
-			{
-				continue;
-			}
-			foundOld = true;
-			if (Boolean.parseBoolean(value))
-			{
-				enable = true;
-			}
+			oldValues[i] = configManager.getConfiguration(NylocasConfig.GROUP, oldKeys[i]);
 		}
-		if (!foundOld)
+		if (!NotificationMigration.foundOld(oldValues))
 		{
 			return;
 		}
-		if (enable && configManager.getConfiguration(NylocasConfig.GROUP, newKey) == null)
-		{
-			configManager.setConfiguration(NylocasConfig.GROUP, newKey, true);
-		}
+		configManager.setConfiguration(NylocasConfig.GROUP, newKey, NotificationMigration.combinedEnabled(oldValues));
 		for (String oldKey : oldKeys)
 		{
 			configManager.unsetConfiguration(NylocasConfig.GROUP, oldKey);
@@ -298,10 +344,7 @@ public class NylocasPlugin extends Plugin
 		{
 			return;
 		}
-		if (configManager.getConfiguration(NylocasConfig.GROUP, NylocasConfig.FIRST_PLACE_CHANGES) == null)
-		{
-			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.FIRST_PLACE_CHANGES, Boolean.parseBoolean(value));
-		}
+		configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.FIRST_PLACE_CHANGES, NotificationMigration.firstPlaceChanges(value));
 		configManager.unsetConfiguration(NylocasConfig.GROUP, "receiveRank");
 	}
 
