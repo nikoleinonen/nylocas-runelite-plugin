@@ -75,6 +75,30 @@ public class EventPanelSelectorTest
 			EventPanel.dropdownRowWidth(metrics, rankSlot, name, points));
 	}
 
+	@Test
+	public void rankSlotWidthFitsWinnerAndTiedPlaces()
+	{
+		FontMetrics metrics = metrics();
+		assertEquals(0, EventPanel.rankSlotWidth(null, List.of()));
+		assertEquals(metrics.stringWidth("WINNER"), EventPanel.rankSlotWidth(metrics, null));
+
+		EventTeam red = team(4, "Red");
+		EventTeam blue = team(5, "Blue");
+		assertEquals(metrics.stringWidth("WINNER"), EventPanel.rankSlotWidth(metrics, List.of(red, blue)));
+
+		red.rank = "1st";
+		blue.rank = "2nd";
+		assertEquals(
+			Math.max(metrics.stringWidth("WINNER"), Math.max(metrics.stringWidth("1st"), metrics.stringWidth("2nd"))),
+			EventPanel.rankSlotWidth(metrics, List.of(red, blue)));
+
+		EventTeam green = team(6, "Green");
+		green.rank = "1st";
+		assertEquals(
+			Math.max(metrics.stringWidth("WINNER"), metrics.stringWidth("Tied 1st")),
+			EventPanel.rankSlotWidth(metrics, Arrays.asList(red, green, null)));
+	}
+
 	private static FontMetrics metrics()
 	{
 		return new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).getGraphics().getFontMetrics(new Font(Font.SANS_SERIF, Font.BOLD, 12));
