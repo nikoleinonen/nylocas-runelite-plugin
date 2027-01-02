@@ -5,6 +5,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertTrue;
 
 public class EventTileCopyTest
 {
@@ -27,6 +28,9 @@ public class EventTileCopyTest
 		fetched.imageFit = "tile";
 		fetched.iconCount = 3;
 		fetched.need = 1;
+		fetched.complete = true;
+		fetched.partial = true;
+		fetched.pool = true;
 		fetched.points = 72.0;
 		fetched.items = List.of(item);
 
@@ -47,6 +51,9 @@ public class EventTileCopyTest
 		assertEquals("tile", loot.get(0).imageFit);
 		assertEquals(Integer.valueOf(3), loot.get(0).iconCount);
 		assertEquals(1, loot.get(0).need);
+		assertTrue(loot.get(0).complete);
+		assertTrue(loot.get(0).partial);
+		assertTrue(loot.get(0).pool);
 		assertEquals(Double.valueOf(72), loot.get(0).points);
 		assertEquals(List.of(4207), reserved.runeliteIds);
 	}
