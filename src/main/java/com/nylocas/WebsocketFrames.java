@@ -149,7 +149,7 @@ final class WebsocketFrames
 		}
 		if (own && stored != null)
 		{
-			stored.noteProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
+			stored.noteOwnProgress(frame.tileId, frame.item, frame.approved, frame.pending, complete, frame.approvedBy, frame.pendingBy);
 		}
 		if (own && current != null && frame.openRow != null && !viewing)
 		{

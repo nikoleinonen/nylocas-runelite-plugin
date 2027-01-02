@@ -76,7 +76,7 @@ final class EventBoardClient
 		running = true;
 	}
 
-	void noteProgress(long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)
+	void noteOwnProgress(long tileId, String itemKey, int approved, int pending, boolean complete, List<String> approvedBy, List<String> pendingBy)
 	{
 		int ticket = generation.get();
 		clientThread.invoke(() ->
