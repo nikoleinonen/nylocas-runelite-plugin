@@ -2541,33 +2541,6 @@ final class EventPanel extends PluginPanel
 		return "Not completed";
 	}
 
-	private static JLabel wrappingLabel(String text, boolean heading)
-	{
-		return wrappingLabel(text, heading, TEXT_WIDTH);
-	}
-
-	private static JLabel wrappingLabel(String text, boolean heading, int width)
-	{
-		JLabel label = new JLabel(wrappingHtml(text, heading, width));
-		label.setAlignmentX(LEFT_ALIGNMENT);
-		return label;
-	}
-
-	private static String wrappingHtml(String text, boolean heading)
-	{
-		return wrappingHtml(text, heading, TEXT_WIDTH);
-	}
-
-	private static String wrappingHtml(String text, boolean heading, int width)
-	{
-		String body = escape(text);
-		if (heading)
-		{
-			body = "<b>" + body + "</b>";
-		}
-		return "<html><body style='width: " + width + "px'>" + body + "</body></html>";
-	}
-
 	private static JLabel centeredLabel(String text, boolean heading, Color color)
 	{
 		JLabel label = new JLabel(centeredHtml(text, heading, color));
