@@ -329,20 +329,7 @@ final class ProofCapture
 
 	private void enqueueProof(byte[] png, TileMatch.MatchedDrop target, long playerId, String key, Integer completions)
 	{
-		RequestBody file = RequestBody.create(MediaType.parse("image/png"), png);
-		MultipartBody.Builder form = new MultipartBody.Builder()
-			.setType(MultipartBody.FORM)
-			.addFormDataPart("tile_id", Long.toString(target.tile.id))
-			.addFormDataPart("player_id", Long.toString(playerId))
-			.addFormDataPart("item", target.item.key)
-			.addFormDataPart("source", target.sourceId);
-		if (completions != null)
-		{
-			form.addFormDataPart("completions", Integer.toString(completions));
-		}
-		RequestBody body = form
-			.addFormDataPart("file", "proof.png", file)
-			.build();
+		RequestBody body = proofBody(png, target, playerId, completions);
 		Request request = new Request.Builder()
 			.url(NylocasUrls.pluginSubmission())
 			.header("Authorization", "Bearer " + key)
@@ -615,6 +602,24 @@ final class ProofCapture
 			}
 		}
 		return "";
+	}
+
+	static MultipartBody proofBody(byte[] png, TileMatch.MatchedDrop target, long playerId, Integer completions)
+	{
+		RequestBody file = RequestBody.create(MediaType.parse("image/png"), png);
+		MultipartBody.Builder form = new MultipartBody.Builder()
+			.setType(MultipartBody.FORM)
+			.addFormDataPart("tile_id", Long.toString(target.tile.id))
+			.addFormDataPart("player_id", Long.toString(playerId))
+			.addFormDataPart("item", target.item.key)
+			.addFormDataPart("source", target.sourceId);
+		if (completions != null)
+		{
+			form.addFormDataPart("completions", Integer.toString(completions));
+		}
+		return form
+			.addFormDataPart("file", "proof.png", file)
+			.build();
 	}
 
 	static String discordPayload(Gson gson, String content)
