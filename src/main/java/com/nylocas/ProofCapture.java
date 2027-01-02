@@ -113,7 +113,7 @@ final class ProofCapture
 		}
 	}
 
-	void capture(Directory directory, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.MatchedDrop> proofs, long playerId, String pluginKey, Integer completions, DiscordNotice discord, List<TileMatch.MatchedDrop> discordDrops)
+	void capture(Directory directory, String eventName, List<String> labels, boolean saveLocally, boolean uploadProofs, List<TileMatch.MatchedDrop> targets, long playerId, String pluginKey, Integer completions, DiscordNotice discord, List<TileMatch.MatchedDrop> discordDrops)
 	{
 		showGameChat();
 		hidePrivateChat();
@@ -123,7 +123,7 @@ final class ProofCapture
 			try
 			{
 				BufferedImage shot = copyFrame(image);
-				executor.execute(() -> saveAndUploadScreenshot(directory, shot, eventName, labels, saveLocally, uploadProofs, proofs, playerId, pluginKey, completions, discord, drops));
+				executor.execute(() -> saveAndUploadScreenshot(directory, shot, eventName, labels, saveLocally, uploadProofs, targets, playerId, pluginKey, completions, discord, drops));
 			}
 			finally
 			{
