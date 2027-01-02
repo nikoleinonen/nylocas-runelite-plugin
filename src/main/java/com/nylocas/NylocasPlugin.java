@@ -229,6 +229,7 @@ public class NylocasPlugin extends Plugin
 		dropLegacyTeamKey();
 		migrateTeamNotifications();
 		migrateFirstPlaceChanges();
+		unsetUnusedConfig();
 	}
 
 	private void dropLegacyTeamKey()
@@ -302,6 +303,23 @@ public class NylocasPlugin extends Plugin
 			configManager.setConfiguration(NylocasConfig.GROUP, NylocasConfig.FIRST_PLACE_CHANGES, Boolean.parseBoolean(value));
 		}
 		configManager.unsetConfiguration(NylocasConfig.GROUP, "receiveRank");
+	}
+
+	private void unsetUnusedConfig()
+	{
+		unsetUnusedConfig("connectWebsocket");
+		unsetUnusedConfig("sendDiscord");
+		unsetUnusedConfig("hidePrivateMessages");
+		unsetUnusedConfig("openChat");
+		unsetUnusedConfig("eventCode");
+	}
+
+	private void unsetUnusedConfig(String key)
+	{
+		if (configManager.getConfiguration(NylocasConfig.GROUP, key) != null)
+		{
+			configManager.unsetConfiguration(NylocasConfig.GROUP, key);
+		}
 	}
 
 	Font overlayFont()
